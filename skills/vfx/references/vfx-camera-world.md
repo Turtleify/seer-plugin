@@ -105,3 +105,7 @@ failure to avoid.
 - Tag timers with the move that made them, so an old timer cannot undo the next move.
 - Put the map's own light beams and labels away during the film, then restore them.
 - Test: skip early, die in the middle, and start another move right at the end.
+
+**A lamp can be late.** After a camera cut to a far place, a moved lamp once took about a second to show, so the hero stayed dark for most of
+the shot. Light the first frames of a cut with the scene itself (`Ambient`, set in 0.05 s) and let the lamp add shape. Put the dark back
+before the next angle, or that brighter light shows map parts that were meant to stay unseen. Test each film from at least two places on the map.
