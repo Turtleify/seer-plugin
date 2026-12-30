@@ -108,6 +108,8 @@ counts as unfinished.
 - **Never reuse a design.** Each effect, sound, model and piece of damage is made for its own
   moment. "Reuse what already exists" is a rule for code, not for anything players see or hear. The
   rare exception is things meant to match, such as one weapon's hits: say so when you do it.
+- **Mostly avoid the engine's built-in textures and materials,** for the map as well as for items and effects. A few as small
+  accents are fine, recoloured to match the rest. On work that is not about textures, leave the map's own as they are.
 - **Never cheap out on a texture.** No default particle, no stretched low-resolution picture, no
   placeholder left in. If one layer is weaker than the rest, redo that layer.
 - **Say what you added**, in a line, so the user can keep it or drop it.

@@ -15,6 +15,7 @@ result; a new piece gets all of it. If something could not be checked, say which
 good: cinematic timing, light, shadow and shader work.
 **Has it got sound?** Read `sfx.md` too: every visible event heard, and heard at the right moment.
 **A model?** Read `modeling.md`. **Something that moves its body?** Read `animation.md`.
+**Light, a place or its mood?** Read `lighting.md`.
 
 ## 1. Get real evidence
 

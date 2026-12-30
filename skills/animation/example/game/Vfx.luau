@@ -415,6 +415,7 @@ return function(ctx) -- at(delay, fn), anim(delay, dur, fn(t)), holder, ray
 	function X.hush(amount, seconds, key) want, untilT, tint = amount, os.clock() + seconds, INK[key][2] end
 	function X.flip() frames = { "flip", "white" } end -- one frame of opposite colours, one bleached
 	function X.light(dt)
+		if dark == 0 then base.b, base.a, base.o = Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient end -- the place may change its own light between effects
 		if os.clock() > untilT then want = 0 end
 		dark += (want - dark) * math.min(1, dt * (if want > dark then 26 else 7))
 		if dark < 0.004 and want == 0 then dark = 0 end

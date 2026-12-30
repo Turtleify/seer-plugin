@@ -1,9 +1,9 @@
 {
   "name": "seer",
-  "version": "0.1.18",
-  "description": "A framework for making game visuals to a high standard: art direction, a render-look-fix quality loop, VFX built with Blender, layered sound, low-poly 3D models, and character animation.",
+  "version": "0.1.19",
+  "description": "A framework for making game visuals to a high standard: art direction, a render-look-fix quality loop, VFX built with Blender, layered sound, low-poly 3D models, character animation, and cinematic lighting.",
   "author": { "name": "Turtleify" },
   "repository": "https://github.com/Turtleify/seer-plugin",
   "license": "MIT",
-  "keywords": ["gamedev", "vfx", "sfx", "3d-models", "animation", "blender", "roblox"]
+  "keywords": ["gamedev", "vfx", "sfx", "3d-models", "animation", "lighting", "shaders", "blender", "roblox"]
 }

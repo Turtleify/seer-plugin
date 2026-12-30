@@ -22,6 +22,8 @@ game. The showcase is one worked example of the method.
 - **animation**: plans character moves around clear poses, fast wind-ups, impact and follow-through, with
   a moveset of its own for each weapon or ability and the game's genre in mind. Includes an R15 posing tool for Blender
   and a playable example. One set fits every R15 body.
+- **shaders**: cinematic light: sunrise, daylight, sunset and moonlight with soft shadows, rays through real gaps,
+  and a check of how light falls on the player and each material, also while fighting.
 
 **Planned:** UI, image and 3D generators, Unity and Unreal.
 
