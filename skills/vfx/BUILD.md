@@ -7,6 +7,9 @@ work on most often.
 went into nine QA rounds, and the last one still failed it. Most of the faults could have been prevented before the first
 line of code, and fixing one round's faults often made the next round's.
 
+**First test:** a rebuilt explosion, medium size, took about 9 of its 25 minutes: two batches of work before the judge, one judge, one batch of
+fixes. The idea and the known faults were clear from the start, which a new effect does not have.
+
 ## The budget
 
 Say the size and the budget to the user in one line before starting. Note the start time and check the clock at every stage.

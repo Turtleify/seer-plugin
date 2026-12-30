@@ -90,6 +90,16 @@ Asked for by the user in place of a plain explosion: "it draws a line, that line
 - It replaces the freeze star and the negative frames. Both together are four flashes in a third of a second.
 - Test it cut off in the middle (dash, attack, death): the black must always go away.
 
+**A stronger last beat: the other sky takes the whole screen, then breaks.** It replaced an explosion that judges kept failing.
+- The lips fly off the picture in about 0.1 s and for two or three frames there is nothing but the other sky and his cut-out.
+  Change the camera's place then: nobody can see the cut.
+- Aim the brightest part of the sky picture at the middle of the screen. Left to chance, the hole is sometimes plain black. Use
+  fewer repeats than for small tears, or the same cloud shows twice.
+- What flies off is made of that sky: long, uneven, thick splinters cut like flint, some faces dark, some lit, a bright edge on
+  some sides only. They start spread over the whole view, away from the fighter, wear down to needles and are gone in half a second. A
+  few tiny ones hang in the air until time takes them back.
+- One weak flash (a third of full white, 0.05 s). Stronger or longer, and it greys out the fighter on the best frame.
+
 ## Keeping a long combo clean
 
 What fresh judges and the flow check found once every single hit looked good on its own:
