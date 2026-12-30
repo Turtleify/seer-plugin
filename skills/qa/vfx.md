@@ -49,8 +49,11 @@ Do this last, on every medium effect or bigger. A contact sheet hides small thin
 do it from one: view **single frames at full size**, one after another, for every hit, every change of
 stage and the first and last half second.
 
-At each of those frames, zoom into every place where two layers cross and ask:
+**Very small details are the point of this pass**, not a bonus. At each of those frames, zoom in on
+every shape, even a thin slash that lasts one frame, and ask:
 
+- **What is inside it?** Look within its outline, not only at the outline. Is there a second picture,
+  a colour change, streaks, texture, a gradient? A flat empty fill is usually the flaw.
 - **What happens to the things behind?** Tinted, flipped, bent, lit, hidden or ignored? Ignored is
   usually the flaw. Lines behind should carry on, cut off or change on purpose.
 - **Why is every colour there?** Name the cause of each one. Any you cannot explain is a mistake,

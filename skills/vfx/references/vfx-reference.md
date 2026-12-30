@@ -50,6 +50,11 @@ describes, with the clip's timing and palette instead of your own.
 - **A moving camera.** When the backdrop moves too, `share` is meaningless:
   read size and timing from the frames instead.
 
+## Look inside every shape
+
+Zoom in on each slash, star and ring by itself, one frame at a time, and describe what is **within**
+its outline. The best details are often there, small and on screen for a single frame.
+
 ## Ask why each colour is there
 
 An odd colour is a clue, not decoration. Before writing "accent colour", compare the same spot
