@@ -141,7 +141,7 @@ Cinema for its size, and never add screen effects just to raise them.
 ## Does it flow?
 
 Good stills can still feel choppy. "When you put them all together, it should feel really clean."
-- Run `vfx/scripts/flow.py film.mp4 start end` on a real-time film. It lists sudden pops, dead moments and whole-screen flashes.
+- Run `vfx/scripts/check_film.py film.mp4 --at <impact times>` on a real-time film. It lists sudden pops, dead moments and whole-screen flashes.
   Every pop must be an impact you meant. One was not: the world went dark within one frame at the first hit of every combo.
 - No more than three whole-screen flashes in any second.
 - Watch the hand-over: something of the last stroke is still moving when the next begins, and nothing vanishes from one frame to the next.

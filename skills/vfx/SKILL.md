@@ -8,6 +8,8 @@ description: Builds high-quality game visual effects with textures and flipbooks
 Load the `art-direction` skill first: it holds the user's lessons, the project's
 style, and how to pick a target. `SK` is this folder.
 
+**Then read `BUILD.md`.** It has the time budget, the card to fill in before building, and the rules QA already agrees with.
+
 **This is a way of working, not a library of effects.** It gives you the questions, the tools
 and the checks. Every effect is designed for its own move and game. Code nobody sees (clocks,
 mesh builders, clean-up) may be reused; shapes, textures, timing, colours, camera moves,
@@ -59,7 +61,7 @@ A calm game gets its "wow" from timing, colour, living detail and how the world 
 8. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
 9. **Build it in the engine**, held still at 4-6 moments, close up and from the
-   player's camera. Run the `qa` skill and its `vfx.md` on those captures until it passes.
+   player's camera. Finish **one moment** first, then the rest. Run `check_film.py`, then the `qa` skill within its budget.
 10. **Build and time the sound** with the `sfx` skill once the picture's timing has settled, so each
    hit lands on its frame. Retime it whenever the picture changes, and check both in one recording.
 11. **Upload** only settled textures, in one batch, after saying how many: uploads
@@ -226,7 +228,7 @@ all on one clock. Read it before building a big effect, and use it as the user's
 range. It also builds jagged
 rocks, twisting ribbons and a blade as meshes while the game loads, with no uploads.
 `scripts/luau_globals.sh` names every helper a Luau file calls that does not exist. Run it before each test: the compiler lets them pass and the effect dies halfway.
-`scripts/flow.py` reads a film for pops, dead moments and flashes.
+`scripts/check_film.py` checks a film for pops, flashes, dead moments and sound faults, and cuts a strip of every impact.
 `scripts/layer_textures.py` draws its glow, flash, spark, ring, dust, scorch
 and magic circle.
 
@@ -251,8 +253,9 @@ Write your own beats from your move's idea.
 
 | File | Load when |
 |---|---|
+| `BUILD.md` | always, first |
 | `LESSONS.md` | always |
-| `references/vfx-design.md` | always: palette, dark layers, brightness, timing |
+| `references/vfx-design.md` | medium and showcase effects: palette, dark layers, brightness, timing |
 | `references/vfx-craft.md` | building in Roblox: runtime, properties, layer skeletons, checking |
 | `references/vfx-textures.md` | drawing, previewing and uploading textures |
 | `references/vfx-rendered-flipbooks.md` | writing your own Blender scene |
@@ -270,7 +273,7 @@ Write your own beats from your move's idea.
 
 ## Rules
 
-- **Finish with `qa`, every time,** also after the last small fix. Not checked means not done.
+- **Finish with `qa`, every time,** within its budget, and look again after the last fix. Not checked means not done.
 - Effects are layered particles, beams and trails. A mesh is one layer of an
   effect, never a cluster of balls standing in for smoke or fire.
 - **Solid things are solid.** Blades, ribbons, rocks and shockwaves are real meshes with

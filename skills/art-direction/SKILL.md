@@ -146,8 +146,8 @@ than one piece, give **each piece its own subagent** whose whole job is that one
    scene and light. Otherwise good pieces will not belong together.
 2. **Brief each subagent** with: its one piece and scale, the game's theme, the target, the user's lessons,
    the shared style, the skill to load (`seer:vfx`, ...), the files it owns, and what
-   done means: every `seer:qa` score at 4 or more. Tell it to spend its full effort on
-   this piece, to keep improving after the first version that works, and to return
+   done means: the card in `vfx/BUILD.md` met, inside its time budget. Tell it to spend its full effort on
+   this piece, to fix what it can see is weak before handing over, and to return
    captures with honest scores.
 3. **Keep them apart.** No two write the same file. They can render at the same time (two
    or three heavy renders at most), but one running game has one camera: they take turns
@@ -165,7 +165,8 @@ available, finish one piece to the bar before starting the next.
 
 ## Before showing anyone
 
-Run the `qa` skill on it, at the end of everything you make. Nothing is finished until it passes.
+Run the `qa` skill on it, at the end of everything you make, within its budget. If it does not pass by then, show it as it is, with
+its scores and what is left.
 
 ## When the user gives feedback
 

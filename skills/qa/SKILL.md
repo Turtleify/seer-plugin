@@ -5,6 +5,9 @@ description: Judges finished-looking game work honestly and keeps improving it u
 
 # QA
 
+**Read this before building too,** not only after. `vfx/BUILD.md` turns every heading below into something to decide first, so QA
+confirms the work instead of redesigning it.
+
 Work that ran without errors has passed nothing yet. This decides if it is good.
 
 **It comes at the end of everything.** Nothing made with this plugin is finished, shown as finished or shipped until it has
@@ -62,9 +65,8 @@ not an answer.
 ## 4. Get fresh eyes
 
 The maker is a poor judge: it sees what it meant to make. For anything important,
-give a new subagent only the captures, the target and section 3's table. Do not say
-how it was made, how long it took, or what you scored. For effects, include `vfx.md`.
-Ask for scores, the weakest part, and what looks cheap. Where it scores lower than you did, take its score.
+send a new subagent the text in `judge-brief.md`, filled in. Do not say
+how it was made, how long it took, or what you scored. Where it scores lower than you did, take its score.
 This is not a formality: an effect its maker had passed was failed by fresh eyes, because the payoff was hidden behind a
 target when seen from the player's own camera. Include frames from that camera.
 
@@ -72,14 +74,22 @@ First **check that the capture shows the right thing**: names on screen, the sta
 once taken in the wrong mode. Ask for exact times, what is wrong and what it should look like instead; that turns
 a score into work. Use a *new* judge for the next round, and keep a list of what was called excellent, so that fixing the rest does not spoil it.
 
-## 5. Fix and go again
+## 5. Fix once, then hand over
 
-- Fix the cause of the **single weakest** score, capture again, and rescore.
-- Compare with the last version. If it is not clearly better, go back to that one.
-- After three rounds without progress on the same weakness, change the technique
-  rather than the numbers.
-- Stop when it passes, or when the approach has hit its limit. Then say so plainly,
-  with what it would take to go further.
+QA has a budget. Nine rounds on one weapon took twice as long as building it, and each batch of fixes brought new faults.
+
+| Size (`vfx/BUILD.md`) | Rounds |
+|---|---|
+| Small | your own look, no judge |
+| Medium | one judge, one batch of fixes, your own look at the times it named |
+| Showcase | the same. A second judge only if a **must fix** was a missing part of the request, or a score was 2 or lower |
+
+- **Before the judge:** clear everything a script can find, and your own list. A judge is for taste.
+- Fix all the **must fix** items in one batch. Do polish only if time is left. Keep a copy of the version before.
+- Film again and look at the named times, and at the things the judge called excellent. Not clearly better? Go back.
+- The same weakness twice means the technique is wrong. Change it, or leave it and say so.
+- **Then stop, pass or not.** Show the user with the real scores and what is left, and let them choose if it gets more time.
+  Calling something finished that did not pass is still not allowed; showing it as it is always is.
 
 ## 6. Report
 
