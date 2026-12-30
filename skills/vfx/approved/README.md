@@ -3,11 +3,12 @@
 Only effects the user has approved live here, as real code and stills from the game.
 **They show how much care, not what to make.** Copy the amount of detail, the size for the moment and the finish. Never copy the shapes,
 colours, timing or sound: those are designed new for each game. Hidden helpers (clocks, mesh builders, clean-up) may be reused.
-Both happen to be loud and violent. That is their genre, not the standard: a farm, a shop or a horror game gets the same care in its own mood.
+All of them happen to be loud and violent. That is their genre, not the standard: a farm, a shop or a horror game gets the same care in its own mood.
 
 | Folder | What | Look at it for | What the user said |
 |---|---|---|---|
 | `scythe/` | seven hits and a charged attack | how much one short moment can hold | "that should be like the minimum amount of like detail that goes into it" |
+| `space-scythe/` | the same moves as `scythe/`, redrawn with a space theme in the Torn light style | a theme that shows in every hit; one set of moves, a second look | of both scythes: "both acceptable. and are actually good" |
 | `supernova/` | a 13 second event that takes over the world | stages, silence, scale, an answer from the whole map | asked for it to be saved; its sound: "perfect right now" |
 
 ## Add by default

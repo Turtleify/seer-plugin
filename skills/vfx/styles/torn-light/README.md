@@ -147,3 +147,5 @@ wide, round tongues with small nicks, bouncy movement, few sharp points. Judge s
 
 `example/Bursts.luau` is the code behind the stills, `example/emit.luau` the particle helper it calls, `example/draw_shapes.py` the pictures. They
 are one worked example. Take the plumbing if it helps; draw new shapes and choose new timing and colours for every effect.
+
+For the same style without fire, with a theme inside the shapes and used on a weapon: `../../approved/space-scythe`.
