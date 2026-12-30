@@ -1,6 +1,6 @@
 ---
 name: animation
-description: Animates game characters so they feel responsive and heavy - attacks, swings, runs, jumps, idles, emotes, cinematics - from references through Blender posing to blending, hitstop and cancels in the engine. Use for "animate this", "make him move", "the attack feels weak, stiff, floaty, robotic or slow", or connecting a move to its VFX and sound. Engine steps are written for Roblox.
+description: Animates game characters so they feel responsive and heavy - attacks, swings, runs, jumps, idles, emotes, cinematics, and full movesets for a weapon, ability or sport - from references through Blender posing to blending, hitstop and cancels in the engine. Use for "animate this", "make him move", "the attack feels weak, stiff, floaty, robotic or slow", or connecting a move to its VFX and sound. Engine steps are written for Roblox.
 ---
 
 # Animation
@@ -8,8 +8,15 @@ description: Animates game characters so they feel responsive and heavy - attack
 Load `art-direction` first. For the player's own moves, **how it responds beats how real it is.**
 Each move is posed for its own character and purpose; never retime one move and call it another.
 
+**Three rules that always apply**
+- **Capture the game.** Know its genre, speed and theme first: `references/genres-and-movesets.md`.
+- **Every weapon or ability has its own animations**, from the idle to the finisher, and its own way in and out.
+- **A move is never finished without its effect and sound.** Kick, dash, footstep, swing, switch: each marked frame gets
+  both, through the `vfx` and `sfx` skills at their full standard, not as a quick extra.
+
 ## 1. Plan the move
 
+- **What is the moveset?** List the moves this game and this weapon need before posing the first one.
 - **Who is moving, and how do they feel?** A bored master and a nervous rookie swing the same sword differently.
 - **What is it for?** A fast light hit, a slow heavy one, a loop seen for hours, a cinematic seen once.
 - **References:** several clips of the real action, from the front and the side, stepped through frame by frame.
@@ -20,6 +27,8 @@ Each move is posed for its own character and purpose; never retime one move and 
 ## 2. Rig
 
 - On Roblox use the standard R15 rig unless the body does not fit it. Rename and place parts to match.
+- `references/blender-rig.md`: the posing tool for R15 bodies in Blender, and how to see the result in Studio.
+- One set must fit every allowed body: `references/bodies.md`.
 - Otherwise: bones at the real joints, weights that bend cleanly. A rigid character needs parts that overlap at
   each joint. Test elbows, knees, shoulders and waist at their extremes before animating.
 - Hair, capes, straps and floating pieces get their own joints, so they can follow late.
@@ -60,9 +69,14 @@ Pose only the key moments, hold each one still, and judge it as a black outline 
   or everyone else, and check that a cancel during it cannot leave someone frozen.
 - **Contact frame:** trail, burst, layered sound, small shake, all scaled to the hit.
 - **Cancels:** once the hit is over, let a dash, jump or next attack interrupt the recovery. Remember a press made slightly
-  early (about 0.1-0.15 s) and use it when allowed. Decide on purpose which moves commit the player.
+  early and use it when allowed: at least 0.15 s, and up to 0.45 s inside a combo, so steady clicking never drops a hit. Decide on purpose which moves commit the player.
+- **Combos:** the next hit follows the last by its place in the string, not by a timer that hitstop can upset. Length
+  is a choice, and can be long: see the genres file.
+- **Trails belong to the cut.** Start them at the swing, never during the wind-up or a blend. Keep bursts small enough
+  that the contact pose stays visible.
 - The server decides who was hit; the animation only shows it.
 
 ## 6. Check it
 
-Record it in the game and run `qa` with its `animation.md`.
+Show the user pose sheets early. Then make it playable for them with the controls on screen, film every move including
+run, dash, block, jump and both switches, try the extreme bodies, and run `qa` with its `animation.md`.

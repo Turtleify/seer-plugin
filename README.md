@@ -19,8 +19,9 @@ game. The showcase is one worked example of the method.
   library recordings, then measures the recorded mix, since Claude cannot hear it.
 - **modeling**: designs items, weapons, characters and buildings, builds them low poly in Blender with
   painted textures, and previews them in Studio without uploading.
-- **animation**: plans character moves around clear poses, fast wind-ups, impact and follow-through. New, not yet
-  tested on a finished character.
+- **animation**: plans character moves around clear poses, fast wind-ups, impact and follow-through, with
+  a moveset of its own for each weapon or ability and the game's genre in mind. Includes an R15 posing tool for Blender
+  and a playable example. One set fits every R15 body.
 
 **Planned:** UI, image and 3D generators, Unity and Unreal.
 

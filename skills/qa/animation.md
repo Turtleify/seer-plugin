@@ -14,6 +14,13 @@ Evidence: a recording from the game camera at full speed, single frames of every
 10. **Does it suit this character?** Would another character do it differently?
 11. **Spam it.** Mash, cancel, get hit during it, turn, jump. Nothing sticks, freezes or doubles.
 12. **Is it fine on the hundredth time?** Loops hide their seam; common moves do not tire the eye.
+13. **Does it capture the genre?** Hide the interface: do the idle and the run alone say what kind of game this is?
+14. **Is each weapon or ability its own fighter?** Compare outlines of stance, run and first attack. If only the prop
+    differs, it fails.
+15. **Does every action have its effect and its sound** on the marked frame, at the standard of `vfx.md` and `sfx.md`?
+    An animation with weak effects is not finished; say so.
+16. **Does the full combo come out** by clicking steadily, on a target and in empty air? Do its hits differ and build up?
+17. **Does it hold on other bodies:** blocky, tall and thin, short? Hands on the weapon, feet on the floor.
 
 Also check at low frame rate, with network delay, and as another player sees it. Say which were not tested.
 
