@@ -10,6 +10,7 @@ Work that ran without errors has passed nothing yet. This decides if it is good.
 **Judging an effect? Read `vfx.md` in this folder too.** It asks for incredible, not
 good: cinematic timing, light, shadow and shader work.
 **Has it got sound?** Read `sfx.md` too: every visible event heard, and heard at the right moment.
+**A model?** Read `modeling.md`. **Something that moves its body?** Read `animation.md`.
 
 ## 1. Get real evidence
 

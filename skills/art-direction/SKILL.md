@@ -128,7 +128,9 @@ than one piece, give **each piece its own subagent** whose whole job is that one
 3. **Keep them apart.** No two write the same file. They can render at the same time (two
    or three heavy renders at most), but one running game has one camera: they take turns
    in it, or you do the in-game checks yourself.
-4. **Finish it yourself.** Look at every piece side by side, run `qa` on the set, and send
+4. **Show the user pictures as it goes.** At each stage (shapes, textures, finished), send a sheet of the
+   latest renders, say what is unfinished, and pass their comments to the builder straight away.
+5. **Finish it yourself.** Look at every piece side by side, run `qa` on the set, and send
    back whichever is weakest. Do not pass on a subagent's scores unchecked.
 
 One piece with several parts (an ultimate with VFX, camera, animation and sound) is

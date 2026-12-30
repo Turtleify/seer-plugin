@@ -1,0 +1,68 @@
+---
+name: animation
+description: Animates game characters so they feel responsive and heavy - attacks, swings, runs, jumps, idles, emotes, cinematics - from references through Blender posing to blending, hitstop and cancels in the engine. Use for "animate this", "make him move", "the attack feels weak, stiff, floaty, robotic or slow", or connecting a move to its VFX and sound. Engine steps are written for Roblox.
+---
+
+# Animation
+
+Load `art-direction` first. For the player's own moves, **how it responds beats how real it is.**
+Each move is posed for its own character and purpose; never retime one move and call it another.
+
+## 1. Plan the move
+
+- **Who is moving, and how do they feel?** A bored master and a nervous rookie swing the same sword differently.
+- **What is it for?** A fast light hit, a slow heavy one, a loop seen for hours, a cinematic seen once.
+- **References:** several clips of the real action, from the front and the side, stepped through frame by frame.
+  Note where the weight is, what leads, and how long each stage lasts. Learn the mechanics; do not trace a
+  move from someone's game or film.
+- **One list of events** for body, `vfx` and `sfx`: foot plants, swing start, contact, landing, each with its time.
+
+## 2. Rig
+
+- On Roblox use the standard R15 rig unless the body does not fit it. Rename and place parts to match.
+- Otherwise: bones at the real joints, weights that bend cleanly. A rigid character needs parts that overlap at
+  each joint. Test elbows, knees, shoulders and waist at their extremes before animating.
+- Hair, capes, straps and floating pieces get their own joints, so they can follow late.
+
+## 3. Pose the extremes first
+
+Pose only the key moments, hold each one still, and judge it as a black outline from the game's camera:
+
+**ready -> wind-up -> contact -> follow-through -> settle**
+
+- Push poses further than feels natural. A phone player must know the move from its outline.
+- One clear line of action through the body. The hips start, then chest, shoulder, arm, hand, weapon.
+- Weight sits over the feet. Planted feet do not slide.
+- Fix the poses until they tell the story as stills. Frames between never rescue a weak pose.
+
+## 4. Time it
+
+| Stage | Player's attack, starting point |
+|---|---|
+| Wind-up | 0.05-0.08 s (3-5 frames at 60). It must feel like the button did it |
+| Strike | 1-4 frames, the fastest part, on a curved path |
+| Hitstop | 0.05-0.1 s for attacker and target together; less for light hits |
+| Follow-through and settle | the longest part; this is what sells weight |
+
+- **An enemy's big attack is the opposite:** a long, clear wind-up, so the player can read and dodge it.
+- A heavy player move gets weight from its follow-through, hitstop and shake before it gets a slower start.
+- Speed into fast actions, slow into rest. Linear movement looks robotic; a held pose still breathes.
+- Loose things arrive late: cape, hair, off hand, 2-6 frames behind.
+
+## 5. Connect it in the engine
+
+- **States:** idle, walk, run, jump, fall, land, attack, hurt, each with allowed ways in and out. Blend over
+  0.1-0.2 s, and under 0.05 s into an attack so the wind-up is not blurred away.
+- **Roblox:** play on an `Animator`, set `Priority` (Idle, Movement, Action), blend with `Play(fade)` and
+  `AdjustWeight`, match walk speed with `AdjustSpeed`. Test unpublished poses as a `KeyframeSequence` in Studio.
+- **Markers** in the animation start the hit, VFX, sound and shake, so they stay together if the speed changes.
+- **Hitstop:** hold the tracks with `AdjustSpeed(0)`, then restore them. Freeze only the fighters involved, never the server
+  or everyone else, and check that a cancel during it cannot leave someone frozen.
+- **Contact frame:** trail, burst, layered sound, small shake, all scaled to the hit.
+- **Cancels:** once the hit is over, let a dash, jump or next attack interrupt the recovery. Remember a press made slightly
+  early (about 0.1-0.15 s) and use it when allowed. Decide on purpose which moves commit the player.
+- The server decides who was hit; the animation only shows it.
+
+## 6. Check it
+
+Record it in the game and run `qa` with its `animation.md`.
