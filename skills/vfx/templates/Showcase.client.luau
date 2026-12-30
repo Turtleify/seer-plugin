@@ -31,6 +31,7 @@ end
 local speed, now = 1, 0
 local jobs, live, sims = {}, {}, {}
 local run = 0
+local held -- the speed to go back to when SeerHold is cleared
 
 local function setSpeed(s)
 	speed = s
@@ -43,7 +44,13 @@ local function anim(delay, dur, fn) table.insert(jobs, { start = now + delay, du
 RunService.RenderStepped:Connect(function(dt)
 	now += dt * speed
 	local hold = workspace:GetAttribute("SeerHold")
-	if hold and run > 0 and now - run >= hold and speed > 0 then setSpeed(0) end
+	if hold and run > 0 and now - run >= hold and speed > 0 then
+		held = speed
+		setSpeed(0)
+	elseif held and not hold then
+		setSpeed(held)
+	end
+	if speed > 0 then held = nil end
 	for i = #sims, 1, -1 do
 		if sims[i](dt * speed) then table.remove(sims, i) end
 	end
@@ -177,13 +184,16 @@ end
 local shapes, rockShapes = {}, {}
 task.spawn(function()
 	-- A crescent with a real cross-section: thick spine, thin cutting edge.
-	shapes.Blade = meshFrom(surface(56, 10, function(u, v)
-		local a = math.rad(190) * (u - 0.5)
-		local fat = math.sin(math.pi * u) ^ 0.8
-		local b = v * 2 * math.pi
-		local r = 1 - 0.13 * fat + 0.13 * fat * math.cos(b)
-		return Vector3.new(math.sin(a) * r, 0.03 * fat * math.sin(b), -math.cos(a) * r)
-	end), true)
+	-- Edge is the same thing drawn thin, for a wave that grows large.
+	for name, wide in { Blade = 0.13, Edge = 0.035 } do
+		shapes[name] = meshFrom(surface(56, 10, function(u, v)
+			local a = math.rad(190) * (u - 0.5)
+			local fat = math.sin(math.pi * u) ^ 0.8
+			local b = v * 2 * math.pi
+			local r = 1 - wide * fat + wide * fat * math.cos(b)
+			return Vector3.new(math.sin(a) * r, wide * 0.23 * fat * math.sin(b), -math.cos(a) * r)
+		end), true)
+	end
 	-- Ribbons of energy: lens-shaped strips that spiral inward, twist, and taper to points.
 	for i = 1, 3 do
 		for _, layer in { { "Ribbon", 1 }, { "Core", 0.34 } } do
@@ -198,6 +208,16 @@ task.spawn(function()
 				return out * radius + Vector3.yAxis * 0.16 * math.sin(a * 1.5 + i) + wide * fat * math.cos(b) + thin * fat * 0.3 * math.sin(b)
 			end), true)
 		end
+	end
+	-- Gashes, 1 long and 1 wide, for cuts left in the world: ragged edges, pointed ends.
+	for i = 1, 3 do
+		shapes["Gash" .. i] = meshFrom(surface(80, 4, function(u, v)
+			local side = 1 - v * 2
+			local edge = if side > 0 then 2.3 else 8.7
+			local jag = 0.55 + 0.7 * math.abs(math.noise(u * 9, i * 3.7, edge)) + 0.45 * math.abs(math.noise(u * 31, i * 5.1, edge))
+			local body = math.min(1, math.sin(math.pi * u) * 2.6)
+			return Vector3.new(u - 0.5, 0.5 * (1 - side * side), 0.5 * side * body * jag + 0.16 * body * math.noise(u * 6, i * 9.3))
+		end), true)
 	end
 	for i = 1, 12 do rockShapes[i] = meshFrom(rockFaces(i)) end
 	print("Seer shapes ready")
@@ -323,11 +343,11 @@ local function impact(delay)
 end
 
 -- Rocks run on the effect clock, so slow motion slows them too. Many crumbs, few boulders.
-local function rocks(pos, count, power, hot, smoking)
+local function rocks(pos, count, power, hot, smoking, small)
 	if #rockShapes == 0 then return end
 	for i = 1, count do
 		local size = 0.22 + 2.9 * rng:NextNumber() ^ 3.4
-		if i <= 3 then size = rng:NextNumber(2, 3.1) end
+		if small then size *= small elseif i <= 3 then size = rng:NextNumber(2, 3.1) end
 		local r = rockShapes[rng:NextInteger(1, #rockShapes)]:Clone()
 		r.Size *= Vector3.new(size * rng:NextNumber(0.8, 1.25), size * rng:NextNumber(0.75, 1.15), size) * 0.5
 		r.Material = if i % 3 == 0 then Enum.Material.Basalt else Enum.Material.Slate
@@ -338,7 +358,7 @@ local function rocks(pos, count, power, hot, smoking)
 		r.Parent = holder
 		local a = rng:NextNumber(0, 2 * math.pi)
 		local out = Vector3.new(math.cos(a), 0, math.sin(a))
-		local at0 = pos + out * rng:NextNumber(1, 6) + Vector3.yAxis
+		local at0 = pos + (out * rng:NextNumber(1, 6) + Vector3.yAxis) * (small or 1)
 		local push = power * rng:NextNumber(0.35, 1) / (0.75 + size * 0.22)
 		local vel = out * push * rng:NextNumber(0.4, 1) + Vector3.yAxis * push * rng:NextNumber(0.7, 1.4)
 		local turn, axis, spin = CFrame.Angles(a, a * 2, a * 3), rng:NextUnitVector(), rng:NextNumber(4, 15)
@@ -575,43 +595,163 @@ function effects.arcane()
 	at(8, function() core:Destroy() floor:Destroy() shell:Destroy() end)
 end
 
+-- Marks left on the world ---------------------------------------------------
+local HEAT = { { 0, hex("#ffffff") }, { 0.16, hex("#ffe0fa") }, { 0.34, hex("#ff4fc0") }, { 0.62, hex("#7a22ff") }, { 1, hex("#160426") } }
+local function heat(t)
+	for i = 2, #HEAT do
+		local a, b = HEAT[i - 1], HEAT[i]
+		if t <= b[1] then return a[2]:Lerp(b[2], (t - a[1]) / (b[1] - a[1])) end
+	end
+	return HEAT[#HEAT][2]
+end
+
+-- One cut in a surface: a charred gash that rips open, burns white, cools through pink and
+-- violet to black, then fades.
+local function gash(from, to, normal, width, delay, life)
+	local length, kind = (to - from).Magnitude, rng:NextInteger(1, 3)
+	if length < 0.8 or not shapes["Gash" .. kind] then return end
+	local along, floor = (to - from).Unit, normal.Y > 0.7
+	local cf = CFrame.fromMatrix((from + to) / 2, along, normal)
+	for i, layer in { { 1.3, 0.1 }, { 0.6, 0.16 }, { 0.26, 0.22 } } do
+		local p = shapes["Gash" .. kind]:Clone()
+		local base, center = p.Size, p:GetAttribute("Center")
+		p.Material = if i == 1 then Enum.Material.Basalt else Enum.Material.Neon
+		p.Color, p.Transparency = hex("#0c0910"), 1
+		p.Parent = holder
+		local cools = if i == 2 then 1.7 else 3 -- the edges char first, the middle stays hot
+		anim(delay, life, function(t)
+			local age = t * life
+			local open = math.min(age / 0.09, 1)
+			local size = Vector3.new(length * open, layer[2], width * layer[1] * (0.4 + 0.6 * math.min(age / 0.2, 1)))
+			p.Size = base * size
+			p.CFrame = cf * CFrame.new(center * size)
+			if i == 1 then
+				p.Transparency = math.clamp((age - life + 1.2) / 1.2, 0, 1)
+			else
+				local k = math.min(age / cools, 1)
+				p.Color = heat(k)
+				p.Transparency = math.clamp((k - 0.75) / 0.25, 0, 1)
+			end
+			if t >= 1 then p:Destroy() end
+		end)
+	end
+	if floor and #rockShapes > 0 then
+		-- Broken ground pushed up along both lips.
+		for i = 1, math.floor(length * 1.6) do
+			local rock = rockShapes[rng:NextInteger(1, #rockShapes)]:Clone()
+			rock.Size *= rng:NextNumber(0.25, 0.95) * Vector3.new(1, rng:NextNumber(0.6, 1.3), 1) * 0.6
+			rock.Material, rock.CastShadow = Enum.Material.Slate, true
+			rock.Color = Color3.fromHSV(0.68, 0.08, rng:NextNumber(0.3, 0.5))
+			rock.Transparency = 1
+			rock.Parent = holder
+			local x = rng:NextNumber(-0.46, 0.46)
+			local side = (if i % 2 == 0 then 1 else -1) * width * rng:NextNumber(0.4, 0.75) * (1 - 1.6 * x * x)
+			local turn = CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6))
+			local tall = rock.Size.Y
+			anim(delay + 0.03, life, function(t)
+				local age = t * life
+				local up = math.min(age / 0.08, 1) - math.clamp((age - life + 1) / 1, 0, 1) * 1.6
+				rock.Transparency = 0
+				rock.CFrame = cf * CFrame.new(x * length, (up - 0.75) * tall, side) * turn
+				if t >= 1 then rock:Destroy() end
+			end)
+		end
+	end
+	light(cf.Position + normal * 2, "#d050ff", if floor then 5 else 3, if floor then 22 else 13, delay, 1.7, die)
+	at(delay, function()
+		local strip = anchor(cf, Vector3.new(length, 0.2, 0.2))
+		sparks(strip, math.floor(6 + length * 1.4), cs({ 0, "#ffffff" }, { 0.3, "#ffb0e8" }, { 1, "#7a18ff" }), if floor then 52 else 40,
+			{ SpreadAngle = Vector2.new(38, 38), Size = ns({ 0, 1.5, 0.8 }, { 0.5, 0.9, 0.4 }, { 1, 0 }), Brightness = 5 })
+		burst(strip, with(sheet("SmokeB"), { Count = math.floor(3 + length * 0.7), Lifetime = range(0.9, 1.9), Speed = range(3, 9), Drag = 2.5,
+			SpreadAngle = Vector2.new(30, 30), Rotation = range(-25, 25), LightInfluence = 0.5, ZOffset = 1,
+			Color = cs({ 0, "#c88ad8" }, { 0.25, "#6c6274" }, { 1, "#4a4856" }),
+			Size = ns({ 0, 1.2 }, { 0.3, 3.4, 1 }, { 1, 6, 2 }), Transparency = ns({ 0, 0.45 }, { 0.4, 0.65 }, { 1, 1 }) }))
+		if not floor then rocks(cf.Position + normal * 0.6, 6, 20, hex("#ff8ae0"), nil, 0.4) end
+		at(3, function() strip:Destroy() end)
+	end)
+end
+
+-- Follow the blade's own plane outward and cut whatever it really passes through: ground,
+-- walls, props. Each cut opens at the moment the blade's edge gets there.
+local function scars(cf, near, far, dur, half, width, life)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip = { holder }
+	for _, plr in Players:GetPlayers() do table.insert(skip, plr.Character) end
+	params.FilterDescendantsInstances = skip
+	for _, back in { false, true } do -- out from the middle, then back in, so far faces are cut too
+		local open
+		local function close()
+			if open then
+				local reach = ((open.a + open.b) / 2 - cf.Position).Magnitude
+				local k = math.clamp((reach - near) / (far - near), 0, 1)
+				gash(open.a, open.b, open.normal, width, dur * (1 - (1 - k) ^ (1 / 3)), life)
+			end
+			open = nil
+		end
+		for i = -120, 120 do
+			local a = math.rad(half) * i / 120
+			local dir = cf:VectorToWorldSpace(Vector3.new(math.sin(a), 0, -math.cos(a))) * far
+			local hit = if back then workspace:Raycast(cf.Position + dir, -dir, params) else workspace:Raycast(cf.Position, dir, params)
+			if hit and back and hit.Normal.Y > 0.7 then hit = nil end
+			if hit and open and hit.Instance == open.what and hit.Normal:Dot(open.normal) > 0.98 then
+				open.b = hit.Position
+			else
+				close()
+				if hit then open = { what = hit.Instance, normal = hit.Normal, a = hit.Position, b = hit.Position } end
+			end
+		end
+		close()
+	end
+end
+
 -- 3. Slash combo ------------------------------------------------------------
-local function cut(tilt, size, big)
-	local cf = CFrame.new(SPOT + Vector3.new(0, if big then 6 else 16, 4)) * CFrame.Angles(math.rad(if big then 5 else 24), math.rad(180), math.rad(tilt))
+local function cut(tilt, size, big, glow)
+	-- The two quick cuts hang low on purpose: they bite into the ground and leave an X.
+	local cf = CFrame.new(SPOT + Vector3.new(0, if big then 6 else 7.5, 0)) * CFrame.Angles(math.rad(if big then 4 else 14), math.rad(180), math.rad(tilt))
+	if not big then
+		-- Slide the swing sideways so the line where it meets the ground runs through the target.
+		local down = (cf.UpVector * cf.UpVector.Y - Vector3.yAxis).Unit
+		local touch = cf.Position + down * (cf.Position.Y / -down.Y)
+		cf += Vector3.new(SPOT.X - touch.X, 0, SPOT.Z - touch.Z)
+	end
 	local p = anchor(cf)
 	local c = Instance.new("Attachment")
 	c.Parent = p
 	local life = if big then 0.62 else 0.42
-	-- A solid blade with a hot edge, inside a wider streaked wake.
-	local flip = cf * CFrame.Angles(0, math.rad(if tilt < 0 then 25 else -25), 0)
-	local s0, s1 = Vector3.new(1, 1.4, 1) * size * 0.36, Vector3.new(1, 0.7, 1) * size * 0.5
-	solid("Blade", flip, "#9a40ff", 0, life * 0.75, s0 * 1.03, s1 * 1.04, { Spin = if tilt < 0 then -60 else 60, Clear = 0.25, Fade = 2 })
-	solid("Blade", flip, "#fff0ff", 0, life * 0.5, s0 * Vector3.new(1, 0.6, 1), s1 * Vector3.new(1, 0.5, 1), { Spin = if tilt < 0 then -60 else 60, Fade = 2 })
-	for i, s in { { 1, 1, "#b070ff", 1.1, 0.1 } } do
-		burst(c, with(sheet("Slash"), { Orientation = FLAT, Speed = range(0.001), Lifetime = range(life), Rotation = range(0),
-			Color = cs({ 0, s[3] }, { 1, s[3] }), LightEmission = s[2], Brightness = s[4], ZOffset = i * 0.4,
-			Size = ns({ 0, size * s[1] * 0.92 }, { 0.3, size * s[1] }, { 1, size * s[1] * 1.12 }),
-			Transparency = ns({ 0, s[5] }, { 1, s[5] }) }))
+	local turn = if tilt < 0 then -60 else 60
+	local near, far = size * 0.36, size * (if big then 0.75 else 0.54)
+	-- A solid blade with a white-hot edge. The finisher is two, back to back, so it cuts all round.
+	for i = 1, if big then 2 else 1 do
+		local flip = cf * CFrame.Angles(0, math.rad(-turn / 2.4 + (i - 1) * 180), 0)
+		local s0, s1 = Vector3.new(near, size * 0.5, near), Vector3.new(far, size * 0.3, far)
+		solid(if big then "Edge" else "Blade", flip, glow, 0, life * 0.8, s0 * 1.03, s1 * 1.03, { Spin = turn, Clear = 0.2, Fade = 3 })
+		solid(if big then "Edge" else "Blade", flip, "#ffffff", 0, life * (if big then 0.66 else 0.8), s0 * Vector3.new(1, 0.6, 1), s1 * Vector3.new(1, 0.5, 1), { Spin = turn, Fade = 3 })
 	end
-	sparks(c, if big then 60 else 22, cs({ 0, "#ffffff" }, { 0.35, "#d080ff" }, { 1, "#5a10d0" }), if big then 130 else 85, { SpreadAngle = Vector2.new(180, 180) })
-	burst(c, { Texture = tex("Flash"), Lifetime = range(0.09), Brightness = 3.5, LightEmission = 1, ZOffset = 5, Rotation = range(0, 360),
-		Color = cs({ 0, "#fff4ff" }, { 1, "#a040ff" }), Size = ns({ 0, size * 0.3 }, { 0.4, size * 0.6 }, { 1, 0 }) })
-	light(p.Position, "#b060ff", if big then 9 else 5, 48, 0, if big then 0.5 else 0.22, die)
+	scars(cf, near, far, life * 0.66, if big then 180 else 125, if big then 1 else 1.9, if big then 4.5 else 5.5)
+	burst(c, with(sheet("Slash"), { Orientation = FLAT, Speed = range(0.001), Lifetime = range(life), Rotation = range(0),
+		LightEmission = 1, Brightness = 1.1, ZOffset = 0.4, Color = cs({ 0, "#ffffff" }, { 0.12, glow }, { 1, "#6a20ff" }),
+		Size = ns({ 0, size * 0.92 }, { 0.3, size }, { 1, size * (if big then 1.5 else 1.12) }), Transparency = ns({ 0, 0.1 }, { 1, 0.1 }) }))
+	sparks(c, if big then 60 else 22, cs({ 0, "#ffffff" }, { 0.35, glow }, { 1, "#5a10d0" }), if big then 130 else 85, { SpreadAngle = Vector2.new(180, 180) })
+	burst(c, { Texture = tex("Flash"), Lifetime = range(if big then 0.14 else 0.09), Brightness = 4, LightEmission = 1, ZOffset = 5, Rotation = range(0, 360),
+		Color = cs({ 0, "#ffffff" }, { 0.5, "#ffffff" }, { 1, glow }), Size = ns({ 0, size * 0.3 }, { 0.4, size * (if big then 0.95 else 0.6) }, { 1, 0 }) })
+	light(p.Position, "#ffffff", if big then 10 else 5, 50, 0, 0.09, die)
+	light(p.Position, glow, if big then 9 else 5, 48, 0, if big then 0.6 else 0.26, die)
 	at(3, function() p:Destroy() end)
 end
 
 function effects.slash()
 	fov(0, 0.25, 70, 66)
 	dim(0, 0.6, 0.08, "#e0c8ff")
-	at(0.12, function() cut(38, 30) punch(0, 1.4, 0.2) end)
-	at(0.36, function() cut(-40, 32) punch(0, 1.6, 0.2) end)
-	at(0.85, function()
-		cut(0, 48, true)
+	at(0.12, function() cut(38, 32, false, "#8a48ff") punch(0, 1.6, 0.2) end)
+	at(0.36, function() cut(-40, 34, false, "#ff48c8") punch(0, 1.9, 0.2) end)
+	at(0.9, function()
+		cut(0, 48, true, "#b050ff")
 		impact(0)
-		punch(0, 4, 0.7)
-		fov(0, 0.08, 66, 80)
-		fov(0.08, 0.6, 80, 70)
-		rocks(SPOT, 28, 36, hex("#c080ff"))
+		punch(0, 4.5, 0.8)
+		fov(0, 0.08, 66, 82)
+		fov(0.08, 0.6, 82, 70)
+		rocks(SPOT, 28, 36, hex("#ff8ae0"))
 		local floor = anchor(CFrame.new(SPOT + Vector3.new(0, 0.15, 0)))
 		local f = Instance.new("Attachment")
 		f.Parent = floor

@@ -80,3 +80,18 @@ ColorCorrection Brightness for a dark build-up turned white-hot parts lavender g
 
 **How to apply:** keep Neon shapes thin and nearly solid until they vanish. Darken through
 scene light, with grading at -0.05 at most.
+
+## An effect must change the place it happens in
+
+**Why:** a clean 3D slash still felt weakest until it cut the ground and the pillars
+around it. The user asked for marks that last a couple of seconds.
+
+**How to apply:** raycast the effect's path, open a mark where it really hits, let the
+edges char first while the middle stays hot, throw chips, then fade it over a second.
+
+## Scaling a mesh up scales its thickness too
+
+**Why:** a blade grown to 38 studs became a flat pink slab across the player's view.
+
+**How to apply:** make a separate thin version for anything that grows large, and stop it
+short of where the player stands.

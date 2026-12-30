@@ -22,7 +22,9 @@ Answer each with something visible in the frame, never a plain yes.
    into a flat card, or vanish? Do shapes pass in front of and behind each other?
 7. **Are the small things cared for?** Debris in mixed sizes and shapes, no box parts, no
    round dots for embers, no hard line where smoke meets the floor.
-8. **What is the one frame people would screenshot?** Find it. If there is none,
+8. **How does it interact with its environment?** What did it cut, burn, crack, push or
+   light? If you removed the effect one second later, could you tell where it had been?
+9. **What is the one frame people would screenshot?** Find it. If there is none,
    design one and build the timing around it.
 
 ## Where the lift comes from
@@ -64,11 +66,12 @@ Add these to the table in `SKILL.md`:
 |---|---|---|
 | Light | Does it light its surroundings and cast or deepen shadow? | |
 | Surface | Do the layers flow, tear or burn, rather than just fade? | |
+| World | Does it touch real surfaces, leave a mark that fits, and knock something loose? | |
 | Cinema | Build-up, hold, hit and aftermath, with one frame worth a screenshot? | |
 
 **An ultimate or showcase effect passes** with nothing below 4 and a 5 in Appeal or
-Cinema. **A basic hit** used every second stays small: score its Light and Cinema
-for its size, and never add screen effects just to raise them.
+Cinema. **A basic hit** used every second stays small: score its Light, World and
+Cinema for its size, and never add screen effects just to raise them.
 
 ## Limits that still hold
 

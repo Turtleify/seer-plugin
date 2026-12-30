@@ -17,16 +17,42 @@ style, and how to pick a target. `SK` is this folder.
 3. **Plan the layers** before building, starting from the one frame people would
    screenshot: build-up, flash, body, secondary,
    smoke or residue. Mark what is dark, not only what glows.
-4. **Make the textures.** Render the body layers in Blender (below). Draw simple
+4. **Plan how it touches the world** (next section). Do this before textures: it often
+   decides where the effect happens and what the best frame is.
+5. **Make the textures.** Render the body layers in Blender (below). Draw simple
    ones (glints, rings, specks) with `layer_textures.py` or
    `vfxtex.py`. Do not settle for built-in
    particle textures.
-5. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
+6. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
-6. **Build it in the engine**, held still at 4-6 moments, close up and from the
+7. **Build it in the engine**, held still at 4-6 moments, close up and from the
    player's camera. Run the `qa` skill and its `vfx.md` on those captures until it passes.
-7. **Upload** only settled textures, in one batch, after saying how many: uploads
+8. **Upload** only settled textures, in one batch, after saying how many: uploads
    are moderated and cannot be undone. Then check it once in a playtest.
+
+## How does it interact with its environment?
+
+Always ask this. An effect that leaves everything around it untouched looks pasted on
+top of the game. Answer each row before building, even if the answer is "nothing".
+
+| Ask | Examples |
+|---|---|
+| **What does it touch?** | a blade meets the floor and pillars, a blast meets walls, a ball meets clay or grass |
+| **What mark does it leave?** | gash, crack, scorch, frost, puddle, footprint. It opens as the hit arrives, glows, cools, then fades |
+| **What comes loose?** | chips of that same material, dust, leaves, sparks off metal, splashes off water |
+| **What reacts?** | grass bends, cloth and hair blow, props shake, lamps flicker, smoke is pushed aside |
+| **What does it light?** | its colour on nearby surfaces and characters, with shadows thrown outward |
+| **What is left after?** | how many seconds the marks last, and how they go: never a sudden pop |
+
+- **Find the real contact points.** Raycast along the effect's own path and put marks
+  where it hits, turned to that surface. Never place them by hand for one map. `scars`
+  and `gash` in the showcase do this for any blade.
+- **Time it to arrival.** The far wall is cut when the blade gets there, not at the start.
+- **Match the material.** Use the hit part's colour and material for its chips and dust.
+- **Match the scale.** A tennis hit gets a puff of court dust and a faint ball mark for a
+  second. An ultimate may carve the whole arena.
+- **Only for show.** Marks have no collision, never change the real map, are cleaned up,
+  and have a limit on how many exist at once.
 
 ## Rendering in Blender
 
