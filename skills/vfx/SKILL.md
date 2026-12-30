@@ -51,8 +51,34 @@ top of the game. Answer each row before building, even if the answer is "nothing
 - **Match the material.** Use the hit part's colour and material for its chips and dust.
 - **Match the scale.** A tennis hit gets a puff of court dust and a faint ball mark for a
   second. An ultimate may carve the whole arena.
-- **Only for show.** Marks have no collision, never change the real map, are cleaned up,
-  and have a limit on how many exist at once.
+- **Go all the way through.** A blade that passes through a pillar cuts every side of it,
+  with real depth. A mark on part of one face looks like a sticker.
+- **Clean up.** Marks have no collision and a limit on how many exist at once.
+
+### Is it destructive to the map?
+
+Decide this on purpose, and say it to the user in one line. Take it from the move's scale
+and what the game needs, and ask when it would change how the game plays.
+
+| Level | What happens | Use for |
+|---|---|---|
+| **0 None** | light, dust, wind only | small hits, pickups, anything seen constantly |
+| **1 Surface** | scorch, scratch, crack, ball mark | medium hits |
+| **2 Deep, temporary** | real cuts, craters and missing chunks that heal in 4-8 s | big moves (the usual choice) |
+| **3 Broken, temporary** | pieces fall, then rebuild | cinematic moves, only if the user wants it |
+| **4 Permanent** | the map stays broken for the round | only when the game is designed around it |
+
+- **Levels 0-3 are drawn on each client.** The real part keeps its collision, so players
+  never fall through a hole or lose cover. Level 4 is a gameplay system: the server owns it.
+- **Keep it standing** unless the user asked for collapse: leave a core inside a deep cut.
+- **Material decides the damage.** Stone chips and chars, wood splinters, metal glows and
+  bends, glass shatters, grass and dirt throw up clods.
+- **Say what cannot be damaged:** spawns, goals, court lines, UI signs, other players.
+- **Plan the repair too.** It heals visibly (fades or grows back), never pops, and goes back
+  to normal if the effect is interrupted or played again.
+- **In Roblox,** `carve` and `split` in the showcase do level 2: `GeometryService:SubtractAsync`
+  on the client, prepared during the wind-up. Nine pillars took under 0.2 s on a PC. It
+  handles anchored Parts up to 80 studs; anything else falls back to a surface mark.
 
 ## Rendering in Blender
 

@@ -24,6 +24,12 @@ Answer each with something visible in the frame, never a plain yes.
    round dots for embers, no hard line where smoke meets the floor.
 8. **How does it interact with its environment?** What did it cut, burn, crack, push or
    light? If you removed the effect one second later, could you tell where it had been?
+   - Does the damage go **all the way** where the effect went, on every side, or only on
+     part of one face? Look at the object from the front, the side and close up.
+   - Does it have **real depth**, or is it painted on?
+   - Is it **as destructive as this move should be** (the levels in the `vfx` skill)?
+   - Does everything still stand, collide and play the same, and heal without a pop?
+     Interrupt it and replay it: is the map whole again?
 9. **What is the one frame people would screenshot?** Find it. If there is none,
    design one and build the timing around it.
 
@@ -66,7 +72,7 @@ Add these to the table in `SKILL.md`:
 |---|---|---|
 | Light | Does it light its surroundings and cast or deepen shadow? | |
 | Surface | Do the layers flow, tear or burn, rather than just fade? | |
-| World | Does it touch real surfaces, leave a mark that fits, and knock something loose? | |
+| World | Does it damage what it touches, fully and with depth, at the right level, then heal? | |
 | Cinema | Build-up, hold, hit and aftermath, with one frame worth a screenshot? | |
 
 **An ultimate or showcase effect passes** with nothing below 4 and a 5 in Appeal or

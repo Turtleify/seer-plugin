@@ -95,3 +95,12 @@ edges char first while the middle stays hot, throw chips, then fade it over a se
 
 **How to apply:** make a separate thin version for anything that grows large, and stop it
 short of where the player stands.
+
+## A cut goes through the whole object, and it is deep
+
+**Why:** glowing marks on the pillars covered part of one face, so they read as stickers.
+The user wanted deep, temporary cuts through all of it, without the pillar falling apart.
+
+**How to apply:** carve the real shape for a few seconds (`carve` in the showcase): a slit
+through every side, broken edges, a burning core that holds it up, and light spilling out.
+Then heal it. Decide how destructive the move is to the map before building it.

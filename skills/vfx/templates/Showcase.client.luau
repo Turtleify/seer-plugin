@@ -6,6 +6,7 @@
 -- Set workspace attribute "SeerHold" to a time in seconds to freeze an effect there for a capture.
 local AssetService = game:GetService("AssetService")
 local ContentProvider = game:GetService("ContentProvider")
+local GeometryService = game:GetService("GeometryService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -607,12 +608,12 @@ end
 
 -- One cut in a surface: a charred gash that rips open, burns white, cools through pink and
 -- violet to black, then fades.
-local function gash(from, to, normal, width, delay, life)
+local function gash(from, to, normal, width, delay, life, bare) -- bare: only what flies off, no mark
 	local length, kind = (to - from).Magnitude, rng:NextInteger(1, 3)
 	if length < 0.8 or not shapes["Gash" .. kind] then return end
 	local along, floor = (to - from).Unit, normal.Y > 0.7
 	local cf = CFrame.fromMatrix((from + to) / 2, along, normal)
-	for i, layer in { { 1.3, 0.1 }, { 0.6, 0.16 }, { 0.26, 0.22 } } do
+	for i, layer in if bare then {} else { { 1.3, 0.1 }, { 0.6, 0.16 }, { 0.26, 0.22 } } do
 		local p = shapes["Gash" .. kind]:Clone()
 		local base, center = p.Size, p:GetAttribute("Center")
 		p.Material = if i == 1 then Enum.Material.Basalt else Enum.Material.Neon
@@ -657,7 +658,7 @@ local function gash(from, to, normal, width, delay, life)
 			end)
 		end
 	end
-	light(cf.Position + normal * 2, "#d050ff", if floor then 5 else 3, if floor then 22 else 13, delay, 1.7, die)
+	if not bare then light(cf.Position + normal * 2, "#d050ff", if floor then 5 else 3, if floor then 22 else 13, delay, 1.7, die) end
 	at(delay, function()
 		local strip = anchor(cf, Vector3.new(length, 0.2, 0.2))
 		sparks(strip, math.floor(6 + length * 1.4), cs({ 0, "#ffffff" }, { 0.3, "#ffb0e8" }, { 1, "#7a18ff" }), if floor then 52 else 40,
@@ -671,24 +672,106 @@ local function gash(from, to, normal, width, delay, life)
 	end)
 end
 
--- Follow the blade's own plane outward and cut whatever it really passes through: ground,
--- walls, props. Each cut opens at the moment the blade's edge gets there.
-local function scars(cf, near, far, dur, half, width, life)
+-- Deep cuts: the object is swapped, on this client only, for a copy with a real slit carved
+-- right through it. A burning core stays in the middle and holds it up. The real part keeps
+-- its collisions and fades back in at the end, so the map itself is never changed.
+local carved, hidden = {}, {}
+local function show(part, amount) -- 1 hides the real part, 0 brings it back
+	part.LocalTransparencyModifier = amount
+	for _, d in part:GetDescendants() do
+		if d:IsA("Decal") then d.LocalTransparencyModifier = amount end
+	end
+	hidden[part] = if amount > 0 then true else nil
+end
+
+local function carve(cf, part)
+	local size = part.Size
+	if #rockShapes == 0 or not part:IsA("Part") or not part.Anchored or part.Transparency > 0.5 or math.max(size.X, size.Y, size.Z) > 80 then return end
+	local key = `{cf} {part.CFrame} {size}`
+	if carved[part] and carved[part].key == key then return end
+	carved[part] = { key = key }
+	-- The part's own axis that the cut goes across, and the point where the cut meets it.
+	local n, pick, best = cf.UpVector, nil, 0
+	for name, axis in { X = part.CFrame.XVector, Y = part.CFrame.YVector, Z = part.CFrame.ZVector } do
+		if math.abs(axis:Dot(n)) > best then pick, best = name, math.abs(axis:Dot(n)) end
+	end
+	local axis = part.CFrame[pick .. "Vector"]
+	local along = (cf.Position - part.Position):Dot(n) / axis:Dot(n)
+	if math.abs(along) > size[pick] / 2 - 0.7 then return end
+	local middle = part.Position + axis * along
+	local plane, reach = cf.Rotation + middle, size.Magnitude
+	local wide = 0
+	for _, name in { "X", "Y", "Z" } do
+		if name ~= pick then wide = math.max(wide, size[name]) end
+	end
+	local function block(dims, where, colour)
+		local b = Instance.new("Part")
+		b.Anchored, b.Size, b.CFrame, b.Color, b.Material = true, dims, where, colour, part.Material
+		return b
+	end
+	-- The slit, plus random bites along its rim so the edges break instead of looking sawn.
+	local char = part.Color:Lerp(Color3.new(0.04, 0.03, 0.06), 0.88)
+	local tools = { block(Vector3.new(wide * 2, math.clamp(wide * 0.15, 0.3, 1.2), wide * 2), plane, char) }
+	local only = RaycastParams.new()
+	only.FilterType, only.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { part }
+	for i = 1, 26 do
+		local a = (i + rng:NextNumber(-0.3, 0.3)) / 26 * 2 * math.pi
+		local dir = plane:VectorToWorldSpace(Vector3.new(math.cos(a), 0, math.sin(a))) * reach
+		local hit = workspace:Raycast(middle + dir, -dir, only)
+		if hit then
+			local bite = wide * 0.19 * Vector3.new(rng:NextNumber(0.7, 1.7), rng:NextNumber(0.8, 1.9), rng:NextNumber(0.6, 1.3))
+			table.insert(tools, block(bite, CFrame.new(hit.Position) * CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6)), char))
+		end
+	end
+	local ok, pieces = pcall(GeometryService.SubtractAsync, GeometryService, part, tools, {
+		CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise, SplitApart = false,
+	})
+	if not ok or not pieces[1] then return end
+	local piece = pieces[1]
+	piece.Anchored, piece.CanCollide, piece.CanQuery, piece.CanTouch, piece.CastShadow = true, false, false, false, true
+	-- The core that holds it up: molten rocks jammed between charred ones, never a clean block.
+	local core = Instance.new("Folder")
+	for i = 1, 9 do
+		local rock = rockShapes[rng:NextInteger(1, #rockShapes)]:Clone()
+		local hot = i % 3 ~= 0
+		local a, out = i / 9 * 2 * math.pi, wide * (if i <= 2 then 0.03 elseif hot then 0.13 else 0.2)
+		rock.Size = wide * (if i <= 2 then 0.44 elseif hot then 0.3 else 0.32) * Vector3.new(rng:NextNumber(0.8, 1.2), rng:NextNumber(0.9, 1.3), rng:NextNumber(0.8, 1.2))
+		rock.CFrame = plane * CFrame.new(math.cos(a) * out, 0, math.sin(a) * out) * CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6))
+		rock.Material, rock.Color = if hot then Enum.Material.Neon else part.Material, char
+		rock.Name = if hot then "Hot" else "Cold"
+		rock:SetAttribute("Cools", rng:NextNumber(2, 3.6))
+		rock.Parent = core
+	end
+	if carved[part].key == key then carved[part] = { key = key, piece = piece, core = core, middle = middle } end
+end
+
+local function split(part, ready, life)
+	local piece, core = ready.piece:Clone(), ready.core:Clone()
+	piece.Parent, core.Parent = holder, holder
+	show(part, 1)
+	light(ready.middle, "#ff58c8", 2.2, 11, 0, 2.6, function(t) return 1 - t end) -- spills out through the slit
+	anim(0, life, function(t)
+		local age = t * life
+		for _, rock in core:GetChildren() do
+			if rock.Name == "Hot" then rock.Color = heat(math.min(age / rock:GetAttribute("Cools"), 1)) end
+		end
+		-- Heals over the last second and a half.
+		local back = math.clamp((age - life + 1.5) / 1.5, 0, 1)
+		if back > 0 then show(part, 1 - back) end
+		if t >= 1 then piece:Destroy() core:Destroy() end
+	end)
+end
+
+-- Follow the blade's own plane outward and find every surface it really passes through.
+local function trace(cf, far, half)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local skip = { holder }
 	for _, plr in Players:GetPlayers() do table.insert(skip, plr.Character) end
 	params.FilterDescendantsInstances = skip
-	for _, back in { false, true } do -- out from the middle, then back in, so far faces are cut too
+	local found = {}
+	for _, back in { false, true } do -- out from the middle, then back in, so far faces count too
 		local open
-		local function close()
-			if open then
-				local reach = ((open.a + open.b) / 2 - cf.Position).Magnitude
-				local k = math.clamp((reach - near) / (far - near), 0, 1)
-				gash(open.a, open.b, open.normal, width, dur * (1 - (1 - k) ^ (1 / 3)), life)
-			end
-			open = nil
-		end
 		for i = -120, 120 do
 			local a = math.rad(half) * i / 120
 			local dir = cf:VectorToWorldSpace(Vector3.new(math.sin(a), 0, -math.cos(a))) * far
@@ -697,18 +780,49 @@ local function scars(cf, near, far, dur, half, width, life)
 			if hit and open and hit.Instance == open.what and hit.Normal:Dot(open.normal) > 0.98 then
 				open.b = hit.Position
 			else
-				close()
-				if hit then open = { what = hit.Instance, normal = hit.Normal, a = hit.Position, b = hit.Position } end
+				open = hit and { what = hit.Instance, normal = hit.Normal, a = hit.Position, b = hit.Position }
+				if open then table.insert(found, open) end
 			end
 		end
-		close()
+	end
+	return found
+end
+
+-- Carving takes a moment, so do it while the move winds up.
+local function prepare(cf, far, half)
+	local seen, count = {}, 0
+	for _, face in trace(cf, far, half) do
+		if not seen[face.what] and count < 12 then
+			seen[face.what] = true
+			count += 1
+			task.spawn(carve, cf, face.what)
+		end
+	end
+end
+
+-- Open every cut at the moment the blade's edge gets there.
+local function scars(cf, near, far, dur, half, width, life)
+	local done = {}
+	for _, face in trace(cf, far, half) do
+		local k = math.clamp((((face.a + face.b) / 2 - cf.Position).Magnitude - near) / (far - near), 0, 1)
+		at(dur * (1 - (1 - k) ^ (1 / 3)), function()
+			local part = face.what
+			local ready = carved[part]
+			local deep = ready and ready.piece and ready.key == `{cf} {part.CFrame} {part.Size}`
+			if deep and not done[part] then
+				done[part] = true
+				split(part, ready, life)
+			end
+			gash(face.a, face.b, face.normal, width, 0, life, deep) -- a burnt mark where nothing could be carved
+		end)
 	end
 end
 
 -- 3. Slash combo ------------------------------------------------------------
+local FINISH, REACH = CFrame.new(SPOT + Vector3.new(0, 6.5, 0)) * CFrame.Angles(math.rad(4), math.rad(180), math.rad(3)), 0.75
 local function cut(tilt, size, big, glow)
 	-- The two quick cuts hang low on purpose: they bite into the ground and leave an X.
-	local cf = CFrame.new(SPOT + Vector3.new(0, if big then 6 else 7.5, 0)) * CFrame.Angles(math.rad(if big then 4 else 14), math.rad(180), math.rad(tilt))
+	local cf = if big then FINISH else CFrame.new(SPOT + Vector3.new(0, 7.5, 0)) * CFrame.Angles(math.rad(14), math.rad(180), math.rad(tilt))
 	if not big then
 		-- Slide the swing sideways so the line where it meets the ground runs through the target.
 		local down = (cf.UpVector * cf.UpVector.Y - Vector3.yAxis).Unit
@@ -720,7 +834,7 @@ local function cut(tilt, size, big, glow)
 	c.Parent = p
 	local life = if big then 0.62 else 0.42
 	local turn = if tilt < 0 then -60 else 60
-	local near, far = size * 0.36, size * (if big then 0.75 else 0.54)
+	local near, far = size * 0.36, size * (if big then REACH else 0.54)
 	-- A solid blade with a white-hot edge. The finisher is two, back to back, so it cuts all round.
 	for i = 1, if big then 2 else 1 do
 		local flip = cf * CFrame.Angles(0, math.rad(-turn / 2.4 + (i - 1) * 180), 0)
@@ -728,7 +842,7 @@ local function cut(tilt, size, big, glow)
 		solid(if big then "Edge" else "Blade", flip, glow, 0, life * 0.8, s0 * 1.03, s1 * 1.03, { Spin = turn, Clear = 0.2, Fade = 3 })
 		solid(if big then "Edge" else "Blade", flip, "#ffffff", 0, life * (if big then 0.66 else 0.8), s0 * Vector3.new(1, 0.6, 1), s1 * Vector3.new(1, 0.5, 1), { Spin = turn, Fade = 3 })
 	end
-	scars(cf, near, far, life * 0.66, if big then 180 else 125, if big then 1 else 1.9, if big then 4.5 else 5.5)
+	scars(cf, near, far, life * 0.66, if big then 180 else 125, if big then 1 else 1.9, if big then 6 else 5.5)
 	burst(c, with(sheet("Slash"), { Orientation = FLAT, Speed = range(0.001), Lifetime = range(life), Rotation = range(0),
 		LightEmission = 1, Brightness = 1.1, ZOffset = 0.4, Color = cs({ 0, "#ffffff" }, { 0.12, glow }, { 1, "#6a20ff" }),
 		Size = ns({ 0, size * 0.92 }, { 0.3, size }, { 1, size * (if big then 1.5 else 1.12) }), Transparency = ns({ 0, 0.1 }, { 1, 0.1 }) }))
@@ -741,6 +855,7 @@ local function cut(tilt, size, big, glow)
 end
 
 function effects.slash()
+	prepare(FINISH, 48 * REACH, 180)
 	fov(0, 0.25, 70, 66)
 	dim(0, 0.6, 0.08, "#e0c8ff")
 	at(0.12, function() cut(38, 32, false, "#8a48ff") punch(0, 1.6, 0.2) end)
@@ -766,6 +881,7 @@ local wanted = 1
 local function play(name)
 	table.clear(jobs)
 	table.clear(sims)
+	for part in table.clone(hidden) do show(part, 0) end
 	holder:ClearAllChildren()
 	shake, blur.Size = 0, 0
 	grade.Brightness, grade.Contrast, grade.Saturation, grade.TintColor = 0, 0, 0, Color3.new(1, 1, 1)
