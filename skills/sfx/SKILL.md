@@ -130,4 +130,4 @@ Studio's `video_capture` records sound. Record from the player's view, then:
 `python SK/scripts/check_mix.py clip.mp4 mix.png --events "ignite=1.3,blast=9.2" --anchor blast`
 
 Look at the picture and the numbers, and judge them with `qa/sfx.md`. Fix, record again, and
-only then hand it to the user to listen to.
+only then hand it to the user to listen to. Every sound job ends with this check, also after the last small fix.

@@ -243,6 +243,22 @@ def sheet(jobs,sett,views,out,dx,DZ=7.2): # jobs: (clip, times): one row for eac
     px=int(os.environ.get("PX","1900")); sc.render.engine='BLENDER_EEVEE'; sc.view_settings.view_transform='Standard'; sc.render.resolution_x,sc.render.resolution_y=(px,int(px*ch/cw)); sc.render.filepath=out; bpy.ops.render.render(write_still=True); print("SHEET",out)
 def rv(m):
     q=m.to_quaternion(); q=q if q.w>=0 else -q; ax,an=q.to_axis_angle(); return [ax[i]*an for i in range(3)]
+def smooth(fr,loop): # softens joints that change speed too suddenly, and leaves every other frame as posed
+    qs=lambda j:[(lambda u:Q(u,u.length) if u.length>1e-7 else Q())(V(f[j*3:j*3+3])) for f in fr]; n=len(fr); most=[0,0]
+    at=lambda i:i%(n-1) if loop else min(max(i,0),n-1); deg=lambda a,b:math.degrees(2*math.acos(min(1,abs(a.dot(b)))))
+    def jerk(q): return [((lambda a,b,c:(lambda g:min(g,360-g))(math.degrees((a.inverted()@b).rotation_difference(b.inverted()@c).angle)))(q[at(i-1)],q[i],q[at(i+1)])) for i in range(n)]
+    for j in range(15):
+        q=qs(j); a=jerk(q); most[0]=max(most[0],max(a[1:-1] or [0]))
+        for _ in range(4):
+            a=jerk(q); w=[max(max(0,min(1,(a[at(i+k)]-9)/22))*(1-abs(k)*.25) for k in range(-3,4)) for i in range(n)]; new=[]
+            for i in range(n):
+                s=Q((0,0,0,0)); 
+                for k,g in ((-2,.12),(-1,.24),(0,.28),(1,.24),(2,.12)): x=q[at(i+k)]; s=s+x*(g if x.dot(q[i])>=0 else -g)
+                s.normalize(); b=q[i] if q[i].dot(s)>=0 else -q[i]; new.append(b.slerp(s,w[i]) if loop or 0<i<n-1 else q[i])
+            q=new
+        a=jerk(q); most[1]=max(most[1],max(a[1:-1] or [0]))
+        for i in range(n): fr[i][j*3:j*3+3]=[round(x,5) for x in rv(q[i].to_matrix())]
+    return most
 def bake(c,sett): # per frame, Roblox axes: 15 joint turns (radians), hips offset, travel, main in the right hand (place, turn), r and l turns in their hands
     fr=[]
     for i,(T,W,_) in enumerate(c.poses()):
@@ -253,6 +269,7 @@ def bake(c,sett): # per frame, Roblox axes: 15 joint turns (radians), hips offse
         for s,n in(("RightHand","r"),("LeftHand","l")): row+=rv(rb(W[s][1].transposed()@W["props"][n][1])) if n in W["props"] else [0,0,0]
         row+=[k["lg"],k["lw"]] # where the left hand holds the shaft, for the live correction on other bodies
         fr.append([round(x,5) for x in row])
+    was,now=smooth(fr,c.loop); print('CLIP',c.name,'sharpest change of joint speed: %d -> %d degrees a frame'%(was,now))
     return dict(fps=c.fps,dur=c.n/c.fps,loop=c.loop,stride=c.d.get("stride",0),events=c.d.get("events",[]),info=c.d.get("info",{}),frames=fr)
 def blend(clips,sett,out): # every clip after another on one timeline, with a marker at each
     sc=scene(); me=meshes(sett); sc.render.fps=60; obs={n:add(sc,n,m,I.to_4x4()) for n,m in me.items()}; f=1; add(sc,"Floor",boxes("g",[(v(0,0,-.05),v(40,40,.1),I,mat("floor"))]),I.to_4x4())

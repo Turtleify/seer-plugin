@@ -52,6 +52,21 @@ Answer each with something visible in the frame, never a plain yes.
 13. **What is the one frame people would screenshot?** Find it. If there is none,
    design one and build the timing around it.
 
+14. **Are any shapes basic?** Name each shape. A plain arc, ring, coil, ball or cone fails. Would a stranger say it was
+   drawn, torn or splashed?
+15. **What happens after the first shape?** List the second wave with its times. If a swing is only one path, it fails,
+   unless the user asked for that. Are there tiny pieces as well as big ones?
+16. **Is anything blurry?** Look at each effect close up, at full size, in the game, not at the file on disk:
+   - **Compression:** Roblox compresses uploaded pictures. Look for soft edges, blocks and smeared thin lines. Fix with
+     a mesh for hard shapes, a larger picture, fewer flipbook frames per sheet, or thicker lines.
+   - **Glow:** compare low and high graphics quality. A wide `BloomEffect` fogs edges only on high.
+   - **Stretching:** a small picture shown large is soft whatever its quality.
+17. **Does anything cover the screen or miss it?** Check from the player's own camera while moving: no stroke or chip across
+   the lens, and the biggest moment inside the view.
+
+18. **Is this the style that was asked for?** Name it, and point to what shows it. Put it beside the last effect you made:
+   if only the colours differ, it is your habit, not their style.
+
 ## The fine-detail pass
 
 Do this last, on every medium effect or bigger. A contact sheet hides small things, so never

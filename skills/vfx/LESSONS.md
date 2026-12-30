@@ -182,3 +182,37 @@ in numbers, and check it looks like no other effect's. See `references/vfx-destr
 
 **How to apply:** work out the time and place it meets the ground, stop it there, and start its
 boom and its dust from that one result.
+
+## Basic shapes and a single path look cheap
+
+**Why:** a scythe swing drawn as one clean arc with a ring was called too simple. In good clips a swing is
+never one path: other strokes, splatter and tiny bits always follow it.
+
+**How to apply:** draw torn, brushed, jagged shapes and give every action a second wave. One clean line only on request.
+
+## Sharp shapes can still be fogged by the place's own glow
+
+**Why:** meshes with razor edges looked soft at high graphics quality. The place had a wide `BloomEffect`.
+
+**How to apply:** check both quality levels, narrow the glow while the effect system runs, and restore it after.
+
+## Film from the player's camera, moving
+
+**Why:** a side view looked great while in play the final burst went off behind the camera, and one stroke barred the
+whole screen.
+
+**How to apply:** limit size by camera distance, and slide the payoff into view.
+
+## One lead shape per moment, and the fighter in front of it
+
+**Why:** a finisher stacked a star, a burst, a ring, streaks and smoke in one instant, in front of the player, behind a target
+that had turned black. Nobody could read it. The same star and ring also turned up in four different moves.
+
+**How to apply:** keep the hits inside a rush small, clear them, hold a beat, then show one huge shape found nowhere else, placed
+behind the fighter as seen by the camera. Fade targets that stand between the camera and the fighter.
+
+## Dust is brushed, not bubbled
+
+**Why:** round puffs with an outline looked like clip art, even drawn as one merged shape.
+
+**How to apply:** low waves of dry-brush strokes that curl over at the head, thinning into streaks and grit.

@@ -5,7 +5,7 @@ user called "the right type of graphics, lighting, and style" (instagram.com/ree
 was read from the video's pixels. How it was built is inferred.
 
 Take the light, contrast and richness; design your own shapes and colours. Load it for ultimates, awakenings,
-charge-ups, dark or cosmic magic, and whenever an effect looks pasted onto an unchanged world.
+charge-ups, dark or cosmic magic in this style. In any other style, take only how the world reacts to the effect.
 
 It belongs to one family with the clips in `vfx-style-ink-and-light.md`; the table there shows what they share.
 

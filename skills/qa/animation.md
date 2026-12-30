@@ -22,6 +22,12 @@ Evidence: a recording from the game camera at full speed, single frames of every
 16. **Does the full combo come out** by clicking steadily, on a target and in empty air? Do its hits differ and build up?
 17. **Does it hold on other bodies:** blocky, tall and thin, short? Hands on the weapon, feet on the floor.
 
+18. **Is it smooth?** Give the bake's sharpest change of joint speed for each clip, then step through the fastest part in the
+    game. Any joint that jumps in one frame fails, unless that snap was planned.
+19. **Which references was it built from?** Name them, and say what was taken from each.
+
+20. **Does the movement fit the chosen style,** and match its effect's style, or is it the last set's posing again?
+
 Also check at low frame rate, with network delay, and as another player sees it. Say which were not tested.
 
 Add **Response**, **Pose** and **Weight** to the score table in `SKILL.md`. It passes with nothing below 4.

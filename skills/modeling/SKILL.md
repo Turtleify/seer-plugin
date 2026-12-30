@@ -135,4 +135,4 @@ the `vfx` and `sfx` skills from the same list of events. Ordinary items may need
 
 ## 7. Check it
 
-Run the `qa` skill with its `modeling.md`, on captures from the game.
+Run the `qa` skill with its `modeling.md`, on captures from the game. Every model ends here, also after the last small fix.

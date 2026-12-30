@@ -159,116 +159,21 @@ local function part(size, color, cf, shape)
 	p.Parent = holder
 	return p
 end
-local SPHERE = Enum.MeshType.Sphere
 local function out(t) return 1 - (1 - t) ^ 3 end
--- A sliver of light: appears at full length, then closes to a line.
-local function streak(cf, len, thick, dur, color, drift, delay)
-	at(delay or 0, function()
-		local p = part(V3(thick, thick, len), color or WHITE, cf, SPHERE)
-		anim(0, dur, function(t)
-			local k = 1 - t * t
-			p.Size = V3(math.max(thick * k, 0.02), math.max(thick * k, 0.02), len * (0.7 + 0.3 * out(t)) * (if t > 0.6 then (1 - t) / 0.4 else 1) + 0.02)
-			p.CFrame = cf * CF(0, 0, -(drift or 0) * out(t))
-			if t >= 1 then p:Destroy() end
-		end)
-	end)
-end
-local function glint(pos, size, dur) -- a four-pointed star that always faces the camera
-	local face = CFrame.lookAt(pos, workspace.CurrentCamera.CFrame.Position) * CF(0, 0, -1)
-	local roll = rng:NextNumber(-0.3, 0.3)
-	for i, len in { 1, 0.62 } do
-		streak(face * CFrame.Angles(0, 0, roll + i * math.pi / 2) * CFrame.Angles(0, math.pi / 2, 0), size * len, size * 0.028 + 0.06, dur)
-	end
-end
-local function ring(cf, r0, r1, thick, dur, color) -- a shock ring that thins as it grows
-	local bits, n = {}, 28
-	for i = 1, n do bits[i] = part(V3(1, 0.1, thick), color, cf) end
-	anim(0, dur, function(t)
-		local r = r0 + (r1 - r0) * out(t)
-		for i, p in bits do
-			p.Size = V3(r * 2 * math.pi / n * 1.12, math.max(0.12 * (1 - t), 0.02), math.max(thick * (1 - t) ^ 1.5, 0.02))
-			p.CFrame = cf * CFrame.Angles(0, i / n * 2 * math.pi, 0) * CF(0, 0, -r)
-			if t >= 1 then p:Destroy() end
-		end
-	end)
-end
-local function shards(pos, dir, count, power, color) -- black splinters, some lit
-	for i = 1, count do
-		local d = (dir + rng:NextUnitVector() * 0.75).Unit
-		local size = rng:NextNumber(0.12, 0.34) * (0.7 + power * 0.4)
-		local p = part(V3(size * 0.35, size, size * 2.4), if i % 4 == 0 then color else BLACK, CF(pos), Enum.MeshType.Wedge)
-		local speed, spin, life = rng:NextNumber(12, 34) * power, rng:NextUnitVector() * 14, rng:NextNumber(0.3, 0.6)
-		local base = p.Size
-		anim(0, life, function(t)
-			local s = t * life
-			p.CFrame = CF(pos + d * speed * s * (1 - 0.35 * t) + V3(0, 4 * s - 34 * s * s, 0)) * CFrame.lookAlong(Vector3.zero, d) * CFrame.Angles(spin.X * s, spin.Y * s, 0)
-			p.Size = base * math.max(1 - t * t, 0.05)
-			if t >= 1 then p:Destroy() end
-		end)
-	end
-end
 local ray = RaycastParams.new()
 ray.FilterType = Enum.RaycastFilterType.Exclude
-local function ground(pos)
-	local hit = workspace:Raycast(pos + V3(0, 3, 0), V3(0, -14, 0), ray)
-	return if hit then hit.Position else nil
-end
-local function dust(pos, dir, count, size) -- soft low puffs, in the ground's own colour
-	for _ = 1, count do
-		local s = size * rng:NextNumber(0.6, 1.2)
-		local p = part(Vector3.one * s, Color3.fromRGB(150, 146, 166), CF(pos), SPHERE)
-		p.Material, p.Transparency = Enum.Material.SmoothPlastic, 0.45
-		local go = (dir + V3(rng:NextNumber(-0.7, 0.7), rng:NextNumber(0.05, 0.4), rng:NextNumber(-0.7, 0.7))) * rng:NextNumber(1.5, 3.5) * size
-		anim(0, rng:NextNumber(0.35, 0.6), function(t)
-			p.CFrame = CF(pos + go * out(t))
-			p.Size = Vector3.one * s * (0.5 + 1.1 * out(t))
-			p.Transparency = 0.45 + 0.55 * t
-			if t >= 1 then p:Destroy() end
-		end)
-	end
-end
-local function eruption(pos, look, power, color) -- the ground breaks open ahead of the blade
-	local flat = CFrame.lookAlong(pos, V3(look.X, 0, look.Z).Unit)
-	for i = 1, 17 do
-		local a = rng:NextNumber(-0.55, 0.55) * (if i % 3 == 0 then 3 else 1)
-		local r = rng:NextNumber(0.6, 7.5) * power / 2
-		local h = rng:NextNumber(1.4, 3.6) * (1.15 - r / 11) * power / 2
-		local cf = flat * CFrame.Angles(0, a, 0) * CF(0, 0, -r) * CFrame.Angles(rad(-rng:NextNumber(18, 48)), rng:NextNumber(-0.5, 0.5), 0)
-		local w = h * rng:NextNumber(0.16, 0.26)
-		local back, lit = part(V3(w, 0.1, w), BLACK, cf, SPHERE), part(V3(w, 0.1, w), if i % 2 == 0 then WHITE else color, cf, SPHERE)
-		anim(r * 0.007, 0.62, function(t)
-			local up = if t < 0.1 then out(t / 0.1) else 1 - math.max(0, (t - 0.45) / 0.55) ^ 2
-			back.Size = V3(w, math.max(h * 2 * up, 0.05), w * 1.6)
-			lit.Size = V3(w * 0.45, math.max(h * 2.06 * up, 0.05), w * 0.7)
-			lit.CFrame = cf * CF(0, 0, w * 0.62)
-			if t >= 1 then back:Destroy() lit:Destroy() end
-		end)
-	end
-	for i = 1, 9 do -- cracks of light, then dark
-		local cf = flat * CFrame.Angles(0, (i - 5) * 0.32 + rng:NextNumber(-0.1, 0.1), 0) * CF(0, 0.05, -3.2 * power / 2)
-		streak(cf, rng:NextNumber(5, 9) * power / 2, 0.22, 0.4, if i % 2 == 0 then WHITE else color)
-	end
-	ring(CF(pos + V3(0, 0.15, 0)), 1, 13 * power / 2, 1.3, 0.38, WHITE)
-	ring(CF(pos + V3(0, 0.1, 0)), 0.6, 9 * power / 2, 1.8, 0.5, BLACK)
-	dust(pos, Vector3.zero, 14, 1.7)
-	shards(pos, V3(0, 1.2, 0), 26, 1.2, color)
-end
+local X = require(script.Vfx)({ at = at, anim = anim, holder = holder, ray = ray, shapes = script.Shapes })
+local ground = X.ground
 
 -- Camera and screen
-local grade = Instance.new("ColorCorrectionEffect")
-grade.Name, grade.Parent = "SeerFighterGrade", Lighting
 local shake, kick, lastShake, zoom = 0, Vector3.zero, CFrame.identity, 0
-local function impactFrame(strength) -- two frames of bleached, colourless light
-	grade.Saturation, grade.Contrast, grade.Brightness = -1, 0.8 * strength, 0.06 * strength
-	at(0.035, function() grade.Contrast, grade.Brightness = 0.5 * strength, -0.18 * strength end)
-	at(0.07, function() grade.Saturation, grade.Contrast, grade.Brightness = 0, 0, 0 end)
-end
 RunService:BindToRenderStep("SeerFighterUnshake", Enum.RenderPriority.Camera.Value - 1, function()
 	workspace.CurrentCamera.CFrame *= lastShake:Inverse()
 	lastShake = CFrame.identity
 end)
 RunService:BindToRenderStep("SeerFighterShake", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local cam = workspace.CurrentCamera
+	X.light(dt)
 	shake *= math.exp(-9 * dt)
 	kick *= math.exp(-13 * dt)
 	zoom *= math.exp(-7 * dt)
@@ -338,19 +243,21 @@ local function newTrail(color, life)
 	end
 	return trail
 end
-local trails = { main = newTrail(ACCENT.S, 0.24), r = newTrail(ACCENT.D, 0.17), l = newTrail(ACCENT.D, 0.17) }
+local trails = { main = newTrail(ACCENT.S, 0.1), r = newTrail(ACCENT.D, 0.08), l = newTrail(ACCENT.D, 0.08) }
 
 -- Training dummies -------------------------------------------------------------
 local dummies = {}
 local function makeDummy(pos)
 	local g = ground(pos + V3(0, 6, 0)) or pos
 	local base = CF(g)
-	local d = { base = base, tilt = Vector3.zero, vel = Vector3.zero, parts = {}, flash = 0 }
+	local d = { base = base, tilt = Vector3.zero, vel = Vector3.zero, parts = {}, flash = 0, open = 0, slice = 0, marks = {} }
 	for _, x in { { V3(1.7, 0.4, 1.7), V3(0, 0.2, 0) }, { V3(0.4, 1.4, 0.4), V3(0, 1, 0) }, { V3(1.5, 2, 0.95), V3(0, 2.7, 0) }, { V3(3.4, 0.4, 0.4), V3(0, 3.3, 0) }, { V3(1.1, 1.1, 1.1), V3(0, 4.4, 0) } } do
-		local p = part(x[1], Color3.fromRGB(198, 196, 208), base * CF(x[2]))
-		p.Material = Enum.Material.SmoothPlastic
-		p.CastShadow = true
-		table.insert(d.parts, { p = p, cf = CF(x[2]) })
+		for s = -1, 1, 2 do -- two halves, so a cut can really open it
+			local p = part(V3(x[1].X / 2, x[1].Y, x[1].Z), Color3.fromRGB(198, 196, 208), base * CF(x[2]))
+			p.Material = Enum.Material.SmoothPlastic
+			p.CastShadow = true
+			table.insert(d.parts, { p = p, cf = CF(x[2] + V3(s * x[1].X / 4, 0, 0)), s = s, high = x[2].Y })
+		end
 	end
 	table.insert(dummies, d)
 end
@@ -429,6 +336,8 @@ local function start(character)
 	local blocking, wasAir, lastMv = false, false, 0
 	local target, lean, lastYaw = nil, 0, 0
 	local scrape
+	local lastTips = {}
+	local drillFrom
 	local cutFrom, CUTS = math.huge, { swing = true, spin = true, wheel = true, drill = true }
 	local widths = { main = 0, r = 0, l = 0 }
 
@@ -486,7 +395,6 @@ local function start(character)
 	-- what each marked frame does
 	local function front(dist, height) return (root.CFrame * CF(0, height, -dist)).Position end
 	local function hit(n, power, side)
-		local color = ACCENT[mode]
 		local struck = false
 		for _, d in dummies do
 			local to = d.base.Position - root.Position
@@ -499,11 +407,12 @@ local function start(character)
 					else root.CFrame.RightVector * (if side == "l" then 1 else if side == "r" then -1 else rng:NextNumber(-0.4, 0.4)) + V3(0, 0.3, 0)
 				d.vel += (root.CFrame.LookVector + dir * 0.6) * 15 * power
 				d.flash = 1
-				glint(p, 5.5 * power + 1.5, 0.16)
-				for i = 1, 5 do
-					streak(CFrame.lookAlong(p, (dir.Unit * (if i % 2 == 0 then 1 else -1) + rng:NextUnitVector() * 0.35).Unit) * CF(0, 0, -1.2), rng:NextNumber(3, 6) * power, 0.13, 0.14, if i > 3 then color else WHITE, 2)
-				end
-				shards(p, dir.Unit + root.CFrame.LookVector * 0.4, math.floor(8 * power), 0.8, color)
+				d.at = p
+				local drill = clip.name == "D_A4" -- small hits inside the rush: the finale is the loud part
+				X.hit(p, dir, root.CFrame.LookVector, if drill then 0.75 else power, mode, function(kind, way, dur) -- the wound stays on the dummy a moment
+					X.line(kind, p - root.CFrame.LookVector * 0.35, way.Unit + V3(0, rng:NextNumber(-0.4, 0.4), 0), 2.6, 2, 0, dur, true)
+				end)
+				if drill then X.flecks(p, 6, mode, 0.03, dir.Unit) X.motes(p, 6, 1.4, mode, 1) else X.after(p, dir, root.CFrame.LookVector, power, mode) end
 			end
 		end
 		if struck then
@@ -511,30 +420,54 @@ local function start(character)
 			shake = math.max(shake, 1.4 * power)
 			kick += root.CFrame.LookVector * 0.35 * power
 			sound("Whip", 0.06, 0.45, 0.8 * power, if mode == "S" then 0.75 else 1.15, 300)
-			sound("Punch", 0.07, 0.4, 0.3 * power, if mode == "S" then 0.8 else 1.1, nil, 500)
+			sound("Punch", 0.07, 0.4, (if mode == "S" then 0.3 else 0.13) * power, if mode == "S" then 0.8 else 1.1, nil, 500)
 			sound(if n % 2 == 0 then "ShingB" else "ShingA", 0.36, 0.62, 0.7, if mode == "S" then 0.7 else 1.2, 1800)
 		end
 	end
 	local EVENTS = {}
+	local CUTNAME = { S_A1 = { "SA1", 0.075 }, S_A2 = { "SA2", 0.085 }, S_A3 = { "SA3", 0.075 }, D2S = { "DW", 0.07 }, D_A1 = { "DA1r", 0.055, true }, D_A2 = { "DA2l", 0.05, true }, D_A3 = { "DA3r", 0.055, true } }
 	function EVENTS.swing(n)
+		local c = CUTNAME[clip.name]
+		if c then
+			X.cut(c[1], root, scale, c[2], c[3])
+			if clip.name == "D_A3" then X.cut("DA3l", root, scale, c[2], true) end
+			local which = if mode == "S" then "main" else if clip.name == "D_A2" then "l" else "r"
+			at(c[2], function() if lastTips[which] then X.gust(root, lastTips[which], root.CFrame.LookVector, mode, mode == "S") end end)
+		end
 		local scythe = mode == "S"
 		whoosh(if scythe then 1 + n * 0.12 else 0.55, if scythe then 1 - n * 0.08 else 1.35 + n * 0.07)
 		if not scythe then sound("ShingC", 0.34, 0.6, 0.25, 1.35 + n * 0.08, 2500) end
 	end
 	function EVENTS.hit(n, side) hit(n, clip.info.power or 1, side or "r") end
-	function EVENTS.spin() sound("Swing", 0.4, 1.0, 0.35, 0.95, 150) local g = ground(root.Position) if g then dust(g, Vector3.zero, 5, 0.9) end end
+	function EVENTS.spin()
+		sound("Swing", 0.4, 1.0, 0.35, 0.95, 150)
+		local g, tint = ground(root.Position)
+		if g then X.puffs(g, tint, 4, 1.2) X.wind(g + V3(0, 1, 0), root.CFrame.RightVector, 7, mode, 0, 3) end
+	end
 	function EVENTS.leap()
-		local g = ground(root.Position)
-		if g then ring(CF(g + V3(0, 0.1, 0)), 0.5, 5, 0.5, 0.25, WHITE) dust(g, -root.CFrame.LookVector, 7, 1.1) end
+		local g, tint = ground(root.Position)
+		if g then
+			if mode == "S" then X.ring(CF(g + V3(0, 0.12, 0)), 0.6, 5.5, 0.2, mode) end
+			X.puffs(g, tint, 6, 1.5, -root.CFrame.LookVector * 0.6)
+			X.flecks(g + V3(0, 0.5, 0), 4.5, mode, 0, V3(0, 1, 0))
+			X.wind(root.Position, V3(0, 1, 0) + root.CFrame.LookVector * 0.6, 8, mode, 0, 3)
+		end
+		if mode == "S" then
+			X.hush(1, 0.36, "S")
+			X.moonrise(root, character, 0.35, scale)
+			sound("RingA", 0.6, 1.3, 0.5, 0.32, nil, 900)
+		end
 		sound("Stomp", 0.2, 0.5, 0.4, 1.4)
 		sound("Sweep", 0.5, 0.95, 0.3, 1.2, 300)
 	end
 	function EVENTS.slam()
-		local g = ground(front(4, 0)) or front(4, -3)
-		hit(3, 2, "r")
-		eruption(g, root.CFrame.LookVector, 2, ACCENT.S)
-		glint(g + V3(0, 1, 0), 12, 0.2)
-		impactFrame(1)
+		local g, tint = ground(front(4, 0))
+		g = g or front(4, -3)
+		hit(3, 1.7, "r")
+		for _, d in dummies do if (d.base.Position - g).Magnitude < 6 then d.open = 1.15 end end
+		X.slam(g, root.CFrame.LookVector, tint, 1)
+		X.hush(0.75, 0.16, "S")
+		X.flip()
 		freeze, shake, zoom = 0.11, 5, -7
 		kick = V3(0, -0.8, 0)
 		sound("Stomp", 0.17, 1.4, 1.1, 0.85, nil, 1200)
@@ -543,77 +476,116 @@ local function start(character)
 		sound("RingA", 0.58, 1.05, 0.5, 0.55, 900)
 		at(0.12, function() sound("Rubble", 0.2, 1.7, 0.3, 1.2, 350) end)
 	end
-	function EVENTS.dash()
-		local color = ACCENT[mode]
-		local g = ground(root.Position)
-		if g then ring(CF(g + V3(0, 0.1, 0)), 0.5, 4.5, 0.5, 0.22, WHITE) dust(g, -root.CFrame.LookVector * 1.4, 8, 1.1) end
-		zoom = 9
-		sound("Sweep", 0.62, 1.1, 0.6, if mode == "S" then 1.15 else 1.6, 200)
-		sound("Rip", 0.8, 1.0, 0.45, 1.6, 1200)
-		for i = 0, 3 do -- after-images, black then accent
-			at(0.03 + i * 0.045, function()
+	local function ghosts(count, gap, life) -- the body leaves torn ink prints of itself behind
+		for i = 0, count - 1 do
+			at(0.02 + i * gap, function()
 				for _, p in character:GetChildren() do
 					if p:IsA("BasePart") and p ~= root and p.Transparency < 1 then
 						local ghost = p:Clone()
 						ghost:ClearAllChildren()
 						ghost.Anchored, ghost.CanCollide, ghost.CanQuery, ghost.CanTouch, ghost.CastShadow = true, false, false, false, false
 						if ghost:IsA("MeshPart") then ghost.TextureID = "" end
-						ghost.Material, ghost.Color, ghost.Transparency = Enum.Material.Neon, if i % 2 == 0 then BLACK else color, 0.15
+						ghost.Material, ghost.Color = Enum.Material.Neon, if i % 3 == 2 then ACCENT[mode] else BLACK
 						ghost.CFrame, ghost.Parent = p.CFrame, holder
-						anim(0, 0.2, function(t) ghost.Transparency = 0.15 + 0.85 * t if t >= 1 then ghost:Destroy() end end)
+						local size, cf = ghost.Size, ghost.CFrame
+						anim(0, life, function(t) ghost.Size = size * V3(1 - t, 1 - 0.3 * t, 1 - t) ghost.CFrame = cf + V3(0, 0.5 * t, 0) if t >= 1 then ghost:Destroy() end end)
 					end
 				end
+				X.flecks(root.Position, 3.4, mode, 0, -root.CFrame.LookVector)
 			end)
-		end
-		for i = 1, 7 do
-			local cf = root.CFrame * CF(rng:NextNumber(-2.2, 2.2), rng:NextNumber(-2, 2.4), rng:NextNumber(-1, 4))
-			streak(cf, rng:NextNumber(4, 9), 0.09, 0.2, if i % 3 == 0 then color else WHITE, 5, i * 0.02)
 		end
 	end
+	function EVENTS.dash()
+		local look, side = root.CFrame.LookVector, root.CFrame.RightVector
+		local g, tint = ground(root.Position)
+		if g then
+			X.puffs(g, tint, 7, 1.6, -look * 1.3)
+		end
+		zoom = 9
+		sound("Sweep", 0.62, 1.1, 0.6, if mode == "S" then 1.15 else 1.6, 200)
+		sound("Rip", 0.8, 1.0, 0.45, 1.6, 1200)
+		ghosts(4, 0.045, 0.2)
+		if mode == "S" then -- a dragged brush: the scythe pulls the ink of the shadow along
+			for i = 0, 4 do at(i * 0.04, function() X.stroke(i, root.Position - look * 2.5 + side * rng:NextNumber(-1, 1) + V3(0, rng:NextNumber(-1.6, 1.6), 0), look, rng:NextNumber(7, 11), rng:NextNumber(0.5, 0.9), "S", 0, 0.12) end) end
+		else -- broken lines, like a needle skipping
+			for i = 0, 5 do at(i * 0.028, function() X.zig(root.Position - look * 2 + V3(0, rng:NextNumber(-1.8, 1.8), 0) + side * rng:NextNumber(-1.3, 1.3), look + V3(0, rng:NextNumber(-0.15, 0.15), 0), rng:NextNumber(6, 10), "D", 0, 0.05) end) end
+			X.splat(root.Position - look, 6, "D", 0)
+		end
+		for i = 0, 2 do at(i * 0.06, function() X.wind(root.Position, look, 10, mode, 0, 2) X.motes(root.Position - look, 5, 1.4, mode, 0.8, -look * 2) end) end
+	end
 	function EVENTS.drill()
-		local color = ACCENT.D
 		zoom = 14
+		drillFrom = root.Position
 		sound("Sweep", 0.5, 1.5, 0.75, 1.5, 250)
 		sound("Current", 0.5, 1.1, 0.5, 1.6, 500)
-		for i = 0, 26 do -- a corkscrew of light around the body
-			at(i * 0.0095, function()
-				for s = 0, 1 do
-					local a = i * 1.05 + s * math.pi
-					local cf = root.CFrame * CF(math.cos(a) * 1.5, math.sin(a) * 1.5 + 0.2, -1.5)
-					local tangent = root.CFrame:VectorToWorldSpace(V3(-math.sin(a), math.cos(a), 0.75))
-					streak(CFrame.lookAlong(cf.Position, tangent), 3.1, 0.2, 0.2, if s == 0 then WHITE elseif i % 2 == 0 then color else BLACK)
-				end
+		local start = root.CFrame
+		for i = 0, 3 do
+			for _, w in { "r", "l" } do X.piece(`DD{w}{i}`, start, scale, 0.01 + i * 0.06, 0.085, 0.03) end
+			at(i * 0.06, function()
+				local look = root.CFrame.LookVector
+				X.wind(root.Position, look, 9, "D", 0, 2)
+				X.flecks(root.Position, 4, "D", 0, -look)
+				X.line(3, root.Position + rng:NextUnitVector() * 1.6, look, 12, 1, 0, 0.06)
+				X.motes(root.Position, 5, 1.5, "D", 0.6)
+				local g, tint = ground(root.Position)
+				if g then X.puffs(g, tint, 3, 1.2, -look * 0.6) end
 			end)
 		end
+		for _, w in { "r", "l" } do X.piece(`DD{w}_2`, start, scale, 0.25, 0.06, 0.12) end
+		ghosts(3, 0.07, 0.16)
 	end
 	function EVENTS.slide()
 		sound("Grit", 1.3, 1.75, 0.6, 1, 700)
-		sound("Stomp", 0.2, 0.6, 0.45, 1.2)
-		for i = 0, 5 do at(i * 0.04, function() local g = ground(root.Position) if g then dust(g, -root.CFrame.LookVector, 3, 0.9) end end) end
+		sound("Stomp", 0.2, 0.5, 0.2, 1.3)
+		for i = 0, 5 do at(i * 0.045, function() local g, tint = ground(root.Position) if g then X.puffs(g, tint, 3, 1.3, -root.CFrame.LookVector * 0.7) X.flecks(g, 2.4, "D", 0, V3(0, 1, 0)) end end) end
+		local from, to = ground(drillFrom or root.Position), ground(root.Position)
+		if from and to then X.scratch(from, to) end
+		local center, struck = ((drillFrom or root.Position) + root.Position) / 2, {}
+		for _, d in dummies do if d.at and (d.base.Position - center).Magnitude < 9 then center = d.at table.insert(struck, d) end end
+		X.hush(0.9, 0.2, "D") -- a held breath, one glint on the blade, then every cut opens
+		at(0.09, function() X.star(character.RightHand.Position + root.CFrame.LookVector, 3.5, "D", 2) sound("ShingC", 0.36, 0.6, 0.5, 1.6, 3000) end)
+		at(0.21, function()
+			X.bloom(center, 1, root)
+			X.flip()
+			for _, d in struck do d.slice, d.at = 1, nil d.vel += V3(rng:NextNumber(-8, 8), 0, rng:NextNumber(-8, 8)) end
+			freeze, shake, zoom = 0.09, 3.6, -5
+			sound("Whip", 0.06, 0.5, 1, 1, 450)
+			sound("Punch", 0.05, 0.6, 0.24, 0.85, nil, 320) -- blades: more edge than boom
+			sound("Rip", 0.8, 1.1, 0.9, 1.1, 900)
+			for i = 0, 4 do at(i * 0.022, function() sound(if i % 2 == 0 then "ShingA" else "ShingB", 0.37, 0.7, 1, 1.1 + i * 0.14, 1800) end) end
+		end)
 	end
 	function EVENTS.wheel()
 		sound("Swing", 0.35, 1.05, 0.4, 1.15, 200)
 		at(0.15, function() sound("Swing", 0.45, 1.05, 0.45, 1.4, 200) end)
+		X.cut("SW", root, scale, 0.07)
+		at(0.13, function() X.wind(root.Position, root.CFrame.RightVector, 8, "S", 0, 3) X.flecks(root.Position + root.CFrame.LookVector, 6, "S", 0) end)
 	end
 	function EVENTS.swap(to)
 		mode = to
 		show()
-		impactFrame(0.7)
+		X.flip()
+		X.hush(0.7, 0.12, to)
 		freeze, zoom = 0.07, -5
 		shake = math.max(shake, 1.6)
 		local mid = (character.RightHand.Position + character.LeftHand.Position) / 2
-		glint(mid, 8, 0.22)
-		ring(CFrame.lookAlong(mid, root.CFrame.LookVector) * CFrame.Angles(math.pi / 2, 0, 0), 0.4, 5.5, 0.5, 0.26, ACCENT[to])
+		local look, side = root.CFrame.LookVector, root.CFrame.RightVector
+		X.star(mid + look * 0.6, 6.5, to, 3)
+		X.flecks(mid, 6, to, 0) X.flecks(mid, 9, to, 0.07, V3(0, 0.5, 0))
+		X.motes(mid, 20, 1.6, to, 2.4)
 		if to == "D" then
-			shards(mid, V3(0, 0.7, 0) + root.CFrame.LookVector * 0.6, 26, 1, ACCENT.D)
+			X.chips(mid, V3(0, 0.7, 0) + look * 0.6, 22, 1, "S") -- the old weapon's colour breaks off
+			X.splat(mid - look, 8, "S", 0)
+			for s = -1, 1, 2 do X.zig(mid + side * s * 1.5, side * s + V3(0, 0.7, 0), 7, "D", 0.03, 0.06) X.stroke(s + 1, mid + side * s, side * s + V3(0, 1, 0), 7, 0.9, "D", 0.06, 0.1) end
 			sound("Splinter", 0.05, 0.6, 1, 0.9)
 			sound("Punch", 0.07, 0.45, 0.35, 0.9, nil, 400)
 			sound("RingB", 0.18, 0.9, 0.8, 1, 700)
 		else
 			grow("main", 0.06)
 			anim(0, 0.13, function(t) grow("main", 0.06 + 0.94 * out(t)) end)
-			for s = -1, 1, 2 do streak(CFrame.lookAlong(mid, root.CFrame.RightVector * s) * CF(0, 0, -1.6), 4.5, 0.25, 0.2, WHITE, 1.5) end
-			shards(mid, V3(0, 0.6, 0), 12, 0.7, ACCENT.S)
+			X.line(0, mid, side, 15, 1.5, 0, 0.1) X.line(3, mid + V3(0, 0.3, 0), side, 20, 1.5, 0.03, 0.1)
+			X.chips(mid, V3(0, 0.6, 0), 10, 0.7, "D")
+			X.stroke(3, mid, side, 9, 0.8, "S", 0.05, 0.12)
 			sound("ShingB", 0.02, 0.9, 1.3, 0.85, 900)
 			sound("RingA", 0.58, 1.1, 0.7, 0.8, 600)
 		end
@@ -622,11 +594,15 @@ local function start(character)
 		whoosh(0.8, 1.2)
 		sound("ShingA", 0.36, 0.65, 0.8, 1.05, 1500)
 		sound("ShingB", 0.36, 0.7, 0.8, 1.25, 1500)
-		for _, h in { character.RightHand, character.LeftHand } do at(0.06, function() glint(h.Position + V3(0, 1, 0), 4, 0.18) end) end
+		for i, h in { character.RightHand, character.LeftHand } do at(0.05, function() local way = (h.Position - root.Position) X.star(h.Position + V3(0, 1, 0), 3.6, "D", 3) X.stroke(i, h.Position, way + V3(0, 1.5, 0), 6, 0.8, "D", 0, 0.1) X.wind(h.Position, way, 6, "D", 0.03, 2) X.motes(h.Position, 7, 0.8, "D", 1) end) end
 	end
 	function EVENTS.plant()
-		local g = ground(root.Position + root.CFrame.LookVector * 1.5)
-		if g then ring(CF(g + V3(0, 0.1, 0)), 0.4, 6, 0.6, 0.28, WHITE) dust(g, Vector3.zero, 6, 1) end
+		local g, tint = ground(root.Position + root.CFrame.LookVector * 1.5)
+		if g then
+			X.ring(CF(g + V3(0, 0.12, 0)), 0.6, 6.5, 0.24, "S") X.puffs(g, tint, 7, 1.6)
+			X.licks(g, 6, 1.6, 2.4, "S") X.flecks(g, 5, "S", 0, V3(0, 1, 0)) X.motes(g, 14, 2, "S", 3)
+			if lastTips.main then X.star(lastTips.main, 4.5, "S", 3) end
+		end
 		shake = math.max(shake, 1.2)
 		sound("Stomp", 0.2, 0.7, 0.6, 1.05)
 		sound("RingA", 0.58, 1, 0.3, 0.7, 900)
@@ -703,7 +679,7 @@ local function start(character)
 		return if name == "r" then places.RightHand * pose.r else places.LeftHand * pose.l
 	end
 
-	local lastPlace, lastTips, stepAt = root.CFrame, {}, 0
+	local lastPlace, stepAt = root.CFrame, 0
 	local measured = os.clock()
 	local function measure() -- bodies change size and parts while playing: read this one again
 		measured = os.clock()
@@ -742,8 +718,8 @@ local function start(character)
 			end
 		end
 		if wasAir and not air then
-			local g = ground(root.Position)
-			if g then dust(g, Vector3.zero, 6, 0.9) end
+			local g, tint = ground(root.Position)
+			if g then X.puffs(g, tint, 5, 1.2) X.wind(g + V3(0, 0.5, 0), root.CFrame.LookVector, 5, mode, 0, 2) end
 			sound("Stomp", 0.2, 0.5, 0.3, 1.5)
 		end
 		wasAir = air
@@ -766,14 +742,22 @@ local function start(character)
 			if math.floor(time / half) ~= stepAt then
 				stepAt = math.floor(time / half)
 				sound("Thud", 0.42, 0.62, 0.28, rng:NextNumber(1.5, 1.8), 120, 2500)
-				local g = ground(root.Position)
-				if g then dust(g, -root.CFrame.LookVector * 0.6, 1, 0.55) end
-				if mode == "S" and g then -- and the dragged blade throws sparks
-					local tip = weapons.main.core.CFrame * V3(0, 1.4, -2.66)
-					if tip.Y - g.Y < 0.9 then
-						for _ = 1, 3 do streak(CFrame.lookAlong(V3(tip.X, g.Y + 0.1, tip.Z), (-root.CFrame.LookVector + V3(rng:NextNumber(-0.5, 0.5), rng:NextNumber(0.2, 0.9), rng:NextNumber(-0.5, 0.5))).Unit), 0.9, 0.07, 0.16, if rng:NextNumber() > 0.5 then WHITE else ACCENT.S, 1.6) end
-					end
+				local look = root.CFrame.LookVector
+				local g, tint = ground(root.Position)
+				if g then
+					X.puffs(g, tint, 1, 0.75, -look * 0.6)
+					X.wind(root.Position - look, look, if mode == "S" then 6 else 8, mode, 0, 1)
+					X.motes(root.Position - look, 2, 1.2, mode, 0.6, -look)
 				end
+				local tip = lastTips[if mode == "S" then "main" else "r"]
+				if mode == "S" and tip then -- the dragged blade throws sparks and scratches the floor
+					local f, floor = ground(tip)
+					if f and tip.Y - f.Y < 2 then
+						X.flecks(f + V3(0, 0.1, 0), 2.6, "S", 0, V3(0, 0.8, 0) - look)
+						X.puffs(f, floor, 1, 0.8, -look)
+						X.gust(root, f + V3(0, 0.1, 0), look, "S", false)
+					end
+				elseif tip then X.line(3, tip - look * 3, look, 7, 1.2, 0, 0.07) end
 			end
 		end
 		local dragging = clip.name == "S_Run" and not air
@@ -807,6 +791,7 @@ local function start(character)
 		weapons.main.grip.C0 = p.main
 		weapons.r.grip.C0, weapons.l.grip.C0 = p.r, p.l
 		shown = p
+		X.guard(clip.name:find("Block") ~= nil, root, mode, scale, os.clock())
 		-- trails follow the clip between frames, so a fast arc is round and not a polygon
 		local now = root.CFrame
 		if dt > 0 then
@@ -821,7 +806,7 @@ local function start(character)
 						local tip = cf * b.tip
 						local v = (tip - (lastTips[name] or tip)).Magnitude / (dt / steps)
 						lastTips[name] = tip
-						local width = if action and time >= cutFrom then math.clamp((v - 28) / 45, 0, 1) else 0
+						local width = if action and time >= cutFrom then math.clamp((v - 28) / 45, 0, 1) * 0.35 else 0
 						widths[name] += (width - widths[name]) * 0.22
 						width = if width > 0 or widths[name] > 0.08 then widths[name] else 0
 						if width > 0 then
@@ -843,10 +828,14 @@ local function start(character)
 				d.tilt += d.vel * dt
 				d.flash = math.max(0, d.flash - dt * 9)
 			end
+			if dt > 0 then d.open = math.max(0, d.open - dt * (if d.open > 0.8 then 0.35 else 2.2)) d.slice = math.max(0, d.slice - dt * 2.4) end
 			local m = d.tilt.Magnitude
 			local lean2 = if m > 1e-3 then CFrame.fromAxisAngle(V3(d.tilt.Z, 0, -d.tilt.X).Unit, math.min(m * 0.55, 1)) else CFrame.identity
 			for _, x in d.parts do
-				x.p.CFrame = d.base * lean2 * x.cf
+				local h = x.high / 4.4
+				x.p.CFrame = d.base * lean2 * CF(x.s * d.open * h * 0.9 + math.sin(x.high * 7) * d.slice * 0.7, 0, math.cos(x.high * 5) * d.slice * 0.35) * CFrame.Angles(0, math.sin(x.high * 9) * d.slice * 0.35, -x.s * d.open * h * 0.3) * x.cf
+				local cam = workspace.CurrentCamera.CFrame.Position -- a target between the camera and the fighter steps out of the way
+				x.p.Transparency = if (d.base.Position - cam).Magnitude < (root.Position - cam).Magnitude * 0.85 then 0.8 else 0
 				x.p.Color = Color3.fromRGB(198, 196, 208):Lerp(BLACK, if d.flash > 0 then 1 else 0)
 			end
 		end
@@ -861,6 +850,7 @@ local function start(character)
 	cleanup = function()
 		for _, c in connections do c:Disconnect() end
 		for _, w in weapons do w.core:Destroy() for _, b in w.bits do b.p:Destroy() end end
+		X.restore()
 		if scrape then (scrape.Parent :: any):Destroy() end
 		gui:Destroy()
 		cleanup = nil

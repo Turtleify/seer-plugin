@@ -6,11 +6,12 @@ frame from one Roblox skill clip the user picked as a quality bar
 they are good to about one frame. How it was built is inferred from the picture.
 
 Use the ideas, not the exact design. Load this for slashes, flurries, dashes, sword skills,
-awakenings, and whenever an effect feels too plain or too literal.
+awakenings in this style. In any other style, take only the timing, contrast and number of layers.
 
 ## One family, three clips
 
-The user picked three clips and pointed out how alike they are. This is what they share, and the default look for this user:
+The user picked three clips and pointed out how alike they are. This is what they share. They set the
+**quality** to reach. Their look is one style among many: use it only when the request or the game calls for it.
 
 | Shared | Blue and white flurry | Void Rend | Void Requiem |
 |---|---|---|---|

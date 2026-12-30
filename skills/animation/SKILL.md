@@ -19,7 +19,7 @@ Each move is posed for its own character and purpose; never retime one move and 
 - **What is the moveset?** List the moves this game and this weapon need before posing the first one.
 - **Who is moving, and how do they feel?** A bored master and a nervous rookie swing the same sword differently.
 - **What is it for?** A fast light hit, a slow heavy one, a loop seen for hours, a cinematic seen once.
-- **References:** several clips of the real action, from the front and the side, stepped through frame by frame.
+- **References, every time, even for a move you think you know:** look up several videos and pictures of the real action, from the front and the side, stepped through frame by frame.
   Note where the weight is, what leads, and how long each stage lasts. Learn the mechanics; do not trace a
   move from someone's game or film.
 - **One list of events** for body, `vfx` and `sfx`: foot plants, swing start, contact, landing, each with its time.
@@ -58,6 +58,10 @@ Pose only the key moments, hold each one still, and judge it as a black outline 
 - Speed into fast actions, slow into rest. Linear movement looks robotic; a held pose still breathes.
 - Loose things arrive late: cape, hair, off hand, 2-6 frames behind.
 
+- **As smooth as possible.** Fast is not jerky: speed changes over a few frames, never in one. `rig.py` smooths each clip as it
+  bakes and prints the sharpest change of joint speed. Above about 15 degrees a frame needs a reason, such as a body roll.
+  Check that the smoothing did not pull the weapon off its contact pose.
+
 ## 5. Connect it in the engine
 
 - **States:** idle, walk, run, jump, fall, land, attack, hurt, each with allowed ways in and out. Blend over
@@ -80,3 +84,4 @@ Pose only the key moments, hold each one still, and judge it as a black outline 
 
 Show the user pose sheets early. Then make it playable for them with the controls on screen, film every move including
 run, dash, block, jump and both switches, try the extreme bodies, and run `qa` with its `animation.md`.
+Every animation ends with that check, also after the last small fix.

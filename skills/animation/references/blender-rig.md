@@ -17,7 +17,8 @@ set (a scythe that breaks into two daggers). **Learn how it is written, never re
    turning very far in one frame; fine inside a fast swing, a mistake anywhere else. `seam` must be 0 for loops.
 5. **Bake:** `... NAME bake` writes `out/NAME.json`. `... all blend name=x` writes one `.blend` with every clip on a timeline, so
    the user can scrub through it.
-6. **Play it in Studio without uploading:** `example/game/pack.py` puts the baked clips and a script into one `.rbxmx`, and
+6. **Play it in Studio without uploading:** the example first draws its effect shapes with
+   `blender -b --factory-startup -P vfx/shapes.py`, from its own folder. Then `example/game/pack.py` puts the baked clips and a script into one `.rbxmx`, and
    `vfxtex.py preview` (in the `vfx` skill) gives an address that `game:GetObjects` opens in Edit. The example's script
    shows a player with blending, its own clock for hitstop, combos, cancels and the corrections in `bodies.md`.
    It moves the joints on the player's own computer, so **other players do not see it**. For a released game, convert the

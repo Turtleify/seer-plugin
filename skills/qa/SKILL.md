@@ -1,11 +1,15 @@
 ---
 name: qa
-description: Judges finished-looking game work honestly and keeps improving it until it is genuinely good. Asks whether it is actually good, whether people would want to see it, whether it is the best that can be made, and how to make it better. Use before showing the user any work (VFX, sound, UI, 3D model, animation, lighting, icon), and when they ask "is this good?", "QA this", "make it better", or say it looks basic.
+description: Judges finished-looking game work honestly and keeps improving it until it is genuinely good. Asks whether it is actually good, whether people would want to see it, whether it is the best that can be made, and how to make it better. Always the last step of anything made or changed, before showing it to the user or calling it done: VFX, sound, UI, 3D models, animation, lighting, icons. Also use when they ask "is this good?", "QA this", "make it better", or say it looks basic.
 ---
 
 # QA
 
 Work that ran without errors has passed nothing yet. This decides if it is good.
+
+**It comes at the end of everything.** Nothing made with this plugin is finished, shown as finished or shipped until it has
+been through here, however small the request, and again after the last change. A one-number tweak gets one honest look at the
+result; a new piece gets all of it. If something could not be checked, say which part and why. Never skip it silently.
 
 **Judging an effect? Read `vfx.md` in this folder too.** It asks for incredible, not
 good: cinematic timing, light, shadow and shader work.
@@ -55,6 +59,8 @@ The maker is a poor judge: it sees what it meant to make. For anything important
 give a new subagent only the captures, the target and section 3's table. Do not say
 how it was made, how long it took, or what you scored. For effects, include `vfx.md`.
 Ask for scores, the weakest part, and what looks cheap. Where it scores lower than you did, take its score.
+This is not a formality: an effect its maker had passed was failed by fresh eyes, because the payoff was hidden behind a
+target when seen from the player's own camera. Include frames from that camera.
 
 ## 5. Fix and go again
 

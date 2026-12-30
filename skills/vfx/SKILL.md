@@ -21,28 +21,54 @@ sounds and damage are made new. Habits from coding skills such as "reuse what ex
    Then name the feeling it should give the player and the people around them.
 2. **Pick the target.** Given a clip: `python SK/scripts/clip_frames.py`, then
    `references/vfx-reference.md`.
-3. **Plan the layers** before building, starting from the one frame people would
+3. **Go all out on shape, and plan the second wave.** See "Shapes and secondary effects" below.
+   Do this for every effect, however small.
+4. **Plan the layers** before building, starting from the one frame people would
    screenshot: build-up, flash, body, secondary,
    smoke or residue. Mark what is dark, not only what glows. Then list the **extras** nobody
    asked for (`art-direction`): rising wisps, stray strokes, floor light, drifting sparks.
-4. **Plan how it touches the world** (next section). Do this before textures: it often
+5. **Plan how it touches the world** (next section). Do this before textures: it often
    decides where the effect happens and what the best frame is. If it breaks anything, work
    that out with `references/vfx-destruction.md`.
-5. **List its events once, for eyes and ears.** Write every visible event with its time, and beside
+6. **List its events once, for eyes and ears.** Write every visible event with its time, and beside
    each the sound it makes (`sfx` skill). Sound is part of every effect unless the user
    says no. Planning both together shapes the timing: silence before a hit needs a held picture.
-6. **Make the textures.** Render the body layers in Blender (below). Draw simple
+7. **Make the textures.** Render the body layers in Blender (below). Draw simple
    ones (glints, rings, specks) with `layer_textures.py` or
    `vfxtex.py`. Do not settle for built-in
    particle textures.
-7. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
+8. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
-8. **Build it in the engine**, held still at 4-6 moments, close up and from the
+9. **Build it in the engine**, held still at 4-6 moments, close up and from the
    player's camera. Run the `qa` skill and its `vfx.md` on those captures until it passes.
-9. **Build and time the sound** with the `sfx` skill once the picture's timing has settled, so each
+10. **Build and time the sound** with the `sfx` skill once the picture's timing has settled, so each
    hit lands on its frame. Retime it whenever the picture changes, and check both in one recording.
-10. **Upload** only settled textures, in one batch, after saying how many: uploads
+11. **Upload** only settled textures, in one batch, after saying how many: uploads
    are moderated and cannot be undone. Then check it once in a playtest.
+
+## Shapes and secondary effects
+
+**No basic shapes.** A plain arc, ring, coil, cone, ball or box is a placeholder, never a layer. Draw
+shapes that look made by a hand or a force: dry brush strokes with bristles and gaps, hooks, broken
+zigzags, thorns, torn edges, ink splatter, shattered stars, licks, claws. Each repeat is a new drawing.
+That list suits an ink style. Find the same richness in the style chosen for this request (`art-direction`): curling washes and
+petals for painterly magic, sparks, grit and steel glints for realism, fat puffs and popping stars for a cartoon.
+
+**One path is never the whole effect.** A sword swing is not one arc. Unless the user asks for a
+single clean line, every action sets off a second wave, each part a beat after the last:
+
+| When | What |
+|---|---|
+| With it | the main shape, its hard edge, wind dragged behind it |
+| 0.03-0.1 s after | strokes at other angles, a thinner echo of the cut off its line, a zigzag crack, splatter behind the target |
+| 0.1-0.3 s after | flecks bursting open and getting finer, dust from the real floor, scuffs where the weapon passed low |
+| 0.5-1.3 s after | tiny motes drifting on a slow swirl, marks closing, the last wisps |
+
+- **Mix three sizes:** one big mass, several middle strokes, dozens of tiny bits. Most effects lack the last.
+- **Misses and movement count too:** a swing in empty air, a dash, a footstep and a weapon switch each get their own.
+- **Busy, not messy:** the main shape stays the largest and darkest, and all of it is gone in about a second.
+
+`references/vfx-drawn-meshes.md` shows how to draw these in Blender and use them with no uploads.
 
 ## How does it interact with its environment?
 
@@ -203,19 +229,23 @@ Write your own beats from your move's idea.
 | `references/vfx-rendered-flipbooks.md` | writing your own Blender scene |
 | `references/vfx-motion.md` | projectiles, trails, beams, slashes, auras |
 | `references/vfx-mesh-shapes.md` | crescents, shockwaves, domes as meshes |
+| `references/vfx-drawn-meshes.md` | brush strokes, torn cuts along a weapon's real path, splatter, flecks: hard-edged shapes with no uploads and no blur |
 | `references/vfx-destruction.md` | anything that marks, breaks, melts or moves the world |
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
 | `references/vfx-reference.md` | matching a reference clip |
-| `references/vfx-style-ink-and-light.md` | slashes, flurries, sword skills, or anything that feels plain: black shapes against white-hot light, freeze frames, unlike strokes |
-| `references/vfx-style-world-light.md` | ultimates, charge-ups, dark or cosmic magic, or an effect that looks pasted on: the sky and floor darken, then flash |
+| `references/vfx-style-ink-and-light.md` | only when this style is wanted: black shapes against white-hot light, freeze frames, unlike strokes |
+| `references/vfx-style-world-light.md` | only when this style is wanted, for ultimates and dark or cosmic magic: the sky and floor darken, then flash |
 
 ## Rules
 
+- **Finish with `qa`, every time,** also after the last small fix. Not checked means not done.
 - Effects are layered particles, beams and trails. A mesh is one layer of an
   effect, never a cluster of balls standing in for smoke or fire.
 - **Solid things are solid.** Blades, ribbons, rocks and shockwaves are real meshes with
   thickness (`meshFrom` in the showcase). Only fire, smoke, sparks and glows are sprites,
   spread through a volume so they have depth.
+- **Never blurry.** Uploaded pictures are compressed. Hard edges are meshes, soft things are pictures, and both are
+  checked at full size in the game.
 - Every effect has something dark in it, or its bright parts will not read.
 - White is for thin shapes and the hottest instant, not large areas.
 - Effects play on each client; the server only says which one and where. Gameplay

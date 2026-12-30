@@ -60,6 +60,28 @@ Small is not low effort: a small effect gets the same care in less time and spac
 If the scale is unclear and the answer changes the work, ask. The quality bar in the
 user's lessons is the **minimum** at every scale.
 
+## Then: which style?
+
+**Choose it fresh for every request; there is no house style.** In this order: what the user asked for, a picture they gave
+for this piece, the game's own look, then what suits its genre. If none settles it, offer two or three clearly different
+directions and let them pick.
+
+Clips a user liked earlier show **how good** it should be: its timing, layers, contrast and care. They do not set how the
+next thing looks. The style files in this plugin are studies of single styles, to load only when that style is wanted.
+
+A style is a set of answers. Write them down before building, for the effect, the animation and the sound together:
+
+| | Ink and light | Painterly magic | Realistic steel | Chunky cartoon | Pixel |
+|---|---|---|---|---|---|
+| **Shapes** | torn black strokes | soft washes, curling wisps | thin arcs, sparks, dust | fat rounded puffs, stars | square steps, few big blocks |
+| **Edges** | razor hard | bleeding, feathered | motion-blurred | thick outline | hard, on a grid |
+| **Colour** | black, white, one accent | many close hues | the materials' own | bright and flat | a small fixed palette |
+| **Timing** | new drawing each frame, freezes | slow bloom, long fade | instant, dust lingers | stretch, squash, pop | 8-12 frames a second |
+| **Body** | extreme poses, held | flowing, follows through | weight and recovery | big wind-up, bounce | few clear poses |
+
+These columns are illustrations, not a menu. **The test:** put the new piece beside your last one. If only the colours differ,
+you reused a style instead of choosing one.
+
 ## How should it make people feel?
 
 Decide this before any shape or colour, in one sentence for each:
@@ -141,7 +163,7 @@ available, finish one piece to the bar before starting the next.
 
 ## Before showing anyone
 
-Run the `qa` skill on it. Nothing visual is finished until it passes.
+Run the `qa` skill on it, at the end of everything you make. Nothing is finished until it passes.
 
 ## When the user gives feedback
 
