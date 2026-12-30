@@ -142,7 +142,7 @@ class Clip:
         c.update(s.const); up,sp,fl,tw=c["up"],c["sp"],c["fl"],c["tw"]
         if up or sp or tw or any(fl):
             R=RZ(sp)@RX(-fl[0])@RY(fl[1])@RZ(tw); o=v(c["pel"][0],c["pel"][1],H0-.85+c["pel"][2]+c["piv"]); f=lambda p:tuple(o+R@(V(p)-o)+v(0,0,up))
-            c["pel"]=tuple(V(f(V(c["pel"])+v(0,0,H0)))-v(0,0,H0)); 
+            h_=v(0,0,H0+C0["Root"].z); c["pel"]=tuple(V(f(V(c["pel"])+h_))-h_); 
             for k in("rh","lh","w"): c[k]=f(c[k])
             for k in("wd","we","rd","re","ld","le"): c[k]=tuple(R@V(c[k]))
             c["B"]=R; c["o"]=o
@@ -269,7 +269,16 @@ def bake(c,sett): # per frame, Roblox axes: 15 joint turns (radians), hips offse
         for s,n in(("RightHand","r"),("LeftHand","l")): row+=rv(rb(W[s][1].transposed()@W["props"][n][1])) if n in W["props"] else [0,0,0]
         row+=[k["lg"],k["lw"]] # where the left hand holds the shaft, for the live correction on other bodies
         fr.append([round(x,5) for x in row])
-    was,now=smooth(fr,c.loop); print('CLIP',c.name,'sharpest change of joint speed: %d -> %d degrees a frame'%(was,now))
+    was,now=smooth(fr,c.loop)
+    for i,(T,W,_) in enumerate(c.poses()): # the joints were softened: put the weapon back into the hand where it is now, so blades stay on their posed path
+        k=c.cs[i]; At={"HumanoidRootPart":(v(0,0,H0),I)}; f=fr[i]
+        for j,n in enumerate(ORDER[:9]):
+            q=V(f[j*3:j*3+3]); L=S@(Q(q,q.length).to_matrix() if q.length>1e-7 else I)@S.transposed(); p,ch=PAR[n]; Pp,Rp=At[p]; Rn=Rp@L; At[ch]=(Pp+Rp@(C0[n]+(V(k["pel"]) if n=="Root" else v(0,0,0)))-Rn@C1[n],Rn)
+        for s,n,o in(("RightHand","r",55),("LeftHand","l",58)):
+            if n in W["props"]: f[o:o+3]=[round(x,5) for x in rv(rb(At[s][1].transposed()@W["props"][n][1]))]
+        if "main" not in W["props"]: continue
+        Ph,Rh=At["RightHand"]; P,R=W["props"]["main"]; P=P.lerp(Ph-R@v(0,0,1)*k["rg"],max(0,min(1,k["rw"]))) ; f[49:55]=[round(x,5) for x in list(S.transposed()@(Rh.transposed()@(P-Ph)))+rv(rb(Rh.transposed()@R))]
+    print('CLIP',c.name,'sharpest change of joint speed: %d -> %d degrees a frame'%(was,now))
     return dict(fps=c.fps,dur=c.n/c.fps,loop=c.loop,stride=c.d.get("stride",0),events=c.d.get("events",[]),info=c.d.get("info",{}),frames=fr)
 def blend(clips,sett,out): # every clip after another on one timeline, with a marker at each
     sc=scene(); me=meshes(sett); sc.render.fps=60; obs={n:add(sc,n,m,I.to_4x4()) for n,m in me.items()}; f=1; add(sc,"Floor",boxes("g",[(v(0,0,-.05),v(40,40,.1),I,mat("floor"))]),I.to_4x4())

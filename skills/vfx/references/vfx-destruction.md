@@ -80,6 +80,11 @@ hundreds of parts. A mesh baked from an EditableMesh **keeps its own origin**: p
 were centred leaves it floating by half its height. Faces are one-sided, so if you can see
 through a wall from inside, reverse the winding.
 
+**Rubble that looks real:** split a block unevenly, again and again, stopping early for some pieces, so slabs and chips
+mix. Equal cubes look like a grid coming loose. Chips fly, slabs topple. Let the break run outward from the hit. When a piece looks for
+the floor, look *through* whatever is breaking or standing upright: a pillar's own top was once taken for the floor, and its pieces hung
+in the air. Cap the total, with fewer pieces per object when many break at once.
+
 ## Worked example: how one was reasoned out
 
 This shows the thinking. Do not reuse the result.

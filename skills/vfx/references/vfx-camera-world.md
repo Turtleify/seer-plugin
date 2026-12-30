@@ -95,3 +95,13 @@ failure to avoid.
     	shoulder.Transform = shoulder.Transform:Lerp(rotationBetween(hanging, wanted), weight)
     end)
     ```
+
+## Film cameras on any map
+
+*(Found in one kit with four long camera moves; check on your map.)*
+
+- **Clear the view.** Each frame, fade map parts that stand between the lens and the subject or within about 5 studs of the lens, and their decals with them. Bring them back afterwards. Keep a list of what is broken, so a faded part does not reappear before it has regrown.
+- **One way out.** Finish, skip, death, respawn and the next move must all run the same clean-up: camera, field of view, light, slow motion, hidden interface, faded parts. Keep stepping effects while the character is dead, or the picture freezes.
+- Tag timers with the move that made them, so an old timer cannot undo the next move.
+- Put the map's own light beams and labels away during the film, then restore them.
+- Test: skip early, die in the middle, and start another move right at the end.

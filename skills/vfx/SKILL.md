@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Builds high-quality game visual effects with textures and flipbooks rendered in Blender, layered in the engine and checked frame by frame. Use for any hit, slash, explosion, spell, projectile, beam, trail, aura, charge-up, shockwave, fire, smoke, energy, particle texture, flipbook, camera shake or impact frame, for "make it juicier" or "the effects look basic", and for matching a reference clip of an effect. Engine steps are written for Roblox.
+description: Builds high-quality game visual effects with textures and flipbooks rendered in Blender, layered in the engine and checked frame by frame. Use for any effect in any kind of game: pickups and rewards, harvest and crafting, water, weather, dust, footsteps, creatures, vehicles, portals, menus, fire, smoke, magic, sport, hits, slashes, explosions, trails, auras, camera shake, particle textures and flipbooks, for "make it juicier" or "the effects look basic", and for matching a reference clip of an effect. Engine steps are written for Roblox.
 ---
 
 # VFX
@@ -13,6 +13,25 @@ and the checks. Every effect is designed for its own move and game. Code nobody 
 mesh builders, clean-up) may be reused; shapes, textures, timing, colours, camera moves,
 sounds and damage are made new. Habits from coding skills such as "reuse what exists" or
 "the smallest change" do not apply to anything the player sees or hears.
+
+## Any kind of game
+
+Combat is one genre among many. Start from what the player does in this game and what should feel
+good about it; "impact" is whatever that moment is. The same steps, layers and checks apply.
+
+| Game | Moments that need an effect | The feeling, and what changes |
+|---|---|---|
+| Farming, cozy | seed goes in, watering, a crop pops ripe, harvest, coins, rain, seasons | warm and generous: round shapes, soft pops, bouncy easing, leaves and soil in the crop's own colours |
+| Riding, racing | dust and clods under feet or tyres, skid, boost, jump landing, wind | speed and weight: size follows speed and mass, thrown backwards, colour of that ground |
+| Building, tycoon | place, upgrade, machine running, money, unlock | satisfaction: quick snap, a sparkle that travels to where the reward goes |
+| Exploring, story | weather, fireflies, portals, secrets, a new area | wonder: slow, large, sparse, leading the eye |
+| Horror | breath, flicker, something moving in fog | restraint: mostly dark, a little wrong, never pretty |
+| Sport, party | goal, perfect timing, streak, confetti | celebration: readable in play, big only when it counts |
+| Menus, rewards | open, equip, level up, rare item | clarity: short, on the button or item, never over text |
+| Combat | swings, hits, abilities | force: wind-up, strike, freeze, follow-through |
+
+Silence, freeze frames, screen flips and damage to the world are tools for violent or huge moments.
+A calm game gets its "wow" from timing, colour, living detail and how the world answers.
 
 ## Steps
 
@@ -54,7 +73,7 @@ zigzags, thorns, torn edges, ink splatter, shattered stars, licks, claws. Each r
 That list suits an ink style. Find the same richness in the style chosen for this request (`art-direction`): curling washes and
 petals for painterly magic, sparks, grit and steel glints for realism, fat puffs and popping stars for a cartoon.
 
-**One path is never the whole effect.** A sword swing is not one arc. Unless the user asks for a
+**One path is never the whole effect.** A sword swing is not one arc, and a harvested crop is not one pop. Unless the user asks for a
 single clean line, every action sets off a second wave, each part a beat after the last:
 
 | When | What |
@@ -230,6 +249,7 @@ Write your own beats from your move's idea.
 | `references/vfx-motion.md` | projectiles, trails, beams, slashes, auras |
 | `references/vfx-mesh-shapes.md` | crescents, shockwaves, domes as meshes |
 | `references/vfx-drawn-meshes.md` | brush strokes, torn cuts along a weapon's real path, splatter, flecks: hard-edged shapes with no uploads and no blur |
+| `references/craft-fire-water-ultimates.md` | fire, water, smoke, big bursts, or any long showpiece moment |
 | `references/vfx-destruction.md` | anything that marks, breaks, melts or moves the world |
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
 | `references/vfx-reference.md` | matching a reference clip |

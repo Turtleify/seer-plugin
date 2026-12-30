@@ -63,6 +63,10 @@ Ask for scores, the weakest part, and what looks cheap. Where it scores lower th
 This is not a formality: an effect its maker had passed was failed by fresh eyes, because the payoff was hidden behind a
 target when seen from the player's own camera. Include frames from that camera.
 
+First **check that the capture shows the right thing**: names on screen, the state, the variant. A whole film was
+once taken in the wrong mode. Ask for exact times, what is wrong and what it should look like instead; that turns
+a score into work. Use a *new* judge for the next round, and keep a list of what was called excellent, so that fixing the rest does not spoil it.
+
 ## 5. Fix and go again
 
 - Fix the cause of the **single weakest** score, capture again, and rescore.

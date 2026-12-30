@@ -31,3 +31,7 @@ Evidence: a recording from the game camera at full speed, single frames of every
 Also check at low frame rate, with network delay, and as another player sees it. Say which were not tested.
 
 Add **Response**, **Pose** and **Weight** to the score table in `SKILL.md`. It passes with nothing below 4.
+21. **Hide the effects: does the body still act?** The commonest late finding is one pose held while only the effects
+    move. Check form changes, blocks, dashes and power-ups first; attacks usually get the care.
+22. **Is the settle varied?** Every move ending in the same wide stance reads as a scarecrow.
+23. **Mash everything at random for 30 seconds,** then compare light, camera, speed and hidden parts with the start values.

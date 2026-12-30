@@ -1,6 +1,6 @@
 ---
 name: sfx
-description: Designs layered game sound that matches what is on screen, event by event, from free licensed library sounds. Use for any sound effect, impact, whoosh, slash, explosion, spell, riser, ambience, UI sound or cinematic soundtrack, for giving an existing effect sound, and when sound feels weak, muddy, late, generic, too loud, or does not fit the action. Engine steps are written for Roblox.
+description: Designs layered game sound that matches what is on screen, event by event, from free licensed library sounds. Use for sound in any kind of game: ambience, weather, animals and creatures, footsteps, tools, harvesting, crafting, vehicles, machines, menus, rewards, impacts, whooshes, spells, explosions, risers and cinematic moments, for giving an existing effect sound, and when sound feels weak, muddy, late, generic, too loud, or does not fit the action. Engine steps are written for Roblox.
 ---
 
 # SFX
@@ -16,6 +16,22 @@ the timings from the existing effect first.
 **You cannot hear.** You can measure, and look at a picture of the sound. Do both, then say
 plainly that nobody has listened yet and ask the user to.
 
+## Any kind of game
+
+Combat is one genre among many. Ask what the player does most, what should feel good about it, and how
+loud this world is. Then pick sources from **that** world.
+
+| Game | What carries it |
+|---|---|
+| Farming, cozy | soft plucks, soil, wood, water, birds; rewards are short and musical; nothing sharp above the ambience |
+| Riding, racing | footfalls or tyres that follow speed, weight and ground; breath, tack and wind; the animal's voice as feedback |
+| Building, tycoon | snaps, clicks, machines as quiet loops; a rising pitch for streaks; a sound for "enough money" |
+| Exploring, story, horror | layered ambience that changes by place and hour; long quiet; a few clear details near the player |
+| Menus, rewards | tiny, same family of material, pitch up for yes and down for no, never tiring at the hundredth press |
+| Combat | air, edge, body and weight, with a gap before the biggest hit |
+
+A sound heard every few seconds must be quieter, shorter and more varied than one heard once an hour.
+
 ## 1. List what is seen, then give each thing its sound
 
 This comes before any searching. Go through the effect's timeline (or its recording) and write
@@ -25,7 +41,7 @@ one row for every visible event:
 |---|---|---|---|
 
 - **Every visible event has a sound, and every sound has a visible cause.** Three slashes are
-  three sounds. Thirty falling rocks are thirty landings, louder and lower for the bigger ones.
+  three sounds, three picked carrots are three plucks. Thirty falling rocks are thirty landings, louder and lower for the bigger ones.
 - **Repeats are never identical.** Change the source, or at least pitch and slice. A combo
   should build: the last hit is the heaviest.
 - **Follow the motion.** What speeds up rises in pitch or gets denser; what falls in slides down;

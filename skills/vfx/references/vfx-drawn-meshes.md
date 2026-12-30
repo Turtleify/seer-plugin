@@ -37,3 +37,14 @@ Loading took about 7 seconds on a PC while the player could already move; frames
 - **Keep the payoff in view.** If the player rushes past the target, slide the burst back along the path until
   it is inside the middle of the screen.
 - **Lights that touch a pale floor** need far less brightness than expected; too much floods it with colour.
+
+## Limits and traps found while building a large ability set
+- **Editable memory is shared by the whole client: 80 MB, measured on a PC.** A 1024 px picture takes 4 MB, a 512 one 1 MB. A growing mesh takes 10 MB for as long as it exists, even when empty; a finished fixed-size one 0.4 MB (60 x 7 squares), 1.2 (108 x 11) or 3.6 (180 x 20). Past the limit, creation returns nothing and effects quietly go missing.
+  - Turn every growing mesh into a fixed one (`CreateEditableMeshAsync(Content.fromObject(mesh), { FixedSize = true })`) and destroy the first, **also when that step fails**: a draft left behind keeps its 10 MB.
+  - Need several of the same grid? Draw one and copy it: a copy of a fixed mesh never needs the 10 MB.
+  - Load one-off shapes and first molds before the pictures, while there is room. Do a full start with every module, read the console, and measure what is left by creating small pictures until it fails.
+- **A glowing picture (`SurfaceAppearance` with `ColorMap` + `EmissiveMask`) only takes live editable pictures**, not baked content. For many pictures use shared slots: read each picture into a buffer at load (`ReadPixelsBuffer`) and destroy it, keep a handful of editable pictures as slots, and `WritePixelsBuffer` the ones a move needs when it starts. Under 1 ms each at 1024, no lost frame, full sharpness.
+- **A MeshPart made from an EditableMesh does not centre the mesh.** Shift the points by minus the middle of their bounds first, or the piece is drawn beside its position.
+- **Point colours with alpha** show only when the part's Transparency is slightly above 0 (0.02), with Neon.
+- **In a place saved to an account** these APIs are blocked until the owner allows mesh and image APIs in Experience Settings > Security. An unsaved local file is not blocked. Tell the user before they save.
+- Prepare all of it at load. Creating or first showing a piece in the middle of a move caused 40 to 60 ms hitches.

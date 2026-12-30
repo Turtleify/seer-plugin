@@ -2,6 +2,8 @@
 
 A Claude Code plugin for making game visuals and sound that feel designed, not default.
 
+It works for any kind of game, from farming and riding to horror, sport and combat.
+
 It is a framework, not an effects library. It teaches Claude how to plan an effect, make its
 textures, build it, fit it to the world and judge it honestly, so every effect is made for your
 game. The showcase is one worked example of the method.
@@ -12,7 +14,7 @@ game. The showcase is one worked example of the method.
   style file per game, and remembers your feedback across projects.
 - **qa**: asks "is this actually good?", scores real screenshots against the
   target, and keeps fixing the weakest part until it holds up.
-- **vfx**: renders fire, smoke, energy and slash textures in Blender, then layers
+- **vfx**: harvest sparkles, dust, weather, magic, menus or hits: renders textures and shapes in Blender, then layers
   them into effects, and designs damage that fits each effect's cause and size. The engine
   steps are for Roblox.
 - **sfx**: gives every visible event its own sound, layered and reshaped from free licensed

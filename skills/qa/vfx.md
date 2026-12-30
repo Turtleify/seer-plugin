@@ -138,9 +138,17 @@ Add these to the table in `SKILL.md`:
 Cinema. **A basic hit** used every second stays small: score its Light, World and
 Cinema for its size, and never add screen effects just to raise them.
 
+## Traps judges found late
+
+- Judge the climax against the build-up, and the empowered move against the plain one.
+- Look for petals, tubs, tubes, domes and repeated clumps: signs that a shape was scaled instead of drawn.
+- Load everything at once and check memory and the console. Effects that work alone can go missing together without an error on screen.
+- View it in the light players start in, and in one opposite light.
+- Read the pose too: a stiff body or the same rest stance after every move weakens a good effect.
+
 ## Limits that still hold
 
-- The player can always see what matters: the ball, the enemy, their own character.
+- The player can always see what matters: the ball, the crop, the road, the enemy, their own character.
 - Full-screen flashes are brief and never strobe. Offer a reduced-effects setting
   for flashes and shake.
 - Check a phone at low graphics quality: shadows, bloom and particle counts are cut
