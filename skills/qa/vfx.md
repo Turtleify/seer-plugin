@@ -28,11 +28,17 @@ Answer each with something visible in the frame, never a plain yes.
      part of one face? Look at the object from the front, the side and close up.
    - Does it have **real depth**, or is it painted on?
    - Is it **as destructive as this move should be** (the levels in the `vfx` skill)?
+   - Does it **make sense**? Say what force did it. Would that force leave this mark?
+   - Does it **match the scale**? Write both numbers: how wide the effect is at its largest and
+     how wide the damage is. Judge it from a frame that shows both, with something of known size in it.
+   - Is it **this effect's own**? Put it beside every other effect's damage. If a stranger could
+     mix them up, or the code calls another effect's marks, it fails.
    - Does everything still stand, collide and play the same, and heal without a pop?
      Interrupt it and replay it: is the map whole again?
 9. **What does it make the player feel?** Name it, for the user of the move and for the one it hits.
    Does the picture give that feeling with nothing explained?
-10. **What is extra?** Point to at least three things beyond the literal request. Hide the main
+10. **What is extra, and what is reused?** Any shape, texture, camera move, sound or damage
+    borrowed from another effect is a flaw unless the two are meant to match. Point to at least three things beyond the literal request. Hide the main
     shape: is anything still worth looking at? Are repeated strokes different drawings?
 11. **Does each part flow into the next?** Capture every change of stage at 30 frames a second.
     For each, say what from the old stage becomes the new one. A plain cross-fade, a pop, or a
@@ -105,7 +111,7 @@ Add these to the table in `SKILL.md`:
 |---|---|---|
 | Light | Does it light its surroundings and cast or deepen shadow? | |
 | Surface | Do the layers flow, tear or burn, rather than just fade? | |
-| World | Does it damage what it touches, fully and with depth, at the right level, then heal? | |
+| World | Does it damage what it touches, fully and with depth, in a way that fits its cause, as wide as the effect is big, unlike any other effect, then heal? | |
 | Flow | Does every stage grow out of the one before it, with no pop or gap? | |
 | Extras | Is there life beyond the main shape, with real variety and no cheap texture? | |
 | Cinema | Build-up, hold, hit and aftermath, with one frame worth a screenshot? | |

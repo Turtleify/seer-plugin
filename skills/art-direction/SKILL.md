@@ -83,6 +83,9 @@ counts as unfinished.
 - **Add at least three extras** for a medium effect or bigger, and one for a small one: a secondary
   motion, a contrast (dark shapes among the light), something left drifting after it ends.
 - **Make variety real.** Three slashes are three different drawings, not one copied three times.
+- **Never reuse a design.** Each effect, sound, model and piece of damage is made for its own
+  moment. "Reuse what already exists" is a rule for code, not for anything players see or hear. The
+  rare exception is things meant to match, such as one weapon's hits: say so when you do it.
 - **Never cheap out on a texture.** No default particle, no stretched low-resolution picture, no
   placeholder left in. If one layer is weaker than the rest, redo that layer.
 - **Say what you added**, in a line, so the user can keep it or drop it.

@@ -1,3 +1,4 @@
+-- A worked example of the method, not effects to copy: design your own.
 -- Seer effect showcase. 1 explosion, 2 arcane, 3 slash, 4 supernova, 5 slow motion, 6 camera.
 -- A LocalScript for StarterPlayerScripts. Set its "Textures" attribute to the folder that
 -- `vfxtex.py preview` prints (works on this computer only), or change tex() to uploaded ids.
@@ -1095,6 +1096,90 @@ task.spawn(function()
 		end
 	end
 	shapes.Rays = meshFrom(faces)
+
+	-- The supernova's own destruction, built at the size of the blast (studs, middle at SPOT).
+	-- Crater: flat inside, a torn wall of thrown-up ground 290 studs out, running down outside.
+	local function ground(rad, a)
+		local x, z = math.cos(a), math.sin(a)
+		local up = math.clamp((rad - 150) / 140, 0, 1)
+		local down = math.clamp((560 - rad) / 270, 0, 1)
+		local crest = 58 + 34 * math.noise(x * 2.1, z * 2.1, 3.3) + 26 * math.noise(x * 7, z * 7, 8.1) + 15 * math.noise(x * 19, z * 19, 1.7)
+		local h = crest * (if rad < 290 then up ^ 2 * (3 - 2 * up) else down ^ 2.2)
+		h += 3.2 * math.sin(h * 0.42) * up * down -- slumped steps in the wall
+		h += (14 * math.abs(math.noise(x * 13, z * 13, rad * 0.006)) + 9 * math.noise(x * rad * 0.045, z * rad * 0.045, 5)) * math.min(h / 34, 1) -- gullies torn outward
+		return Vector3.new(x * rad, math.max(h, 0) + 0.14, z * rad)
+	end
+	shapes.Crater = meshFrom(surface(170, 40, function(u, v)
+		return ground(if v < 0.05 then 0 else 140 + 420 * (v - 0.05) / 0.95, (u % 1) * 2 * math.pi)
+	end), true)
+	task.wait()
+	-- The arena floor fused to black glass, with a splashed edge.
+	shapes.Glass = meshFrom(surface(150, 2, function(u, v)
+		local a = (u % 1) * 2 * math.pi
+		local x, z = math.cos(a), math.sin(a)
+		local edge = 118 + 34 * math.noise(x * 3, z * 3, 2.2) + 30 * math.abs(math.noise(x * 14, z * 14, 6.4))
+		return Vector3.new(x * edge * v, 0.34 - 0.18 * v, z * edge * v)
+	end), true)
+	-- Molten seams between the cooling plates: a broken net that follows the ground up the wall.
+	for name, radii in { SeamIn = { 9, 20, 34, 51, 71, 94 }, SeamOut = { 94, 122, 153, 186, 220, 254, 284 } } do
+		local net, count = {}, 26
+		for i, rad in radii do
+			net[i] = {}
+			for j = 0, count - 1 do
+				net[i][j] = { rad * g:NextNumber(0.88, 1.12), -(j + g:NextNumber(-0.42, 0.42)) / count * 2 * math.pi }
+			end
+		end
+		local list = {}
+		local function seam(from, to)
+			local turn = (to[2] - from[2] + math.pi) % (2 * math.pi) - math.pi
+			local wide, last, lastSide = 0.22 + from[1] * 0.0062, nil, nil
+			for k = 0, 5 do
+				local t = k / 5
+				local bend = if k == 0 or k == 5 then 0 else 1
+				local at0 = ground(from[1] + (to[1] - from[1]) * t + bend * g:NextNumber(-1, 1) * from[1] * 0.02, from[2] + turn * t + bend * g:NextNumber(-0.02, 0.02)) + Vector3.new(0, 0.55, 0)
+				if last then
+					local along = (at0 - last) * Vector3.new(1, 0, 1)
+					local side = Vector3.new(along.Z, 0, -along.X).Unit * wide * g:NextNumber(0.35, 1.3)
+					lastSide = lastSide or side * 0.4
+					table.insert(list, { last + lastSide, at0 - side, at0 + side })
+					table.insert(list, { last + lastSide, last - lastSide, at0 - side })
+					lastSide = side
+				end
+				last = at0
+			end
+		end
+		for i in radii do
+			for j = 0, count - 1 do
+				if g:NextNumber() < 0.62 then seam(net[i][j], net[i][(j + 1) % count]) end
+				if net[i + 1] and g:NextNumber() < 0.72 then seam(net[i][j], net[i + 1][j]) end
+			end
+		end
+		shapes[name] = meshFrom(list)
+		task.wait()
+	end
+	-- Plates of ground, snapped off: flat irregular tops, ragged undersides.
+	for i = 1, 4 do
+		local sides, rim = g:NextInteger(6, 8), {}
+		for k = 0, sides - 1 do
+			local a = (k + g:NextNumber(-0.3, 0.3)) / sides * 2 * math.pi
+			rim[k] = Vector3.new(math.cos(a), 0, math.sin(a) * g:NextNumber(0.6, 0.95)) * g:NextNumber(0.38, 0.52)
+		end
+		local list, root = {}, Vector3.new(g:NextNumber(-0.1, 0.1), -0.27, g:NextNumber(-0.1, 0.1))
+		for k = 0, sides - 1 do
+			local a, b = rim[k], rim[(k + 1) % sides]
+			local lowA = a * 0.9 - Vector3.yAxis * (0.09 + 0.09 * math.abs(math.noise(k * 1.7, i * 3.1)))
+			local n2 = (k + 1) % sides
+			local lowB = b * 0.9 - Vector3.yAxis * (0.09 + 0.09 * math.abs(math.noise(n2 * 1.7, i * 3.1)))
+			for _, f in { { Vector3.new(0, 0.03, 0), b, a }, { a, b, lowB }, { a, lowB, lowA }, { lowA, lowB, root } } do table.insert(list, f) end
+		end
+		shapes["Plate" .. i] = meshFrom(list)
+	end
+	-- A run of melted stone: heavy at the bottom, a thread at the top.
+	shapes.Drip = meshFrom(surface(10, 12, function(u, v)
+		local a = -(u % 1) * 2 * math.pi
+		local w = 0.5 * math.sin(math.pi * v ^ 2.2) ^ 0.8 + 0.05 * math.sin(math.pi * v)
+		return Vector3.new(math.cos(a) * w, 0.5 - v, math.sin(a) * w)
+	end), true)
 	print("Seer space shapes ready")
 end)
 
@@ -1109,10 +1194,159 @@ local function targets()
 	return list
 end
 
+-- Molten rock losing its heat: white, gold, red, then black.
+local function magma(t)
+	local stops = { "#fff6d8", "#ffc048", "#ff5a1c", "#a01428", "#1c1018" }
+	local k = math.clamp(t, 0, 0.999) * 4
+	return hex(stops[math.floor(k) + 1]):Lerp(hex(stops[math.floor(k) + 2]), k % 1)
+end
+
+-- What a star does to a stone pillar: the cap is gone, the top is melted to a slope, and the
+-- side that faced it is eaten away. The back still stands. Shaped early, shown at the blast.
+local melted = {}
+local function melt(part)
+	local key = `{part.CFrame} {part.Size}`
+	if melted[part] and melted[part].key == key then return end
+	melted[part] = { key = key }
+	local size, up = part.Size, part.CFrame.YVector
+	local wide = math.max(size.X, size.Z)
+	local toward = (SPOT - part.Position) * Vector3.new(1, 0, 1)
+	local face = if toward.Magnitude > 1 then toward.Unit else Vector3.zAxis
+	local side = face:Cross(up)
+	local tip = part.Position + up * size.Y / 2
+	local char = part.Color:Lerp(Color3.new(0.05, 0.03, 0.04), 0.82)
+	local tools = {}
+	local function tool(shape, dims, cf)
+		local b = Instance.new("Part")
+		b.Shape, b.Anchored, b.Size, b.CFrame, b.Color, b.Material = shape, true, dims, cf, char, part.Material
+		table.insert(tools, b)
+	end
+	tool(Enum.PartType.Block, Vector3.new(3, 3, 3) * wide, CFrame.lookAt(tip - up * size.Y * rng:NextNumber(0.1, 0.2), tip - up * size.Y * 0.15 + face)
+		* CFrame.Angles(-rng:NextNumber(0.45, 0.8), 0, rng:NextNumber(-0.25, 0.25)) * CFrame.new(0, 1.5 * wide, 0))
+	for i = 1, 15 do -- one long hollow, deeper toward the top where it was hottest; bites overlap so no pattern shows
+		local h = (i + rng:NextNumber(-0.4, 0.4)) / 15
+		local across = wide * (0.62 + 0.5 * h) * rng:NextNumber(0.85, 1.2)
+		tool(Enum.PartType.Ball, Vector3.one * across, CFrame.new(part.Position + up * size.Y * (h * 0.84 - 0.34) + face * wide * (0.66 - 0.16 * h) + side * wide * (0.24 * math.sin(i * 1.9) + rng:NextNumber(-0.1, 0.1))))
+	end
+	local ok, pieces = pcall(GeometryService.SubtractAsync, GeometryService, part, tools, {
+		CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise, SplitApart = false,
+	})
+	if not ok or not pieces[1] then return end
+	local piece = pieces[1]
+	piece.Anchored, piece.CanCollide, piece.CanQuery, piece.CanTouch, piece.CastShadow = true, false, false, false, true
+	local caps, params = {}, OverlapParams.new()
+	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { holder, part }
+	for _, p in workspace:GetPartBoundsInBox(CFrame.new(tip), Vector3.new(wide * 1.5, 2.5, wide * 1.5), params) do
+		if p:IsA("Part") and p.Anchored and p.Size.Magnitude < wide * 3 then table.insert(caps, p) end
+	end
+	melted[part] = { key = key, piece = piece, caps = caps, face = face, side = side, wide = wide }
+end
+local function showMelted(part, life)
+	local m = melted[part]
+	if not m or not m.piece or m.key ~= `{part.CFrame} {part.Size}` then return end
+	local piece = m.piece:Clone()
+	piece.Parent = holder
+	local gone = { part, table.unpack(m.caps) }
+	for _, p in gone do show(p, 1) end
+	anim(life - 1.6, 1.6, function(t)
+		for _, p in gone do show(p, 1 - t) end
+		if t >= 1 then piece:Destroy() end
+	end)
+	for i = 1, if shapes.Drip then 7 else 0 do
+		local d = shapes.Drip:Clone()
+		local long, x, from = rng:NextNumber(1.6, 4.4), rng:NextNumber(-0.38, 0.38), rng:NextNumber(-0.05, 0.3)
+		local slide, cools = part.Size.Y * rng:NextNumber(0.12, 0.34), rng:NextNumber(2.6, 4.6)
+		d.Material, d.Size = Enum.Material.Neon, Vector3.new(0.7, long, 0.5) * rng:NextNumber(0.7, 1.3)
+		d.Parent = holder
+		anim(0, life - 0.8, function(t)
+			local age = t * (life - 0.8)
+			d.Color = magma(age / cools)
+			d.CFrame = CFrame.lookAlong(part.Position + part.CFrame.YVector * (part.Size.Y * from - slide * (1 - math.exp(-age * 0.9))) + m.face * m.wide * 0.27 + m.side * m.wide * x, m.face)
+			d.Transparency = math.clamp((t - 0.85) / 0.15, 0, 1)
+			if t >= 1 then d:Destroy() end
+		end)
+	end
+end
+
+-- The ground itself. Everything rises when the shock reaches it and sinks back when it heals.
+local function devastate(stay, D)
+	local HEAL = 2.8
+	local function piece(name, colour, material, reflect)
+		if not shapes[name] then return end
+		local p = shapes[name]:Clone()
+		p.Color, p.Material, p.Reflectance = hex(colour), material, reflect or 0
+		p.Parent = holder
+		return p, p.Size
+	end
+	local base = SPOT * Vector3.new(1, 0, 1)
+	local function height(age) -- throws itself up a little too far, then settles
+		local rise = 1 - math.exp(-age * 5) * math.cos(age * 6)
+		local sink = math.clamp((age - stay) / HEAL, 0, 1)
+		return math.max(rise * (1 - sink * sink * (3 - 2 * sink)), 0.002)
+	end
+	for _, w in { { "Crater", "#352c3a", Enum.Material.Slate, 0 }, { "Glass", "#0c0812", Enum.Material.SmoothPlastic, 0.22 }, { "SeamIn", "#ffffff", Enum.Material.Neon, 0, 10 }, { "SeamOut", "#ffffff", Enum.Material.Neon, 0, 8.5 } } do
+		local p, size = piece(w[1], w[2], w[3], w[4])
+		if p then
+			anim(0, stay + HEAL, function(t)
+				local age = t * (stay + HEAL)
+				local y = height(age)
+				p.Size = size * Vector3.new(1, y, 1)
+				p.CFrame = CFrame.new(base) -- a baked mesh keeps its own origin, so the ground stays on the ground
+				p.Transparency = math.clamp((age - stay) / HEAL * 1.4 - 0.4, 0, 1)
+				if w[5] then p.Color = magma(age / w[5]) end
+				if t >= 1 then p:Destroy() end
+			end)
+		end
+	end
+	-- Plates of ground heaved up and out along the wall, biggest near the crest.
+	for i = 1, 64 do
+		local a, out = (i + rng:NextNumber(-0.45, 0.45)) / 64 * 2 * math.pi, 168 + 150 * rng:NextNumber() ^ 0.8
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local p, size = piece("Plate" .. rng:NextInteger(1, 4), "#3e3444", Enum.Material.Slate)
+		if not p then break end
+		p.Color = p.Color:Lerp(hex("#1a141e"), rng:NextNumber(0, 0.7))
+		p.CastShadow = true
+		local big = 14 + 46 * rng:NextNumber() ^ 1.6 * math.clamp((out - 140) / 130, 0.3, 1)
+		p.Size = size * big
+		local up = math.clamp((out - 150) / 140, 0, 1)
+		local y = 52 * up ^ 2 * (3 - 2 * up) * (if out > 290 then 0.82 else 1)
+		local lean = CFrame.lookAlong(base + dir * out, dir) * CFrame.Angles(rng:NextNumber(0.5, 1.15), rng:NextNumber(-0.6, 0.6), rng:NextNumber(-0.35, 0.35))
+		local wait = (out - 60) / 620
+		anim(wait, stay + HEAL - wait, function(t)
+			local age = t * (stay + HEAL - wait)
+			local k = height(age)
+			p.CFrame = lean.Rotation + lean.Position + Vector3.yAxis * ((y + big * 0.16) * k - big * 0.6 * (1 - k))
+			if t >= 1 then p:Destroy() end
+		end)
+	end
+	-- And the pieces that never came straight back down: slow, huge, tumbling, on fire underneath.
+	for i = 1, 30 do
+		local p, size = piece("Plate" .. rng:NextInteger(1, 4), "#2a2230", Enum.Material.Slate)
+		if not p then break end
+		local a = rng:NextNumber(0, 2 * math.pi)
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		if dir:Dot(D) < -0.35 then dir = -dir end -- none into the lens
+		local big, start = 7 + 26 * rng:NextNumber() ^ 2, base + dir * rng:NextNumber(70, 190)
+		local speedUp, speedOut, drop, axis = rng:NextNumber(70, 150), rng:NextNumber(20, 95), 42, rng:NextUnitVector()
+		p.Size = size * big
+		if i <= 12 then
+			local tail = emitter(p, with(sheet("SmokeB"), { Rate = 16, Lifetime = range(0.9, 1.5), Speed = range(1, 4), LightEmission = 0.3, LightInfluence = 0.2, Brightness = 1.6, Rotation = range(-30, 30),
+				Color = cs({ 0, "#ffd080" }, { 0.2, "#ff5a40" }, { 0.5, "#4a3050" }, { 1, "#1a1420" }), Size = ns({ 0, big * 0.35 }, { 1, big * 0.9 }), Transparency = ns({ 0, 0.2 }, { 0.5, 0.5 }, { 1, 1 }) }))
+			tail.Enabled = true
+		end
+		local dur = 2 * speedUp / drop
+		anim(0.04, dur, function(t)
+			local age = t * dur
+			p.CFrame = CFrame.new(start + dir * speedOut * age + Vector3.yAxis * (speedUp * age - drop / 2 * age * age - 4)) * CFrame.fromAxisAngle(axis, age * 26 / big)
+			if t >= 1 then p:Destroy() end
+		end)
+	end
+end
+
 function effects.supernova()
 	local C = SPOT + Vector3.new(0, 46, -20) -- where it all happens
 	local G = CFrame.new(SPOT + Vector3.new(0, 128, -170)) * CFrame.Angles(math.rad(38), 0, math.rad(-12)) -- the galaxy
-	local IGNITE, BURST, SPIN, FALL, SILENCE, BANG, DONE = 1.3, 2.8, 5.3, 7.3, 8.75, 9.2, 13.2
+	local IGNITE, BURST, SPIN, FALL, SILENCE, BANG, DONE = 1.3, 2.8, 5.3, 7.3, 8.75, 9.2, 15.2
 	local middle = CFrame.new(C)
 	local core = anchor(middle)
 	local c = Instance.new("Attachment")
@@ -1158,8 +1392,9 @@ function effects.supernova()
 	end)
 	anim(DONE - 0.4, 0.4, function(t) cover.BackgroundColor3, cover.BackgroundTransparency = Color3.new(0, 0, 0), 1 - t end)
 	film(BANG + 2.5, DONE - BANG - 2.5, function(t) -- what it did to the place
+		-- Starts among the ruins, then climbs out over the wall until the whole wound is in view.
 		local k = ease(t)
-		return CFrame.lookAt(P - D * (21 + 7 * k) - R * (12 - 5 * k) + Y * (13 - 2 * k), SPOT + Y * (8 + 14 * k)), 76
+		return CFrame.lookAt((P - D * 22 - R * 11 + Y * 13):Lerp(SPOT - D * 285 - R * 45 + Y * 150, k ^ 1.15), (SPOT + Y * 9):Lerp(SPOT + D * 70 + Y * 20, k)), 76 - 6 * k
 	end)
 	at(DONE, function() freeCamera() normalWorld() end)
 	anim(DONE + 0.03, 0.6, function(t) cover.BackgroundTransparency = ease(t) end)
@@ -1413,13 +1648,10 @@ function effects.supernova()
 		dot.Size = UDim2.fromOffset(3 + 3 * t + 26 * t ^ 14, 3 + 3 * t + 26 * t ^ 14)
 	end)
 
-	-- Break the arena in the quiet part, so the pieces are ready when the light comes.
-	local broken = {}
+	-- Shape the melted pillars in the quiet part, so the pieces are ready when the light comes.
 	at(OPEN + 0.3, function()
 		for _, part in targets() do
-			local cf = CFrame.new(part.Position + part.CFrame.YVector * part.Size.Y * rng:NextNumber(0.02, 0.26)) * CFrame.Angles(rng:NextNumber(-0.5, 0.5), rng:NextNumber(0, 6), rng:NextNumber(-0.5, 0.5))
-			broken[part] = cf
-			task.spawn(carve, cf, part)
+			task.spawn(melt, part)
 		end
 	end)
 
@@ -1464,14 +1696,14 @@ function effects.supernova()
 		for i, s in { { 1, 240, 1, 0, "RemnantB", 1.2 }, { 1, 430, 1.2, 70, "Remnant", 1.35 }, { 2, 340, 1, 200, "RemnantB", 1.5 }, { 2, 560, 1.2, 160, "Remnant", 1.5 }, { 1, 620, 0.9, 20, "RemnantB", 1.6 } } do
 			local shellPic = board(middle, s[5], s[3], false, s[1])
 			shellPic.tint(({ "#ffe89a", "#ffc8a0", "#ffa8f0", "#c8f0ff", "#ffc0e0" })[i]) -- a light wash: a strong one kills every other colour
-			anim(0.03 * i, 3.7 + 0.35 * i, function(t)
+			anim(0.03 * i, 6.2 + 0.15 * i, function(t)
 				local size = s[2] * (0.12 + 0.88 * (1 - (1 - t) ^ 8)) * (1 + 0.16 * t)
 				-- Drift back behind the arena (growing to match), so the ruins stand in front of the gas.
 				local back = ease(math.clamp((t - 0.06) / 0.4, 0, 1))
-				size *= 1 + 1.15 * back
+				size *= 1 + 2.6 * back
 				shellPic.bright(s[3] + 0.35 + 1.6 * (1 - t) ^ 50) -- white-hot first, then its own colours
 				-- It climbs as it grows, so the floor never slices through its middle.
-				shellPic.set(size, 0.08 + 0.92 * t ^ 2.1, s[4] + 9 * t, middle * CFrame.new((i - 2) * 5, size * 0.12 + (i % 2) * 8 - 4, 0) + D * (170 * back + 9 * i), s[6]) -- always small in front of large, or a layer pops through
+				shellPic.set(size, 0.08 + 0.92 * t ^ 2.1, s[4] + 9 * t, middle * CFrame.new((i - 2) * 5, size * 0.12 + (i % 2) * 8 - 4, 0) + D * (400 * back + 9 * i), s[6]) -- always small in front of large, or a layer pops through
 				if t >= 1 then shellPic.part:Destroy() end
 			end)
 		end
@@ -1496,12 +1728,14 @@ function effects.supernova()
 			Acceleration = Vector3.new(0, -16, 0), Size = ns({ 0, 9, 4 }, { 0.5, 4.5, 2 }, { 1, 0 }) })
 		-- Its light washes over the whole map and changes colour as it cools.
 		local before = { Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation }
-		anim(0, 4.4, function(t)
+		Lighting.ClockTime = 17.1 -- low light raking across the crater, so its walls have a bright and a dark side
+		anim(0, 6, function(t)
 			local hue = if t < 0.12 then hex("#ffffff"):Lerp(hex("#ff9ad8"), t / 0.12) elseif t < 0.45 then hex("#ff9ad8"):Lerp(hex("#8a60ff"), (t - 0.12) / 0.33) else hex("#8a60ff")
 			local left = (1 - t) ^ 1.2
 			Lighting.Ambient = before[1]:Lerp(hue, left)
 			Lighting.OutdoorAmbient = before[2]:Lerp(hue, left)
-			Lighting.ExposureCompensation = before[3] + 0.45 * left
+			Lighting.Brightness, Lighting.ColorShift_Top = 2.6 + 4 * left, hue:Lerp(hex("#ff9a70"), 0.4)
+			Lighting.ExposureCompensation = before[3] + 0.6 + 0.1 * left
 		end)
 		for i, colour in { "#ffb0e8", "#80c0ff", "#ffc080", "#b070ff" } do
 			local a = i * math.pi / 2 + 0.6
@@ -1511,15 +1745,14 @@ function effects.supernova()
 			light(SPOT + Vector3.new(math.cos(i * 2.1) * 26, 20, math.sin(i * 2.1) * 26), colour, 4, 60, 2.2, 2.4, function(t) return math.min(t * 8, 1) * (1 - t) ^ 0.7 end)
 		end
 		-- And its force reaches the ground.
-		for part, cf in broken do -- pillars split at once
-			local ready = carved[part]
-			if ready and ready.piece and ready.key == `{cf} {part.CFrame} {part.Size}` then
-				at(0.1, function() split(part, ready, 6) end)
-			end
+		local STAY = DONE + 0.7 - BANG -- it is all still there when the player gets control back, then heals
+		devastate(STAY, D)
+		for part in melted do
+			if part.Parent then showMelted(part, STAY + 2.4) end
 		end
 		for _, p in saved.floor do show(p, 0) end -- under the white frame, so nobody sees it return
 		for i, wash in { { "RemnantB", 460, "#ff90e0", 1.3 } } do -- the sky's colours lying on the ground
-			local pool = board(CFrame.new(SPOT.X, 0.12 + 0.06 * i, SPOT.Z) * CFrame.Angles(0, wash[4], 0), wash[1], 0.9, true, i)
+			local pool = board(CFrame.new(SPOT.X, 0.5 + 0.06 * i, SPOT.Z) * CFrame.Angles(0, wash[4], 0), wash[1], 0.9, true, i)
 			pool.tint(wash[3])
 			anim(0, 2.6, function(t)
 				pool.set(wash[2] * (0.1 + 0.9 * (1 - (1 - t) ^ 6)), 0.5 + 0.5 * t ^ 1.6)
@@ -1538,33 +1771,18 @@ function effects.supernova()
 		end
 		-- Glowing haze over the horizon, pulled toward the camera so the floor cannot slice it.
 		for i, colour in { "#ff70c8", "#7a60ff" } do
-			burst(anchor(CFrame.lookAlong(P + D * (270 + 30 * i) + Y * 3, D), Vector3.new(760, 6, 20)), { Texture = tex("Glow"), Count = 26, Shape = Enum.ParticleEmitterShape.Box,
+			burst(anchor(CFrame.lookAlong(P + D * (250 + 30 * i) + Y * 24, D), Vector3.new(760, 6, 20)), { Texture = tex("Glow"), Count = 26, Shape = Enum.ParticleEmitterShape.Box,
 				ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Lifetime = range(3.6, 4.2), Speed = range(0, 3), ZOffset = 120, Brightness = 0.6, LightEmission = 0.8, Rotation = range(0),
 				Color = cs({ 0, colour }, { 1, colour }), Squash = ns({ 0, -1 }, { 1, -1 }), Size = ns({ 0, 40 }, { 0.2, 80, 15 }, { 1, 95, 15 }),
 				Transparency = ns({ 0, 1 }, { 0.12, 0.72 }, { 0.7, 0.78 }, { 1, 1 }) })
 		end
 		at(0.4, function()
-			rocks(SPOT, 54, 62, hex("#ff9ae8"), 4)
 			local floor = anchor(CFrame.new(SPOT + Vector3.new(0, 0.15, 0)))
 			local f = Instance.new("Attachment")
 			f.Parent = floor
 			punch(0, 3, 0.7)
 			ground(f, "Glow", ns({ 0, 60 }, { 0.3, 330 }, { 1, 400 }), 3.2, cs({ 0, "#ffd0f0" }, { 0.3, "#ff70d0" }, { 1, "#5048ff" }),
 				{ Brightness = 0.7, LightEmission = 1, Transparency = ns({ 0, 1 }, { 0.15, 0.3 }, { 0.5, 0.6 }, { 1, 1 }) })
-			ground(f, "Scorch", ns({ 0, 92 }, { 1, 92 }), 5, cs({ 0, "#000000" }, { 1, "#000000" }),
-				{ ZOffset = 0.2, Transparency = ns({ 0, 1 }, { 0.1, 0.45 }, { 0.7, 0.55 }, { 1, 1 }) })
-			for i = 1, 7 do
-				local a = i / 7 * 2 * math.pi + rng:NextNumber(-0.25, 0.25)
-				local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-				local from = SPOT * Vector3.new(1, 0, 1) + dir * rng:NextNumber(3, 7)
-				-- Jagged: three legs that change direction and get thinner outward.
-				for leg = 1, 3 do
-					local turn = CFrame.Angles(0, rng:NextNumber(0.2, 0.55) * (if (leg + i) % 2 == 0 then 1 else -1), 0)
-					local to = from + turn:VectorToWorldSpace(dir) * rng:NextNumber(8, 16)
-					gash(from - (to - from).Unit * 0.7, to, Y, 3.6 / leg ^ 0.7, 0.02 * i + 0.05 * leg, 7.5)
-					from = to
-				end
-			end
 		end)
 		-- What is left: warm dust sinking slowly through the air.
 		at(0.9, function()

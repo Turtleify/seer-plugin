@@ -2,14 +2,19 @@
 
 A Claude Code plugin for making game visuals that look designed, not default.
 
-**0.1 includes**
+It is a framework, not an effects library. It teaches Claude how to plan an effect, make its
+textures, build it, fit it to the world and judge it honestly, so every effect is made for your
+game. The showcase is one worked example of the method.
+
+**It includes**
 - **art-direction**: learns what kind of game it is and how grand the
   moment should feel, gives each piece its own subagent, picks a target, keeps a
   style file per game, and remembers your feedback across projects.
 - **qa**: asks "is this actually good?", scores real screenshots against the
   target, and keeps fixing the weakest part until it holds up.
 - **vfx**: renders fire, smoke, energy and slash textures in Blender, then layers
-  them into effects. The engine steps are for Roblox.
+  them into effects, and designs damage that fits each effect's cause and size. The engine
+  steps are for Roblox.
 
 **Planned:** UI, 3D models, animation, image and 3D generators, Unity and Unreal.
 

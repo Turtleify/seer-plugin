@@ -8,6 +8,12 @@ description: Builds high-quality game visual effects with textures and flipbooks
 Load the `art-direction` skill first: it holds the user's lessons, the project's
 style, and how to pick a target. `SK` is this folder.
 
+**This is a way of working, not a library of effects.** It gives you the questions, the tools
+and the checks. Every effect is designed for its own move and game. Code nobody sees (clocks,
+mesh builders, clean-up) may be reused; shapes, textures, timing, colours, camera moves,
+sounds and damage are made new. Habits from coding skills such as "reuse what exists" or
+"the smallest change" do not apply to anything the player sees or hears.
+
 ## Steps
 
 1. **Know the game, then the scale** (`art-direction`): its genre and mood, how grand this
@@ -20,7 +26,8 @@ style, and how to pick a target. `SK` is this folder.
    smoke or residue. Mark what is dark, not only what glows. Then list the **extras** nobody
    asked for (`art-direction`): rising wisps, stray strokes, floor light, drifting sparks.
 4. **Plan how it touches the world** (next section). Do this before textures: it often
-   decides where the effect happens and what the best frame is.
+   decides where the effect happens and what the best frame is. If it breaks anything, work
+   that out with `references/vfx-destruction.md`.
 5. **Make the textures.** Render the body layers in Blender (below). Draw simple
    ones (glints, rings, specks) with `layer_textures.py` or
    `vfxtex.py`. Do not settle for built-in
@@ -47,12 +54,11 @@ top of the game. Answer each row before building, even if the answer is "nothing
 | **What is left after?** | how many seconds the marks last, and how they go: never a sudden pop |
 
 - **Find the real contact points.** Raycast along the effect's own path and put marks
-  where it hits, turned to that surface. Never place them by hand for one map. `scars`
-  and `gash` in the showcase do this for any blade.
+  where it hits, turned to that surface. Never place them by hand for one map.
 - **Time it to arrival.** The far wall is cut when the blade gets there, not at the start.
 - **Match the material.** Use the hit part's colour and material for its chips and dust.
 - **Match the scale.** A small hit gets a puff of dust and a faint mark for a
-  second. An ultimate may carve the whole arena.
+  second. A world-ending move breaks the whole place. Measure both widths and compare them.
 - **Go all the way through.** A blade that passes through a pillar cuts every side of it,
   with real depth. A mark on part of one face looks like a sticker.
 - **Clean up.** Marks have no collision and a limit on how many exist at once.
@@ -87,7 +93,10 @@ never over something the player must aim at.
 
 ### Is it destructive to the map?
 
-Decide this on purpose, and say it to the user in one line. Take it from the move's scale
+**Damage must make sense for its cause, match the effect's size, and belong to this effect only.**
+`references/vfx-destruction.md` is how to design it.
+
+Decide the level on purpose, and say it to the user in one line. Take it from the move's scale
 and what the game needs, and ask when it would change how the game plays.
 
 | Level | What happens | Use for |
@@ -106,8 +115,8 @@ and what the game needs, and ask when it would change how the game plays.
 - **Say what cannot be damaged:** spawns, goals, court lines, UI signs, other players.
 - **Plan the repair too.** It heals visibly (fades or grows back), never pops, and goes back
   to normal if the effect is interrupted or played again.
-- **In Roblox,** `carve` and `split` in the showcase do level 2: `GeometryService:SubtractAsync`
-  on the client, prepared during the wind-up. Nine pillars took under 0.2 s on a PC. It
+- **In Roblox,** `GeometryService:SubtractAsync` on the client can remove any shape you design
+  from a real part, prepared during the wind-up. Nine pillars took under 0.2 s on a PC. It
   handles anchored Parts up to 80 studs; anything else falls back to a surface mark.
 
 ## Rendering in Blender
@@ -148,7 +157,10 @@ SurfaceGuis need it: an additive sheet shows there as a black square.
 - One sheet is one layer. A finished effect combines several with sparks, a flash,
   dark shapes, light and camera.
 
-## A worked example to start from
+## A worked example, not a library
+
+Read it to learn how the parts fit together, then design your own. Take the plumbing if it helps;
+do not hand the user one of these effects, or a recoloured one, as their effect.
 
 `templates/Showcase.client.luau` plays four complete effects with keys and slow
 motion: build-up, impact frames, lights with shadows, debris, shake and aftermath,
@@ -160,9 +172,9 @@ and magic circle.
 
 ### Cinematic moves
 
-`effects.supernova` in the showcase is the pattern to copy for a domain expansion, an ultimate
-or any move that takes over the world. About 13 seconds: gather, ignite, void, black hole,
-silence, blast, ruins.
+For an ultimate or any move that takes over the world. `effects.supernova` in the showcase is one
+example of how the beats connect: gather, ignite, void, black hole, silence, blast, ruins.
+Write your own beats from your move's idea.
 
 - **One shot per beat** (`film`), each with one subject. Give a Skip button and a free camera.
 - **Save the world first, always put it back** (`keep`, `normalWorld`, `clearNova`): sky, light,
@@ -186,6 +198,7 @@ silence, blast, ruins.
 | `references/vfx-rendered-flipbooks.md` | writing your own Blender scene |
 | `references/vfx-motion.md` | projectiles, trails, beams, slashes, auras |
 | `references/vfx-mesh-shapes.md` | crescents, shockwaves, domes as meshes |
+| `references/vfx-destruction.md` | anything that marks, breaks, melts or moves the world |
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
 | `references/vfx-reference.md` | matching a reference clip |
 | `references/vfx-style-ink-and-light.md` | slashes, flurries, sword skills, or anything that feels plain: black shapes against white-hot light, freeze frames, unlike strokes |

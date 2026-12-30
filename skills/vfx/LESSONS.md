@@ -101,7 +101,7 @@ short of where the player stands.
 **Why:** glowing marks on the pillars covered part of one face, so they read as stickers.
 The user wanted deep, temporary cuts through all of it, without the pillar falling apart.
 
-**How to apply:** carve the real shape for a few seconds (`carve` in the showcase): a slit
+**How to apply:** carve the real shape for a few seconds (`SubtractAsync` in Roblox): a slit
 through every side, broken edges, a burning core that holds it up, and light spilling out.
 Then heal it. Decide how destructive the move is to the map before building it.
 
@@ -167,3 +167,11 @@ front to large behind, or one pops through another partway.
 
 **How to apply:** hold a solid cover for about a tenth of a second when swapping skies. Check
 transitions at 30 frames a second, since a sheet at 4 a second skips right past this.
+
+## Borrowed damage is always the wrong damage
+
+**Why:** the supernova called the sword slash's cracks because the function was there. They were
+the wrong shape for a blast and a tenth of its size, under an explosion that filled the sky.
+
+**How to apply:** design damage from the force that made it, compare its width with the effect's
+in numbers, and check it looks like no other effect's. See `references/vfx-destruction.md`.
