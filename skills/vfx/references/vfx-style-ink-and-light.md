@@ -8,6 +8,22 @@ they are good to about one frame. How it was built is inferred from the picture.
 Use the ideas, not the exact design. Load this for slashes, flurries, dashes, sword skills,
 awakenings, and whenever an effect feels too plain or too literal.
 
+## One family, three clips
+
+The user picked three clips and pointed out how alike they are. This is what they share, and the default look for this user:
+
+| Shared | Blue and white flurry | Void Rend | Void Requiem |
+|---|---|---|---|
+| Hard black shapes, white-hot edges | crescents and fans | long blades | arcs and pillars |
+| One colour family | blue-violet | red, only at the heart | violet to pink |
+| A star glint | freeze-frame star | at the hand, middle turns black | on the weapon, long thin line |
+| A quiet moment before the hit | lull between hits | one nearly empty frame | dark hush, 0.25 s |
+| New drawing nearly every frame | yes | yes | in the arcs |
+| **Its own trick** | blue flips to yellow | red flips to cyan | the world darkens, then flashes white |
+
+Start from the shared rows, choose **one** trick that suits the move, and design new shapes and colours. The first two are in
+`vfx-style-ink-and-light.md`, the third in `vfx-style-world-light.md`.
+
 ## What happens, beat by beat
 
 The whole move lasts about 3.3 s, and the loudest half is under 1.2 s.

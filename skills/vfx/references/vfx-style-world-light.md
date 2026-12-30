@@ -7,6 +7,8 @@ was read from the video's pixels. How it was built is inferred.
 Take the light, contrast and richness; design your own shapes and colours. Load it for ultimates, awakenings,
 charge-ups, dark or cosmic magic, and whenever an effect looks pasted onto an unchanged world.
 
+It belongs to one family with the clips in `vfx-style-ink-and-light.md`; the table there shows what they share.
+
 ## Beat by beat (about 3.8 s, played three times from different cameras)
 
 | Time | What is on screen |
