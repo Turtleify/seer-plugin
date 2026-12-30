@@ -11,7 +11,8 @@ the list of visible events. Answer each question with a time or a number.
 3. **Does each sound fit its cause?** Right material, size, speed and distance. Would someone with their
    eyes shut guess roughly what happened?
 4. **Do repeats differ,** and does a combo build to its last hit?
-5. **Is it this effect's own sound?** Nothing borrowed from another effect, and little left as it came
+5. **Does it sound like the theme?** Name the layer that belongs to this theme alone. A space cut that sounds like any sword fails.
+6. **Is it this effect's own sound?** Nothing borrowed from another effect, and little left as it came
    from the store.
 
 ## Is it well made?

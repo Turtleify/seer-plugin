@@ -68,6 +68,9 @@ Answer each with something visible in the frame, never a plain yes.
    and point to each one in a frame. A missing trait is a must-fix. For another style, name it and point to what shows it. Put it beside the last effect you made:
    if only the colours differ, it is your habit, not their style.
 
+19. **Is the theme plain?** Do the theme test in `SKILL.md`, with frames from ordinary moves too. Name what belongs to this theme alone in
+   each move. "It is purple" is not an answer.
+
 ## The fine-detail pass
 
 Do this last, on every medium effect or bigger. A contact sheet hides small things, so never

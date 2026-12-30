@@ -216,3 +216,40 @@ behind the fighter as seen by the camera. Fade targets that stand between the ca
 **Why:** round puffs with an outline looked like clip art, even drawn as one merged shape.
 
 **How to apply:** low waves of dry-brush strokes that curl over at the head, thinning into streaks and grit.
+
+## A theme drawn too small is only a colour
+
+**Why:** cuts were filled with a real starry sky, but its stars were a pixel wide on screen. In grey, a stranger called the effect ink and wind, not
+space. Bigger stars, visible clouds of colour inside every piece and a solid black middle in the swirl made it space.
+
+**How to apply:** draw what proves the theme at the size it has **on screen**, not in the picture file. Check it in grey, on an ordinary hit
+(`qa`, theme test). A picture cropped to a narrow strip may have landed on its emptiest part: choose the crop, don't take the corner.
+
+## One long stroke from several Beams without seams
+
+**Why:** a painted stroke along a curve showed cracks, doubled pieces and patches in the wrong colour at every joint.
+
+**How to apply:** for N beams in a row use `TextureMode = Stretch`, `TextureLength = 1 / N` and `SetTextureOffset((k - 1) / N)`. Keep `FaceCamera` off
+and turn each shared Attachment by hand every frame: X along the path, Y across it, facing the camera. Pieces of about 1.5 radians are enough.
+Keep the width under about 0.85 of the radius of the bend, or the inside folds over, and give wide pieces many `Segments` (90): with few, the
+picture on the inside of the bend turns into saw teeth. Shift back layers sideways, never along the path.
+
+## Bright weather needs its own glow
+
+**Why:** glow tuned at sunset turned every torn edge into a white blur in daylight.
+
+**How to apply:** set bloom per light, and film the effect in the brightest and the darkest one before calling it done.
+
+## Switching an effect off is a feature
+
+**Why:** removing a LocalScript did not stop connections or loops that a ModuleScript had started while it was being required. Old effects kept
+running under the new one, with their light, text and frozen walking speed.
+
+**How to apply:** let modules return a function that the main script calls, so their work ends with that script. Give every ScreenGui, folder and
+Lighting object a name with one common start, so a menu can sweep it all away. Test by switching in the middle of a move, there and back.
+
+## The white is the blade's line, not the whole band
+
+**Why:** the biggest cut opened as one broad white coil. It looked like a striped wheel and hid the stars inside until it was nearly over.
+
+**How to apply:** in a wide stroke, keep the white to about a third, on the outer edge, and let what proves the theme be visible from the first frame.

@@ -30,6 +30,23 @@ ask only if it is still unclear. Then write down, at the top of `.seer/style.md`
 These are starting points, not rules: the game in front of you wins. The theme then guides
 the scale, the target, the palette, the timing and how much the map may break.
 
+## The theme must show
+
+Whatever theme the user names (space, the sea, a haunted toy shop) has to be plain in the finished thing, to someone who was never
+told. A colour is not a theme: purple is not space, blue is not water.
+
+Before building, write one line for each: **shape** (what does this theme own that nothing else does?), **movement** (how do things
+move there?), **material** (what is seen inside the shapes?), **ending** (how does it stop?), **sound**. At least three of them must say the
+theme without any help from colour, and one must be there in every single use, not only in the finisher.
+
+| Theme | Only a colour | It shows |
+|---|---|---|
+| Space | purple slashes | cuts are windows onto stars; loose pieces are dragged into a black hole, which shuts to a point |
+| Harvest | orange glow | leaves and husks lift, the light falls low and warm, seeds roll away |
+| Clockwork | brass tint | everything moves in ticks, teeth catch, a spring lets go |
+
+A theme and a style are two things. The style says how it is drawn, the theme says what it is. Keep both.
+
 ## Then: how grand is it?
 
 Scale is simply **how big and grand this moment should feel**, in this game. Ask how much it

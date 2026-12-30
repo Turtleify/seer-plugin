@@ -96,6 +96,27 @@ Think of what the thing sounds *like*, not its name. A star's roar is a rocket e
 light is an electric arc, a blade through space is a rope being cut. If nothing licensed
 fits, say so.
 
+### Outside the Creator Store
+
+For another engine, a video, or when Roblox has nothing that fits. Bringing a file into Roblox means uploading it: **ask the user first**, and
+count it against their upload limit.
+
+- **Openverse** (openverse.org) searches openly licensed sound, much of it from Freesound. No account needed (checked December 2026):
+  `https://api.openverse.org/v1/audio/?q=cloth%20tear&license=cc0&page_size=20`. `license_type=commercial,modification` widens it.
+  Each result has `url` (a preview MP3), `foreign_landing_url` (the original, best quality), `creator`, `license` and a ready `attribution` line.
+  Without an account it allowed **10 searches a day**, so ask for a full page and choose well. Leave out `category`: it returned nothing.
+  `duration` is in thousandths of a second.
+- **Licences:** prefer `cc0`. `by` needs its attribution line shown in the game's credits. Never `nc` (no paid use) or `nd` (no changes, and
+  we always change them). Openverse only repeats what a site says, so open the original page and check. Note source, creator and licence for
+  every sound used.
+- **real-sfx** (clipwing.pro/skills/real-sfx) puts real recordings from the user's own folders onto **videos**: trailers, clips. Its good habits: choose by
+  measured character, and tell the user which five moments to listen to.
+- **earshot** (github.com/Leonxlnx/earshot, MIT) makes sounds from a description and can judge a file: its `describe`, `match` and `critique` use audio models
+  that run on this computer (about 2 GB). `measure` needs none. It is a second opinion, not ears. Its `llm` command uploads the sound to Google:
+  not without the user's yes.
+
+Neither tool comes with Seer. Offer one when it would help, say its size, and install it only after a yes.
+
 ## 4. Measure before choosing
 
 Fill `IDS` in `SK/scripts/measure_sounds.luau` and run it in the client during a playtest. It reads

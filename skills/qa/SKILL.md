@@ -56,11 +56,24 @@ not an answer.
 | Motion | Build-up, hit and follow-through? (moving things) | |
 | Fit | Belongs in this game, reads at player distance and on a phone? | |
 | Texture | Does every picture hold up close, sharp and with depth, and share one style? | |
+| Theme | Would a stranger name the theme the user asked for, from the picture alone? | |
 | Intent | Does it match the user's own words and reference? | |
 | Appeal | Would someone want to see it again? | |
 
 5 could sit in the target itself. 4 holds up beside it. 3 is fine but forgettable.
 2 is basic. **It passes when nothing is below 4.**
+
+### The theme test
+
+Whenever the user named a theme, for anything: an effect, a model, a sound, a place.
+
+1. **Ask before you tell.** Show a fresh judge three ordinary frames (not only the finisher), or a contact sheet, with no names, file names or
+   request in sight: "What is this about? Name the theme and what tells you." The first answer counts.
+2. **Take the colour away.** Look at the same frames in grey. Is the theme still there, in the shapes and in what they do?
+3. Point to where it shows in **every** move or piece, not just the biggest one.
+
+If the stranger names something else, or only the colour says it, Theme is a 2 and the work does not pass, however beautiful it is.
+Fix it in the shapes, the movement and what is inside them (`art-direction`, "The theme must show"), never by adding a label or more tint.
 
 ## 4. Get fresh eyes
 
