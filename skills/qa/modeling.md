@@ -9,7 +9,7 @@ unless you can name the view where the shape looks wrong; try a texture or shadi
 
 1. **Is it the style the user showed?** Do this first, at the blockout and again at the end. Put it beside their picture and
    compare genre, feeling, shape language, colours, materials and energy. Would a stranger put both in the same game?
-   If not, it **fails**, however well made it is: go back to the design. Then go through their words one at a time.
+   Name the three biggest style differences and fix them. If a stranger would say no, it **fails**, however well made it is: go back to the design. Then go through their words one at a time.
 2. **Known by its outline?** Fill it black at thumbnail size.
 3. **Is the size right** beside a character, a door, a hand? Give the number.
 4. **Is every side finished?** The back and underside are where effort runs out.

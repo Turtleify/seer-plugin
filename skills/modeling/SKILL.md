@@ -32,7 +32,7 @@ said and showed, then fill in this card:
 - **Decide the rest yourself**, and list those choices in the handover so they are easy to overrule.
 - If they say "just try", build with your best answers. If you get stuck on something only they
   know, stop and ask instead of guessing.
-- **A reference shows the level and the mood, not a thing to copy.** If it, or the request, is someone else's
+- **A reference sets the style, and the style is matched closely** (see the next part). If it, or the request, is someone else's
   character or item, say so in your first lines, check that the user is happy with the new direction, and make an original: its own name, outline, markings and colours.
   The user's own designs are theirs to match exactly.
 
@@ -50,8 +50,11 @@ When the user gives a picture, **its style is the brief.** Look at the picture i
 | Energy | bright light along the blade, drifting particles |
 | Would break it | gears, rust, bolts, dark heavy metal |
 
-- **Being original changes the details, never the style.** Keep every line above; change the motifs, exact outline, markings,
-  name and arrangement. A holy fantasy sword stays a holy fantasy sword, with your own design inside that style.
+- **Match the style as closely as you can.** Same genre, feeling, kind of shapes, proportions, colour family, materials,
+  finish and energy. Someone who knows the picture should say "yes, that's what I meant" at first sight.
+- **The user's own design, or one they have the rights to: match it exactly,** details included.
+- **Someone else's design: stay just as close in style, and make the details new:** its own motifs, exact outline, markings
+  and name. This is never a reason to drift to another look. A holy fantasy sword stays a holy fantasy sword, with your own design inside that style.
 - **A clever theme must not replace the style.** If your idea pulls it into another genre, drop the idea.
 - **Show the user the style line and two or three quick black outlines or plain blockouts first,** and wait for their pick
   before textures. A wrong direction must cost minutes, not an hour.
