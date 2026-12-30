@@ -207,6 +207,7 @@ Write your own beats from your move's idea.
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
 | `references/vfx-reference.md` | matching a reference clip |
 | `references/vfx-style-ink-and-light.md` | slashes, flurries, sword skills, or anything that feels plain: black shapes against white-hot light, freeze frames, unlike strokes |
+| `references/vfx-style-world-light.md` | ultimates, charge-ups, dark or cosmic magic, or an effect that looks pasted on: the sky and floor darken, then flash |
 
 ## Rules
 

@@ -16,6 +16,9 @@ Answer each with something visible in the frame, never a plain yes.
    character and its own smoke, or does it glow without touching anything?
 4. **What else can the shadows do?** Does the world darken so the effect can be
    bright? Does the flash throw shadows? Is there real black inside the effect?
+   - **Does the world's light tell the story?** For a big move, measure sky and floor brightness over time: a slow fall, a
+     dark hush, a jump on the hit, a quick return. A flat line means the world is ignoring the effect.
+   - **On the brightest frame, is there still a strong dark shape?** If not, that frame is just a white screen.
 5. **What shader work would lift it?** Is any layer a plain fading sprite that could
    flow, tear, burn away or bend light instead?
 6. **Is it really 3D?** Capture it from the front, the side and above. Does anything turn

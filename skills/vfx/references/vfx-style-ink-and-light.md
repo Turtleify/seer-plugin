@@ -49,6 +49,29 @@ The whole move lasts about 3.3 s, and the loudest half is under 1.2 s.
    drifting sparks, mist, broken tiles. Nobody asked for them; they make it feel alive.
 7. **The caster joins in** as a dark silhouette, so the light seems to come from the move.
 
+## A second clip in this style: short hits in daylight
+
+"Void Rend" (instagram.com/reel/DgzOB3GKBgj, by zemblo7; the user: "the right type of graphics, lighting, and style"). The video
+runs at about 24 fps, and the hit is over in about a second. It shows how to make this work on a plain bright map:
+
+| From the start | What is on screen |
+|---|---|
+| 0.00 | Black and white ring whips round the caster as they crouch, scuffing white streaks on the floor |
+| 0.12 | Huge white star flare at the hand, then its **middle turns black** with faint rainbow edges |
+| 0.32 | The star shrinks to a small black point |
+| 0.38 | **One nearly empty frame.** Only the caster and a few floor streaks |
+| 0.41-0.52 | A solid white bar shoots past the camera, then frays into torn flame shapes |
+| 0.55-1.0 | The burst: each frame has one new long black blade with a white glow at a new angle, over white-hot stars and red spikes |
+| 1.0-1.4 | One loose white crescent curls off, black scraps drift, then a clean empty scene |
+
+- **One accent colour, only at the heart.** Everything is black and white except the red spikes in the middle.
+- **The flip gives the second accent for free.** Where a black blade crosses the red, the red turns **cyan**. Those few tiny cyan
+  bits are the smallest detail in the clip and make the blades look like cuts through the picture.
+- **Blades are unlike each other:** solid, hollow, speckled with holes, dashed along their length, or one hairline.
+- **Size steps:** hairlines, medium shards, and one blade larger than the screen. The large one sells the power.
+- **Faint grey rings and brush smears** sit behind it all, so the bright parts have a soft backdrop.
+- **It ends completely.** The scene is clean about 0.4 s after the last blade, ready for the next hit.
+
 ## The star flips the colours behind it
 
 Easy to miss, and the user had to point it out. Where the star crosses the glowing strokes, the
