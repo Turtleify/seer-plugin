@@ -1,0 +1,63 @@
+---
+name: qa
+description: Judges finished-looking game work honestly and keeps improving it until it is genuinely good. Asks whether it is actually good, whether people would want to see it, whether it is the best that can be made, and how to make it better. Use before showing the user any visual (VFX, UI, 3D model, animation, lighting, icon), and when they ask "is this good?", "QA this", "make it better", or say it looks basic.
+---
+
+# QA
+
+Work that ran without errors has passed nothing yet. This decides if it is good.
+
+## 1. Get real evidence
+
+Look at the actual result: captures from where the player sees it, and close up.
+For anything that moves, take 4-6 moments. Never judge from code, settings or
+memory. Put the target (see `art-direction`) beside it; without one, find one first.
+
+## 2. Ask the four questions
+
+Answer each in a sentence that points at something visible. "Yes, looks great" is
+not an answer.
+
+1. **Is this actually good?** Would it look out of place beside the target?
+2. **Would people want to see this?** Would a player stop, clip it or show a
+   friend? What is the one memorable thing about it?
+3. **Is this the best I can make?** What did I skip, simplify or leave at a
+   default? Which better technique or tool did I not use?
+4. **How could it be better?** Name the one change that would help most.
+
+## 3. Score it
+
+| | Question | 1-5 |
+|---|---|---|
+| Silhouette | Recognisable as a plain black shape? | |
+| Value | Real dark, middle and bright, with no large blown-out area? | |
+| Colour | Every colour belongs to the palette? | |
+| Depth | Layers in front of and behind each other? | |
+| Motion | Build-up, hit and follow-through? (moving things) | |
+| Fit | Belongs in this game, reads at player distance and on a phone? | |
+| Appeal | Would someone want to see it again? | |
+
+5 could sit in the target itself. 4 holds up beside it. 3 is fine but forgettable.
+2 is basic. **It passes when nothing is below 4.**
+
+## 4. Get fresh eyes
+
+The maker is a poor judge: it sees what it meant to make. For anything important,
+give a new subagent only the captures, the target and section 3's table. Do not say
+how it was made, how long it took, or what you scored. Ask for scores, the weakest
+part, and what looks cheap. Where it scores lower than you did, take its score.
+
+## 5. Fix and go again
+
+- Fix the cause of the **single weakest** score, capture again, and rescore.
+- Compare with the last version. If it is not clearly better, go back to that one.
+- After three rounds without progress on the same weakness, change the technique
+  rather than the numbers.
+- Stop when it passes, or when the approach has hit its limit. Then say so plainly,
+  with what it would take to go further.
+
+## 6. Report
+
+Show the user the picture first, then: the scores, the weakest part, and anything
+not checked (a phone, a playtest, full speed). Never round a 3 up to a 4. If the
+user disagrees with a score, they are right: save why as a lesson.

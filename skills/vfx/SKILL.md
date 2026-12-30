@@ -1,0 +1,75 @@
+---
+name: vfx
+description: Builds high-quality game visual effects with textures and flipbooks rendered in Blender, layered in the engine and checked frame by frame. Use for any hit, slash, explosion, spell, projectile, beam, trail, aura, charge-up, shockwave, fire, smoke, energy, particle texture, flipbook, camera shake or impact frame, for "make it juicier" or "the effects look basic", and for matching a reference clip of an effect. Engine steps are written for Roblox.
+---
+
+# VFX
+
+Load the `art-direction` skill first: it holds the user's lessons, the project's
+style, and how to pick a target. `SK` is this folder.
+
+## Steps
+
+1. **Name the move** (basic hit, ultimate, pickup, aura) and where the player sees
+   it from. That sets size, palette and timing.
+2. **Pick the target.** Given a clip: `python SK/scripts/clip_frames.py`, then
+   `references/vfx-reference.md`.
+3. **Plan the layers** on paper before building: build-up, flash, body, secondary,
+   smoke or residue. Mark what is dark, not only what glows.
+4. **Make the textures.** Render the body layers in Blender (below). Draw simple
+   ones (glints, rings, specks) with `vfxtex.py`. Do not settle for built-in
+   particle textures.
+5. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
+   <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
+6. **Build it in the engine**, held still at 4-6 moments, close up and from the
+   player's camera. Run the `qa` skill on those captures until it passes.
+7. **Upload** only settled textures, in one batch, after saying how many: uploads
+   are moderated and cannot be undone. Then check it once in a playtest.
+
+## Rendering in Blender
+
+Runs in the background, without touching a Blender window the user has open:
+
+```
+blender -b --factory-startup -P SK/scripts/render_fx.py -- <effect> --out <folder>
+```
+
+| Effect | What | Good for |
+|---|---|---|
+| `explosion` | simulated fire turning to smoke | blasts, fireballs, muzzle smoke |
+| `vortex` | energy ribbons around a core | charge-ups, auras, portals |
+| `slash` | a crescent that sweeps and tears | swings, claws, wind cuts |
+
+- `--palette "#dark,#middle,#hot"`, `--seed N`, `--grid 2|4|8`, `--name`, `--blend`
+  (also saves the .blend). For the explosion, `--resolution 64 --samples 24` is a
+  quick draft; the defaults are for the final sheet.
+- On Windows Blender is usually `C:/Program Files/Blender Foundation/Blender
+  <version>/blender.exe`. Tested with 5.3.
+- **These are starting points.** For anything else, copy a scene function into the
+  game's own script and change it: the effect should look designed for its move.
+- One sheet is one layer. A finished effect combines several with sparks, a flash,
+  dark shapes, light and camera.
+
+## References
+
+| File | Load when |
+|---|---|
+| `LESSONS.md` | always |
+| `references/vfx-design.md` | always: palette, dark layers, brightness, timing |
+| `references/vfx-craft.md` | building in Roblox: runtime, properties, layer skeletons, checking |
+| `references/vfx-textures.md` | drawing, previewing and uploading textures |
+| `references/vfx-rendered-flipbooks.md` | writing your own Blender scene |
+| `references/vfx-motion.md` | projectiles, trails, beams, slashes, auras |
+| `references/vfx-mesh-shapes.md` | crescents, shockwaves, domes as meshes |
+| `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
+| `references/vfx-reference.md` | matching a reference clip |
+
+## Rules
+
+- Effects are layered particles, beams and trails. A mesh is one layer of an
+  effect, never a cluster of balls standing in for smoke or fire.
+- Every effect has something dark in it, or its bright parts will not read.
+- White is for thin shapes and the hottest instant, not large areas.
+- Effects play on each client; the server only says which one and where. Gameplay
+  never waits for an effect.
+- Keep phones in mind: big see-through layers cost the most.

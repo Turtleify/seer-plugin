@@ -1,0 +1,12 @@
+{
+  "name": "seer",
+  "description": "Game visuals for Claude Code",
+  "owner": { "name": "Turtleify" },
+  "plugins": [
+    {
+      "name": "seer",
+      "source": "./",
+      "description": "Art direction, quality checks and Blender VFX for games."
+    }
+  ]
+}
