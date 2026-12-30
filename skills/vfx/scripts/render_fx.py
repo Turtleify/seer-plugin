@@ -10,6 +10,8 @@ a <name>.flipbook.json note beside it. Palettes run dark, middle, hot.
   explosion  fluid simulation of fire and smoke      alpha sheet, LightEmission 0
   vortex     energy ribbons spiralling round a core  additive sheet, LightEmission 1
   slash      crescent that sweeps, then erodes       additive sheet, LightEmission 1
+  firepuff   one rolling fire billow, use many       alpha sheet, LightEmission 0
+  smokepuff  one lit smoke billow, use many          alpha sheet, LightEmission 0
 
 These are starting points: copy a scene function and change it for a new effect.
 """
@@ -32,6 +34,8 @@ PALETTES = {
     "explosion": "#7a1200,#ff6a00,#ffe9a0",
     "vortex": "#10158a,#2f7bff,#d8f4ff",
     "slash": "#3a0a8c,#a044ff,#fff0ff",
+    "firepuff": "#8a1400,#ff6a08,#ffe6a0",
+    "smokepuff": "#000000,#000000,#000000",
 }
 
 
@@ -398,7 +402,127 @@ def slash(args, palette, rng):
     return "additive", 1, last
 
 
-SCENES = {"explosion": explosion, "vortex": vortex, "slash": slash}
+def puff(args, palette, rng, fire):
+    """One billow that fills its cell, for building big clouds out of many small sharp ones.
+
+    A whole explosion on one sprite is blurry and flat in 3D. Thirty of these, placed
+    through a volume, hold their detail up close and shift against each other as the
+    camera moves. Lit from above, so keep the particle's Rotation within about 25 degrees.
+    """
+    scene = bpy.context.scene
+    last = 48
+    scene.frame_start, scene.frame_end = 1, last
+    bpy.ops.mesh.primitive_cube_add(size=2.6)
+    box = bpy.context.active_object
+    mat = bpy.data.materials.new("Puff")
+    mat.use_nodes = True
+    nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+    nodes.clear()
+
+    def op(kind, a, b=None, clamp=False):
+        node = nodes.new("ShaderNodeMath")
+        node.operation, node.use_clamp = kind, clamp
+        for socket, value in zip(node.inputs, (a, b)):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            elif value is not None:
+                link(value, socket)
+        return node.outputs[0]
+
+    def track(pairs):
+        node = nodes.new("ShaderNodeValue")
+        for frame, value in pairs:
+            node.outputs[0].default_value = value
+            node.outputs[0].keyframe_insert("default_value", frame=frame)
+        return node.outputs[0]
+
+    spot = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    seed = rng.uniform(0, 80)
+
+    def noise(scale, detail, rush):
+        node = nodes.new("ShaderNodeTexNoise")
+        node.noise_dimensions = "4D"
+        node.inputs["Scale"].default_value = scale
+        node.inputs["Detail"].default_value = detail
+        link(spot, node.inputs["Vector"])
+        link(track([(1, seed), (last, seed + rush)]), node.inputs["W"])
+        return node.outputs[0]
+
+    # Rounded lobes: distance to scattered points, pushed around by noise.
+    lumps = noise(1.5, 3, 0.7)
+    warp = nodes.new("ShaderNodeVectorMath")
+    warp.operation = "ADD"
+    link(spot, warp.inputs[0])
+    link(lumps, warp.inputs[1])
+    cells = nodes.new("ShaderNodeTexVoronoi")
+    cells.feature = "SMOOTH_F1"
+    cells.inputs["Scale"].default_value = 2.3
+    cells.inputs["Smoothness"].default_value = 0.25
+    link(warp.outputs[0], cells.inputs["Vector"])
+    fine = noise(5.5, 6, 1.1)
+
+    away = nodes.new("ShaderNodeVectorMath")
+    away.operation = "LENGTH"
+    link(spot, away.inputs[0])
+    radius = track([(1, 0.62), (12, 0.86), (last, 1.0)] if fire else [(1, 0.7), (last, 1.12)])
+    depth = op("SUBTRACT", radius, away.outputs["Value"])
+    depth = op("ADD", depth, op("MULTIPLY", op("SUBTRACT", lumps, 0.5), 0.9))
+    depth = op("SUBTRACT", depth, op("MULTIPLY", cells.outputs["Distance"], 0.55))
+    depth = op("ADD", depth, op("MULTIPLY", op("SUBTRACT", fine, 0.5), 0.42 if fire else 0.75))
+    depth = op("ADD", depth, 0.12)
+    # Late frames wear through from the outside, along the noise.
+    depth = op("SUBTRACT", depth, track([(1, 0.0), (20, 0.02), (last, 0.62 if fire else 0.42)]))
+    solid = op("MULTIPLY", depth, 9.0 if fire else 2.0, clamp=True)  # fire has a crust, smoke does not
+    # Nothing may touch the cell's edge.
+    solid = op("MULTIPLY", solid, op("MULTIPLY", op("SUBTRACT", 1.2, away.outputs["Value"]), 8.0, clamp=True))
+    density = op("MULTIPLY", solid, track([(1, 26.0), (20, 18.0), (last, 5.0)] if fire else [(1, 11.0), (16, 7.0), (last, 0.9)]))
+
+    volume = nodes.new("ShaderNodeVolumePrincipled")
+    out = nodes.new("ShaderNodeOutputMaterial")
+    link(volume.outputs[0], out.inputs["Volume"])
+    volume.inputs["Density Attribute"].default_value = ""
+    volume.inputs["Color"].default_value = (0.2, 0.17, 0.165, 1) if fire else (0.62, 0.6, 0.6, 1)
+    link(density, volume.inputs["Density"])
+    if fire:
+        hot = op("ADD", op("MULTIPLY", op("SUBTRACT", noise(2.6, 5, 1.6), 0.5), 3.4), track([(1, 0.95), (10, 0.55), (30, -0.45), (last, -1.2)]))
+        hot = op("MULTIPLY", op("ADD", hot, 0.0), solid, clamp=True)
+        ramp = nodes.new("ShaderNodeValToRGB")
+        stops = ramp.color_ramp.elements
+        stops[0].position, stops[0].color = 0.03, (0, 0, 0, 1)
+        stops[1].position, stops[1].color = 0.95, linear(palette[2])
+        for position, colour in ((0.25, palette[0]), (0.6, palette[1])):
+            stops.new(position).color = linear(colour)
+        link(hot, ramp.inputs[0])
+        link(ramp.outputs[0], volume.inputs["Emission Color"])
+        link(op("MULTIPLY", hot, 26.0), volume.inputs["Emission Strength"])
+    _linear(mat.node_tree)
+    box.data.materials.append(mat)
+
+    for energy, angle in ((9.0, (42, 0, 38)), (0.5, (120, 0, 200))):
+        sun = bpy.data.lights.new("Sun", "SUN")
+        sun.energy = energy
+        obj = bpy.data.objects.new("Sun", sun)
+        obj.rotation_euler = [math.radians(a) for a in angle]
+        scene.collection.objects.link(obj)
+    camera((0, -8, 0), ortho=2.5)
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = args.samples
+    scene.cycles.use_denoising = True
+    scene.cycles.volume_bounces = 2
+    print("render device:", use_gpu(), flush=True)
+    return "alpha", 1, last - 1
+
+
+def firepuff(args, palette, rng):
+    return puff(args, palette, rng, True)
+
+
+def smokepuff(args, palette, rng):
+    return puff(args, palette, rng, False)
+
+
+SCENES = {"explosion": explosion, "vortex": vortex, "slash": slash,
+          "firepuff": firepuff, "smokepuff": smokepuff}
 
 
 def main():

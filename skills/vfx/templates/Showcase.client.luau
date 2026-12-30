@@ -1,10 +1,11 @@
 -- Seer effect showcase. 1 explosion, 2 arcane charge, 3 slash combo, 4 slow motion.
 -- A LocalScript for StarterPlayerScripts. Set its "Textures" attribute to the folder that
 -- `vfxtex.py preview` prints (works on this computer only), or change tex() to uploaded ids.
--- Textures: BlastA, BlastB, Vortex, Slash from render_fx.py, the rest from layer_textures.py.
+-- Textures: FireA/B, SmokeA/B (firepuff, smokepuff) and Slash from render_fx.py, the rest from
+-- layer_textures.py. Big shapes are real meshes; only fire, smoke and sparks are sprites.
 -- Set workspace attribute "SeerHold" to a time in seconds to freeze an effect there for a capture.
+local AssetService = game:GetService("AssetService")
 local ContentProvider = game:GetService("ContentProvider")
-local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,7 +19,7 @@ local rng = Random.new()
 local function tex(name) return BASE .. name .. ".png" end
 do
 	local images = {}
-	for _, name in { "BlastA", "BlastB", "Vortex", "Slash", "Glow", "Flash", "Spark", "Ring", "Dust", "Scorch", "Sigil" } do
+	for _, name in { "FireA", "FireB", "SmokeA", "SmokeB", "Slash", "Glow", "Flash", "Spark", "Ring", "Dust", "Scorch", "Sigil" } do
 		local d = Instance.new("Decal")
 		d.Texture = tex(name)
 		table.insert(images, d)
@@ -28,7 +29,7 @@ end
 
 -- One clock drives everything, so slow motion slows particles, lights and camera together.
 local speed, now = 1, 0
-local jobs, live = {}, {}
+local jobs, live, sims = {}, {}, {}
 local run = 0
 
 local function setSpeed(s)
@@ -43,6 +44,9 @@ RunService.RenderStepped:Connect(function(dt)
 	now += dt * speed
 	local hold = workspace:GetAttribute("SeerHold")
 	if hold and run > 0 and now - run >= hold and speed > 0 then setSpeed(0) end
+	for i = #sims, 1, -1 do
+		if sims[i](dt * speed) then table.remove(sims, i) end
+	end
 	for i = #jobs, 1, -1 do
 		local j = jobs[i]
 		if now >= j.start then
@@ -103,6 +107,102 @@ local function emitter(parent, props)
 end
 local function burst(parent, props) emitter(parent, props):Emit(props.Count or 1) end
 
+-- Real 3D shapes, built once at load ----------------------------------------
+-- faces is a list of { a, b, c } points; every face owns its corners, so rocks stay faceted.
+local function meshFrom(faces, smooth)
+	local em = AssetService:CreateEditableMesh()
+	local seen = {}
+	local function vertex(v)
+		local key = smooth and `{math.round(v.X * 1e4)},{math.round(v.Y * 1e4)},{math.round(v.Z * 1e4)}`
+		if key and seen[key] then return seen[key] end
+		local id = em:AddVertex(v)
+		if key then seen[key] = id end
+		return id
+	end
+	for _, f in faces do
+		if (f[2] - f[1]):Cross(f[3] - f[1]).Magnitude > 1e-7 then
+			em:AddTriangle(vertex(f[1]), vertex(f[2]), vertex(f[3]))
+		end
+	end
+	-- Bake to fixed content and free the editable copy: only a few fit in memory at once.
+	local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
+	em:Destroy()
+	assert(result == Enum.CreateContentResult.Success, `mesh content failed: {result}`)
+	local part = AssetService:CreateMeshPartAsync(content, {
+		CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise,
+	})
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	-- Roblox centres a mesh on its bounding box; remember where the shape's own origin was.
+	local lo, hi = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, f in faces do
+		for _, v in f do lo, hi = lo:Min(v), hi:Max(v) end
+	end
+	part:SetAttribute("Center", (lo + hi) / 2)
+	return part
+end
+
+local function surface(columns, rows, point)
+	local faces = {}
+	for i = 0, columns - 1 do
+		for j = 0, rows - 1 do
+			local a, b = point(i / columns, j / rows), point((i + 1) / columns, j / rows)
+			local c, d = point((i + 1) / columns, (j + 1) / rows), point(i / columns, (j + 1) / rows)
+			table.insert(faces, { a, b, c })
+			table.insert(faces, { a, c, d })
+		end
+	end
+	return faces
+end
+
+-- A rock: a ball pushed out of shape, then sliced flat by random planes, as if it had split.
+local function rockFaces(seed)
+	local g = Random.new(seed)
+	local planes = {}
+	for i = 1, g:NextInteger(7, 11) do planes[i] = { g:NextUnitVector(), g:NextNumber(0.42, 0.8) } end
+	local stretch = Vector3.new(1, g:NextNumber(0.45, 0.95), g:NextNumber(0.6, 1.25))
+	return surface(11, 7, function(u, v)
+		u = u % 1
+		local a, b = u * 2 * math.pi, v * math.pi
+		local d = Vector3.new(math.cos(a) * math.sin(b), math.cos(b), math.sin(a) * math.sin(b))
+		if v == 0 or v == 1 then d = Vector3.yAxis * (1 - 2 * v) end
+		local q = d * (0.9 + 0.55 * math.noise(d.X * 1.7 + seed * 7.3, d.Y * 1.7, d.Z * 1.7))
+		for _, pl in planes do
+			local over = q:Dot(pl[1]) - pl[2]
+			if over > 0 then q -= pl[1] * over end
+		end
+		return q * stretch
+	end)
+end
+
+local shapes, rockShapes = {}, {}
+task.spawn(function()
+	-- A crescent with a real cross-section: thick spine, thin cutting edge.
+	shapes.Blade = meshFrom(surface(56, 10, function(u, v)
+		local a = math.rad(190) * (u - 0.5)
+		local fat = math.sin(math.pi * u) ^ 0.8
+		local b = v * 2 * math.pi
+		local r = 1 - 0.13 * fat + 0.13 * fat * math.cos(b)
+		return Vector3.new(math.sin(a) * r, 0.03 * fat * math.sin(b), -math.cos(a) * r)
+	end), true)
+	-- Ribbons of energy: lens-shaped strips that spiral inward, twist, and taper to points.
+	for i = 1, 3 do
+		for _, layer in { { "Ribbon", 1 }, { "Core", 0.34 } } do
+			shapes[layer[1] .. i] = meshFrom(surface(80, 8, function(u, v)
+				local a = u * math.rad(200 + 50 * i)
+				local out = Vector3.new(math.cos(a), 0, math.sin(a))
+				local radius = 1 - (0.12 + 0.13 * i) * u
+				local fat = math.sin(math.pi * u ^ 0.7) ^ 1.2 * (0.055 + 0.018 * math.sin(a * 2 + i)) * layer[2]
+				local twist, b = a * 0.8 + i, v * 2 * math.pi
+				local wide = out * math.sin(twist) + Vector3.yAxis * math.cos(twist)
+				local thin = out * math.cos(twist) - Vector3.yAxis * math.sin(twist)
+				return out * radius + Vector3.yAxis * 0.16 * math.sin(a * 1.5 + i) + wide * fat * math.cos(b) + thin * fat * 0.3 * math.sin(b)
+			end), true)
+		end
+	end
+	for i = 1, 12 do rockShapes[i] = meshFrom(rockFaces(i)) end
+	print("Seer shapes ready")
+end)
+
 local function sheet(name)
 	return {
 		Texture = tex(name),
@@ -127,6 +227,55 @@ local function light(pos, colour, brightness, reach, delay, dur, curve)
 	end)
 end
 local function die(t) return (1 - t) ^ 2 end
+
+-- A glowing solid that grows, turns and fades.
+local function solid(name, cf, colour, delay, dur, from, to, props)
+	if not shapes[name] then return end
+	local p = shapes[name]:Clone()
+	local base = p.Size
+	p.Material, p.Color, p.Transparency = Enum.Material.Neon, hex(colour), 1
+	p.Parent = holder
+	props = props or {}
+	anim(delay, dur, function(t)
+		local k = 1 - (1 - t) ^ 3
+		p.Size = base * from:Lerp(to, k)
+		p.CFrame = cf * CFrame.Angles(0, math.rad((props.Spin or 0) * k), 0) * CFrame.new(p:GetAttribute("Center") * from:Lerp(to, k))
+		p.Transparency = (props.Clear or 0) + (1 - (props.Clear or 0)) * t ^ (props.Fade or 5) -- half-clear neon reads as plastic, so stay solid, then go
+		if t >= 1 then p:Destroy() end
+	end)
+end
+
+-- One twisting ribbon mesh: coloured body, white-hot core. radius(t) and spin(t) drive it,
+-- so it holds up from any side and in slow motion (trails vanish when time slows).
+local function ribbon(delay, dur, cf, colour, radius, spin, fade)
+	local kind = rng:NextInteger(1, 3)
+	for _, layer in { { "Ribbon", colour, 0.3 }, { "Core", "#f4faff", 0 } } do
+		local shape = shapes[layer[1] .. kind]
+		if not shape then return end
+		local p = shape:Clone()
+		local base, center = p.Size, p:GetAttribute("Center")
+		p.Material, p.Color, p.Transparency = Enum.Material.Neon, hex(layer[2]), 1
+		p.Parent = holder
+		anim(delay, dur, function(t)
+			local size = math.max(radius(t), 0.05)
+			p.Size = base * size
+			p.CFrame = cf * CFrame.Angles(0, spin(t), 0) * CFrame.new(center * size)
+			p.Transparency = 1 - (1 - layer[3]) * fade(t)
+			if t >= 1 then p:Destroy() end
+		end)
+	end
+end
+
+-- Fire and smoke are many small sharp puffs spread through a volume, so they have depth.
+local function puffs(names, pos, spread, count, props)
+	local ball = anchor(CFrame.new(pos), if typeof(spread) == "Vector3" then spread else Vector3.one * spread)
+	for _, name in names do
+		burst(ball, with(with(sheet(name), {
+			Count = count, Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+			Rotation = range(-24, 24), RotSpeed = range(-7, 7), LightEmission = 0,
+		}), props))
+	end
+end
 
 -- Camera and screen ------------------------------------------------------
 local function post(class, props)
@@ -158,7 +307,7 @@ local function fov(delay, dur, from, to)
 end
 local function dim(delay, dur, amount, tint)
 	anim(delay, dur, function(t)
-		grade.Brightness = -amount * t
+		grade.Brightness = -amount * 0.3 * t -- more than this turns white glows grey
 		grade.TintColor = Color3.new(1, 1, 1):Lerp(hex(tint), t)
 	end)
 end
@@ -173,31 +322,55 @@ local function impact(delay)
 	anim(delay, 0.35, function(t) blur.Size = 10 * die(t) end)
 end
 
-local function rocks(pos, count, power, colour)
+-- Rocks run on the effect clock, so slow motion slows them too. Many crumbs, few boulders.
+local function rocks(pos, count, power, hot, smoking)
+	if #rockShapes == 0 then return end
 	for i = 1, count do
-		local r = Instance.new("Part")
-		local s = rng:NextNumber(0.5, 1.9)
-		r.Size = Vector3.new(s, s * rng:NextNumber(0.5, 0.9), s * rng:NextNumber(0.6, 1.2))
-		r.Material, r.Color = Enum.Material.Slate, Color3.fromRGB(52, 50, 54)
-		r.CanTouch, r.CanQuery = false, false
+		local size = 0.22 + 2.9 * rng:NextNumber() ^ 3.4
+		if i <= 3 then size = rng:NextNumber(2, 3.1) end
+		local r = rockShapes[rng:NextInteger(1, #rockShapes)]:Clone()
+		r.Size *= Vector3.new(size * rng:NextNumber(0.8, 1.25), size * rng:NextNumber(0.75, 1.15), size) * 0.5
+		r.Material = if i % 3 == 0 then Enum.Material.Basalt else Enum.Material.Slate
+		local cold = Color3.fromHSV(0.68, 0.06, rng:NextNumber(0.2, 0.42))
+		local glow = rng:NextNumber() < 0.4 and size < 1.4
+		r.Color, r.CastShadow = cold, true
+		if glow then r.Material = Enum.Material.Neon end
+		r.Parent = holder
 		local a = rng:NextNumber(0, 2 * math.pi)
 		local out = Vector3.new(math.cos(a), 0, math.sin(a))
-		r.CFrame = CFrame.new(pos + out * 3 + Vector3.yAxis * 2) * CFrame.Angles(a, a * 2, a * 3)
-		r.Parent = holder
-		r.AssemblyLinearVelocity = out * rng:NextNumber(0.4, 1) * power + Vector3.yAxis * rng:NextNumber(0.6, 1.3) * power
-		r.AssemblyAngularVelocity = rng:NextUnitVector() * 14
-		if i % 3 == 0 then
-			local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-			a0.Position, a1.Position = Vector3.yAxis * s * 0.4, Vector3.yAxis * -s * 0.4
-			a0.Parent, a1.Parent = r, r
-			local tr = Instance.new("Trail")
-			tr.Attachment0, tr.Attachment1 = a0, a1
-			tr.Color, tr.LightEmission, tr.LightInfluence, tr.Brightness = colour, 1, 0, 4
-			tr.Transparency, tr.WidthScale = ns({ 0, 0.1 }, { 1, 1 }), ns({ 0, 1 }, { 1, 0 })
-			tr.Lifetime = 0.45
-			tr.Parent = r
+		local at0 = pos + out * rng:NextNumber(1, 6) + Vector3.yAxis
+		local push = power * rng:NextNumber(0.35, 1) / (0.75 + size * 0.22)
+		local vel = out * push * rng:NextNumber(0.4, 1) + Vector3.yAxis * push * rng:NextNumber(0.7, 1.4)
+		local turn, axis, spin = CFrame.Angles(a, a * 2, a * 3), rng:NextUnitVector(), rng:NextNumber(4, 15)
+		local floorY, age, life = math.min(r.Size.X, r.Size.Y, r.Size.Z) * 0.36, 0, rng:NextNumber(4.5, 7)
+		if smoking and i <= smoking then
+			local e = emitter(r, with(sheet("SmokeA"), { Rate = 30, Lifetime = range(0.5, 1.2), LightInfluence = 0.5, Brightness = 1,
+				Color = cs({ 0, "#c08058" }, { 0.08, "#5a4a48" }, { 0.4, "#45424c" }, { 1, "#383846" }), Rotation = range(-25, 25),
+				Size = ns({ 0, 1.4, 0.6 }, { 1, 6, 2.5 }), Transparency = ns({ 0, 0.35 }, { 0.4, 0.7 }, { 1, 1 }) }))
+			e.Enabled = true
+			at(rng:NextNumber(0.5, 0.9), function() e.Enabled = false end)
 		end
-		Debris:AddItem(r, rng:NextNumber(4, 6))
+		table.insert(sims, function(dt)
+			age += dt
+			vel += Vector3.yAxis * -75 * dt
+			at0 += vel * dt
+			turn = CFrame.fromAxisAngle(axis, spin * dt) * turn
+			if at0.Y < floorY then
+				at0 = Vector3.new(at0.X, floorY, at0.Z)
+				vel = if math.abs(vel.Y) < 6 then Vector3.zero else Vector3.new(vel.X * 0.55, -vel.Y * 0.32, vel.Z * 0.55)
+				spin *= 0.45
+				if vel == Vector3.zero then spin = 0 end
+			end
+			if glow then
+				-- Cools from white-hot to stone.
+				local k = math.clamp(age / 1.6, 0, 1)
+				r.Color = hot:Lerp(cold, k)
+				if k >= 1 then r.Material = Enum.Material.Slate glow = false end
+			end
+			r.CFrame = CFrame.new(at0 - Vector3.yAxis * math.max(0, age - life + 0.8) * floorY * 4) * turn
+			if age > life then r:Destroy() return true end
+			return false
+		end)
 	end
 end
 
@@ -261,7 +434,7 @@ function effects.explosion()
 		punch(0, 5.5, 1.1)
 		fov(0, 0.09, 64, 82)
 		fov(0.09, 0.8, 82, 70)
-		rocks(SPOT, 18, 46, cs({ 0, "#ffd890" }, { 1, "#ff3a08" }))
+		rocks(SPOT, 64, 58, hex("#ff8a30"), 5)
 		sparks(c, 70, cs({ 0, "#fff0c0" }, { 0.3, "#ffa030" }, { 1, "#d02000" }), 130)
 		ground(f, "Ring", ns({ 0, 8 }, { 0.4, 60 }, { 1, 92 }), 0.42, cs({ 0, "#ffe0a8" }, { 1, "#ff5a18" }),
 			{ Brightness = 2, LightEmission = 1, Transparency = ns({ 0, 0.2 }, { 0.4, 0.55 }, { 1, 1 }) })
@@ -271,34 +444,37 @@ function effects.explosion()
 			{ Brightness = 4, LightEmission = 1, ZOffset = 0.2, Transparency = ns({ 0, 0.1 }, { 0.5, 0.5 }, { 1, 1 }) })
 	end)
 	at(hit + 0.03, function()
-		-- The body: simulated fireballs, uneven on purpose, over a dark backing.
-		burst(c, { Texture = tex("Dust"), Count = 3, Lifetime = range(0.9, 1.2), LightEmission = 0, ZOffset = -4,
-			Color = cs({ 0, "#140a08" }, { 1, "#1c1a1c" }), Rotation = range(0, 360), RotSpeed = range(-20, 20),
-			Size = ns({ 0, 26 }, { 0.3, 44, 6 }, { 1, 58, 6 }), Transparency = ns({ 0, 0.25 }, { 0.5, 0.45 }, { 1, 1 }) })
-		for i, spec in { { "BlastA", 0, 3, 0, 46, 1.8 }, { "BlastB", -10, 1, 2, 34, 1.5 }, { "BlastB", 11, 2, 1, 36, 1.6 }, { "BlastA", -3, 12, -2, 34, 1.9 }, { "BlastB", 6, 9, 3, 28, 1.7 }, { "BlastA", 1, 0, 6, 26, 1.4 } } do
-			at((i - 1) * 0.045, function()
-				local a = Instance.new("Attachment")
-				a.Position = Vector3.new(spec[2], spec[3], spec[4])
-				a.Parent = core
-				burst(a, with(sheet(spec[1]), { Lifetime = range(spec[6]), Brightness = 1.25, LightEmission = 0, ZOffset = 0.5 * i - 2,
-					Color = cs({ 0, "#ffffff" }, { 0.4, "#ffffff" }, { 0.65, "#6a6470" }, { 1, "#3c3a48" }),
-					Rotation = range(-25, 25), RotSpeed = range(-9, 9), Acceleration = Vector3.new(0, 5, 0),
-					Size = ns({ 0, spec[5] * 0.8 }, { 0.12, spec[5] }, { 1, spec[5] * 1.3 }) }))
-			end)
-		end
+		-- The body: rolling fire through a real volume, smoke growing out of it.
+		local rise = SPOT + Vector3.new(0, 11.5, 0)
+		puffs({ "FireA", "FireB" }, rise, 15, 11, { Lifetime = range(0.9, 1.5), Speed = range(6, 20), Drag = 3,
+			Acceleration = Vector3.new(0, 7, 0), Brightness = 1.25, ZOffset = 1,
+			Color = cs({ 0, "#ffffff" }, { 0.45, "#ffffff" }, { 1, "#575058" }), Transparency = ns({ 0, 0 }, { 0.55, 0.05 }, { 1, 1 }),
+			Size = ns({ 0, 8, 2 }, { 0.15, 15, 4 }, { 1, 18, 4 }) })
+		puffs({ "FireA" }, SPOT + Vector3.new(0, 7, 0), Vector3.new(26, 3, 26), 12, { Lifetime = range(0.7, 1.2), Speed = range(8, 18), Drag = 4,
+			Brightness = 1.25, Color = cs({ 0, "#ffffff" }, { 0.45, "#ffffff" }, { 1, "#575058" }), Transparency = ns({ 0, 0 }, { 0.55, 0.05 }, { 1, 1 }),
+			Size = ns({ 0, 5 }, { 0.2, 9, 3 }, { 1, 11, 3 }) })
 		-- Dust pushed along the ground.
 		local disc = anchor(floor.CFrame * CFrame.new(0, 1.5, 0), Vector3.new(10, 1, 10))
-		burst(disc, { Texture = tex("Dust"), Count = 34, Shape = Enum.ParticleEmitterShape.Cylinder,
-			ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, Lifetime = range(1, 2), Speed = range(35, 62), Drag = 4,
-			SpreadAngle = Vector2.new(4, 4), LightInfluence = 0.8, Color = cs({ 0, "#b08468" }, { 0.25, "#6c6468" }, { 1, "#4c4a54" }),
-			Rotation = range(0, 360), RotSpeed = range(-40, 40), Own = 0.85,
-			Size = ns({ 0, 3 }, { 0.3, 9, 2 }, { 1, 15, 3 }), Transparency = ns({ 0, 0.45 }, { 0.3, 0.6 }, { 1, 1 }) })
+		burst(disc, with(sheet("SmokeB"), { Count = 40, Shape = Enum.ParticleEmitterShape.Cylinder,
+			ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, Lifetime = range(1.2, 2.4), Speed = range(35, 66), Drag = 4,
+			SpreadAngle = Vector2.new(4, 4), LightInfluence = 0.5, ZOffset = 3, Color = cs({ 0, "#b08468" }, { 0.25, "#6c6468" }, { 1, "#4c4a54" }),
+			Rotation = range(-25, 25), RotSpeed = range(-12, 12), Own = 0.85,
+			Size = ns({ 0, 3 }, { 0.3, 8, 2 }, { 1, 14, 3 }), Transparency = ns({ 0, 0.25 }, { 0.3, 0.45 }, { 1, 1 }) }))
+		-- Flicker inside the cloud, so the smoke is lit by its own fire.
+		light(SPOT + Vector3.new(0, 4, 0), "#ff5a20", 1.6, 34, 1, 2.6, die)
+		light(rise, "#ff7a30", 5, 40, 0.05, 1.5, function(t) return (1 - t) * (0.65 + 0.5 * math.noise(t * 26, 3)) end)
+	end)
+	at(hit + 0.28, function()
+		puffs({ "SmokeA", "SmokeB" }, SPOT + Vector3.new(0, 14, 0), Vector3.new(24, 16, 24), 19, { Lifetime = range(2.4, 4.4), Speed = range(3, 11), Drag = 1.6,
+			Acceleration = Vector3.new(1.2, 3.4, 0), LightInfluence = 0.55, Brightness = 1, Own = 0.9, ZOffset = -1,
+			Color = cs({ 0, "#c08058" }, { 0.18, "#8a7a74" }, { 0.5, "#7c7a86" }, { 1, "#6c7088" }),
+			Size = ns({ 0, 7, 2 }, { 0.3, 13, 4 }, { 1, 19, 6 }), Transparency = ns({ 0, 1 }, { 0.12, 0.25 }, { 0.5, 0.5 }, { 1, 1 }) })
 	end)
 	at(hit + 0.15, function()
-		burst(c, { Texture = tex("Glow"), Count = 80, Lifetime = range(1.2, 3.2), Speed = range(8, 46), Drag = 2.2,
+		burst(c, { Texture = tex("Spark"), Orientation = Enum.ParticleOrientation.VelocityParallel, Rotation = range(-90), Count = 90, Lifetime = range(1.2, 3.2), Speed = range(8, 46), Drag = 2.2,
 			SpreadAngle = Vector2.new(110, 110), Acceleration = Vector3.new(1.5, 4, 0), Brightness = 9, LightEmission = 1, ZOffset = 4,
 			Color = cs({ 0, "#ffd080" }, { 0.5, "#ff5a10" }, { 1, "#a01000" }),
-			Size = ns({ 0, 0.6, 0.45 }, { 0.7, 0.4, 0.25 }, { 1, 0 }) })
+			Size = ns({ 0, 1.1, 0.6 }, { 0.7, 0.7, 0.4 }, { 1, 0 }) })
 	end)
 	at(8, function() core:Destroy() floor:Destroy() shell:Destroy() end)
 end
@@ -324,14 +500,31 @@ function effects.arcane()
 					Transparency = ns({ 0, 1 }, { 0.12, 0.1 }, { 1, 0 }) })
 		end)
 	end
-	burst(c, { Texture = tex("Dust"), Count = 2, Lifetime = range(hit), ZOffset = -4, Color = cs({ 0, "#02030c" }, { 1, "#02030c" }),
+	burst(c, { Texture = tex("Dust"), Count = 2, Lifetime = range(hit), ZOffset = -12, Color = cs({ 0, "#02030c" }, { 1, "#02030c" }),
 		Rotation = range(0, 360), RotSpeed = range(30), Size = ns({ 0, 10 }, { 0.6, 32 }, { 0.92, 26 }, { 1, 2 }),
 		Transparency = ns({ 0, 1 }, { 0.4, 0.3 }, { 1, 0.1 }) })
-	for i, s in { { 0, 24, 1.15 }, { 0.5, 30, 1.2 }, { 1.0, 22, 0.95 } } do
-		at(s[1], function()
-			burst(c, with(sheet("Vortex"), { Lifetime = range(s[3]), Brightness = 3.2, LightEmission = 1, ZOffset = i,
-				Rotation = range(i * 70 - 120), RotSpeed = range(60), Size = ns({ 0, s[2] * 1.25 }, { 0.7, s[2] }, { 1, s[2] * 0.4 }) }))
-		end)
+	-- Ribbons wind inward around the core at every tilt, passing in front of it and behind it.
+	local hues = { "#1f58ff", "#7030ff", "#1f8cff" }
+	for i = 1, 12 do
+		local tilt = core.CFrame * CFrame.Angles(rng:NextNumber(-1.1, 1.1), i / 12 * 2 * math.pi, rng:NextNumber(-1.1, 1.1))
+		local wide, start, turns = rng:NextNumber(11, 19), i * 0.07, rng:NextNumber(7, 13)
+		ribbon(start, hit - 0.04 - start, tilt, hues[i % 3 + 1],
+			function(t) return wide * (1 - t ^ 2.6) + 1.2 * (1 - t) end,
+			function(t) return -turns * t ^ 1.6 end,
+			function(t) return math.min(t * 5, 1) end)
+	end
+	-- The core is a small white-hot ball inside a fast-turning knot of ribbons.
+	local orb = anchor(core.CFrame)
+	orb.Shape, orb.Material, orb.Color, orb.Transparency = Enum.PartType.Ball, Enum.Material.Neon, hex("#e4f2ff"), 0
+	anim(0.15, hit - 0.2, function(t)
+		orb.Size = Vector3.one * math.max(0.05, 3 * math.min(t * 1.3, 1) * math.min((1 - t) * 9, 1) * (1 + 0.06 * math.sin(now * 40)))
+		if t >= 1 then orb:Destroy() end
+	end)
+	for i = 1, 6 do
+		ribbon(0.2 + i * 0.05, hit - 0.3 - i * 0.05, core.CFrame * CFrame.Angles(i * 1.05, i * 2.1, i * 0.7), hues[i % 3 + 1],
+			function(t) return (2.6 + i * 0.35) * math.min(t * 2, 1) * math.min((1 - t) * 7, 1) end,
+			function(t) return -(16 + i * 2) * t end,
+			function() return 1 end)
 	end
 	local shell = anchor(core.CFrame, Vector3.one * 34)
 	local pull = emitter(shell, { Texture = tex("Spark"), Rate = 75, Shape = Enum.ParticleEmitterShape.Sphere,
@@ -341,8 +534,8 @@ function effects.arcane()
 	pull.Enabled = true
 	at(1.5, function() pull.Enabled = false end)
 	-- The orb, squeezed to nothing just before the hit.
-	burst(c, { Texture = tex("Glow"), Lifetime = range(hit - 0.08), Brightness = 7, LightEmission = 1, ZOffset = 5,
-		Color = cs({ 0, "#4a78ff" }, { 1, "#e8f6ff" }), Size = ns({ 0, 0 }, { 0.8, 9 }, { 0.92, 11 }, { 1, 0 }) })
+	burst(c, { Texture = tex("Glow"), Lifetime = range(hit - 0.08), Brightness = 0.9, LightEmission = 1, ZOffset = -2,
+		Color = cs({ 0, "#2a50ff" }, { 1, "#6aa0ff" }), Size = ns({ 0, 0 }, { 0.8, 17 }, { 0.92, 19 }, { 1, 0 }) })
 
 	at(hit, function()
 		burst(c, { Texture = tex("Flash"), Lifetime = range(0.16), Brightness = 4, LightEmission = 1, ZOffset = 10,
@@ -352,8 +545,15 @@ function effects.arcane()
 		burst(f, { Texture = tex("Spark"), Orientation = Enum.ParticleOrientation.FacingCameraWorldUp, Lifetime = range(0.55),
 			Brightness = 3, LightEmission = 1, ZOffset = 3, Color = cs({ 0, "#e0f2ff" }, { 0.3, "#4a86ff" }, { 1, "#3018c0" }),
 			Squash = ns({ 0, 0.2 }, { 1, 2 }), Size = ns({ 0, 60 }, { 0.2, 120 }, { 1, 130 }), Transparency = ns({ 0, 0 }, { 0.5, 0.2 }, { 1, 1 }) })
-		burst(c, with(sheet("Vortex"), { Lifetime = range(0.9), Brightness = 1.5, LightEmission = 1, ZOffset = 2, RotSpeed = range(160),
-			Size = ns({ 0, 14 }, { 0.3, 56 }, { 1, 74 }) }))
+		-- The ribbons let go: they whip outward at every tilt.
+		for i = 1, 18 do
+			local reach = rng:NextNumber(12, 30)
+			ribbon(rng:NextNumber(0, 0.08), rng:NextNumber(0.5, 0.95), core.CFrame * CFrame.Angles(rng:NextNumber(-0.9, 0.9), i / 18 * 2 * math.pi, rng:NextNumber(-0.9, 0.9)),
+				hues[i % 3 + 1],
+				function(t) return 2 + reach * (1 - (1 - t) ^ 3) end,
+				function(t) return 3.4 * (1 - (1 - t) ^ 2) end,
+				function(t) return 1 - t ^ 2 end)
+		end
 		light(core.Position + Vector3.new(0, 0, 4), "#8ab8ff", 12, 60, 0, 0.4, die)
 		light(core.Position, "#5040ff", 5, 48, 0.1, 1.4, die)
 		impact(0)
@@ -361,15 +561,15 @@ function effects.arcane()
 		fov(0, 0.09, 60, 84)
 		fov(0.09, 0.8, 84, 70)
 		sparks(c, 90, cs({ 0, "#f0faff" }, { 0.35, "#5a9cff" }, { 1, "#3a18d0" }), 140, { SpreadAngle = Vector2.new(180, 180) })
-		rocks(SPOT, 12, 40, cs({ 0, "#c8e4ff" }, { 1, "#3a40ff" }))
+		rocks(SPOT, 46, 48, hex("#6aa0ff"))
 		for i, s in { { 100, 0.45 }, { 58, 0.7 } } do
 			ground(f, "Ring", ns({ 0, 6 }, { 0.4, s[1] * 0.65 }, { 1, s[1] }), s[2], cs({ 0, "#e0f4ff" }, { 1, "#3a50ff" }),
-				{ Brightness = 1.8, LightEmission = 1, ZOffset = i * 0.1, Transparency = ns({ 0, 0.2 }, { 0.4, 0.55 }, { 1, 1 }) })
+				{ Brightness = 1, LightEmission = 1, ZOffset = i * 0.1, Transparency = ns({ 0, 0.3 }, { 0.4, 0.75 }, { 1, 1 }) })
 		end
 		ground(f, "Sigil", ns({ 0, 30 }, { 1, 38 }), 2.4, cs({ 0, "#a8d0ff" }, { 0.3, "#3a5cff" }, { 1, "#180870" }),
 			{ Brightness = 5, LightEmission = 1, ZOffset = 0.3, Transparency = ns({ 0, 0 }, { 0.5, 0.45 }, { 1, 1 }) })
-		burst(c, { Texture = tex("Glow"), Count = 70, Lifetime = range(1.2, 2.8), Speed = range(8, 50), Drag = 2.4,
-			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 3, 0), Brightness = 9, LightEmission = 1, ZOffset = 3,
+		burst(c, { Texture = tex("Spark"), Orientation = Enum.ParticleOrientation.VelocityParallel, Rotation = range(-90), Count = 80, Lifetime = range(1.2, 2.8), Speed = range(8, 50), Drag = 2.4,
+			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 3, 0), Brightness = 4, LightEmission = 1, ZOffset = 3,
 			Color = cs({ 0, "#d8f0ff" }, { 0.5, "#4a78ff" }, { 1, "#4010b0" }), Size = ns({ 0, 1, 0.5 }, { 0.7, 0.6, 0.3 }, { 1, 0 }) })
 	end)
 	at(8, function() core:Destroy() floor:Destroy() shell:Destroy() end)
@@ -377,13 +577,17 @@ end
 
 -- 3. Slash combo ------------------------------------------------------------
 local function cut(tilt, size, big)
-	local cf = CFrame.new(SPOT + Vector3.new(0, if big then 6 else 11, 4)) * CFrame.Angles(math.rad(if big then 5 else 24), math.rad(180), math.rad(tilt))
+	local cf = CFrame.new(SPOT + Vector3.new(0, if big then 6 else 16, 4)) * CFrame.Angles(math.rad(if big then 5 else 24), math.rad(180), math.rad(tilt))
 	local p = anchor(cf)
 	local c = Instance.new("Attachment")
 	c.Parent = p
 	local life = if big then 0.62 else 0.42
-	-- A wide coloured body, then a smaller hot copy inside its leading edge.
-	for i, s in { { 1, 1, "#c890ff", 1.7, 0 }, { 0.95, 1, "#ffe8ff", 2.4, 0.6 } } do
+	-- A solid blade with a hot edge, inside a wider streaked wake.
+	local flip = cf * CFrame.Angles(0, math.rad(if tilt < 0 then 25 else -25), 0)
+	local s0, s1 = Vector3.new(1, 1.4, 1) * size * 0.36, Vector3.new(1, 0.7, 1) * size * 0.5
+	solid("Blade", flip, "#9a40ff", 0, life * 0.75, s0 * 1.03, s1 * 1.04, { Spin = if tilt < 0 then -60 else 60, Clear = 0.25, Fade = 2 })
+	solid("Blade", flip, "#fff0ff", 0, life * 0.5, s0 * Vector3.new(1, 0.6, 1), s1 * Vector3.new(1, 0.5, 1), { Spin = if tilt < 0 then -60 else 60, Fade = 2 })
+	for i, s in { { 1, 1, "#b070ff", 1.1, 0.1 } } do
 		burst(c, with(sheet("Slash"), { Orientation = FLAT, Speed = range(0.001), Lifetime = range(life), Rotation = range(0),
 			Color = cs({ 0, s[3] }, { 1, s[3] }), LightEmission = s[2], Brightness = s[4], ZOffset = i * 0.4,
 			Size = ns({ 0, size * s[1] * 0.92 }, { 0.3, size * s[1] }, { 1, size * s[1] * 1.12 }),
@@ -407,12 +611,12 @@ function effects.slash()
 		punch(0, 4, 0.7)
 		fov(0, 0.08, 66, 80)
 		fov(0.08, 0.6, 80, 70)
-		rocks(SPOT, 7, 30, cs({ 0, "#ecc8ff" }, { 1, "#7018ff" }))
+		rocks(SPOT, 28, 36, hex("#c080ff"))
 		local floor = anchor(CFrame.new(SPOT + Vector3.new(0, 0.15, 0)))
 		local f = Instance.new("Attachment")
 		f.Parent = floor
 		ground(f, "Ring", ns({ 0, 8 }, { 0.4, 44 }, { 1, 66 }), 0.4, cs({ 0, "#f4dcff" }, { 1, "#8030ff" }),
-			{ Brightness = 1.6, LightEmission = 1, Transparency = ns({ 0, 0.3 }, { 0.4, 0.6 }, { 1, 1 }) })
+			{ Brightness = 1, LightEmission = 1, Transparency = ns({ 0, 0.4 }, { 0.4, 0.75 }, { 1, 1 }) })
 		at(3, function() floor:Destroy() end)
 	end)
 end
@@ -421,6 +625,7 @@ end
 local wanted = 1
 local function play(name)
 	table.clear(jobs)
+	table.clear(sims)
 	holder:ClearAllChildren()
 	shake, blur.Size = 0, 0
 	grade.Brightness, grade.Contrast, grade.Saturation, grade.TintColor = 0, 0, 0, Color3.new(1, 1, 1)

@@ -10,8 +10,8 @@ style, and how to pick a target. `SK` is this folder.
 
 ## Steps
 
-1. **Name the move** (basic hit, ultimate, pickup, aura) and where the player sees
-   it from. That sets size, palette and timing.
+1. **Set the scale** (`art-direction`): small, medium, big or cinematic, and where the
+   player sees it from. That sets size, palette and timing.
 2. **Pick the target.** Given a clip: `python SK/scripts/clip_frames.py`, then
    `references/vfx-reference.md`.
 3. **Plan the layers** before building, starting from the one frame people would
@@ -41,6 +41,8 @@ blender -b --factory-startup -P SK/scripts/render_fx.py -- <effect> --out <folde
 | `explosion` | simulated fire turning to smoke | blasts, fireballs, muzzle smoke |
 | `vortex` | energy ribbons around a core | charge-ups, auras, portals |
 | `slash` | a crescent that sweeps and tears | swings, claws, wind cuts |
+| `firepuff` | one rolling fire billow | explosions built from 20-40 small puffs |
+| `smokepuff` | one lit smoke billow | smoke, dust, aftermath |
 
 - `--palette "#dark,#middle,#hot"`, `--seed N`, `--grid 2|4|8`, `--name`, `--blend`
   (also saves the .blend). For the explosion, `--resolution 64 --samples 24` is a
@@ -57,7 +59,9 @@ blender -b --factory-startup -P SK/scripts/render_fx.py -- <effect> --out <folde
 `templates/Showcase.client.luau` plays three complete effects with keys and slow
 motion: build-up, impact frames, lights with shadows, debris, shake and aftermath,
 all on one clock. Read it before building a big effect, and use it as the user's test
-range. `scripts/layer_textures.py` draws its glow, flash, spark, ring, dust, scorch
+range. It also builds jagged
+rocks, twisting ribbons and a blade as meshes while the game loads, with no uploads.
+`scripts/layer_textures.py` draws its glow, flash, spark, ring, dust, scorch
 and magic circle.
 
 ## References
@@ -78,6 +82,9 @@ and magic circle.
 
 - Effects are layered particles, beams and trails. A mesh is one layer of an
   effect, never a cluster of balls standing in for smoke or fire.
+- **Solid things are solid.** Blades, ribbons, rocks and shockwaves are real meshes with
+  thickness (`meshFrom` in the showcase). Only fire, smoke, sparks and glows are sprites,
+  spread through a volume so they have depth.
 - Every effect has something dark in it, or its bright parts will not read.
 - White is for thin shapes and the hottest instant, not large areas.
 - Effects play on each client; the server only says which one and where. Gameplay

@@ -42,3 +42,41 @@ particles: coloured light and moving shadows sold the power of the hit.
 
 **How to apply:** judge effects in a scene with walls or props and a dim sky, never on
 an empty bright baseplate.
+
+## One big animated picture looks like a picture
+
+**Why:** a whole explosion and an energy swirl, each rendered in 3D but played on one
+camera-facing sprite, were called out as 2D, above all in slow motion.
+
+**How to apply:** build fire and smoke from 20-40 small puffs spread through a volume, so
+they shift against each other and stay sharp. Make energy shapes as twisting ribbon meshes
+at many tilts, so some pass in front of the core and some behind.
+
+## Debris is never boxes
+
+**Why:** block rubble made a good explosion look cheap.
+
+**How to apply:** use a dozen sliced, noisy rock meshes, each stretched differently, with
+many crumbs and only 2-3 large pieces. Let some glow and cool to stone.
+
+## Trails do not survive slow motion
+
+**Why:** changing a Trail's Lifetime with the speed made ribbons disappear.
+
+**How to apply:** animate a mesh's size and turn from the effect's own clock instead.
+
+## EditableMesh: bake, destroy, remember the centre
+
+**Why:** a few live EditableMeshes used up the memory budget and the rest failed to build.
+Roblox also centres a mesh on its bounding box, so a crescent spins around the wrong point.
+
+**How to apply:** use `CreateDataModelContentAsync`, then `em:Destroy()`, then build the
+MeshPart. Store the box centre and offset by it, scaled, when placing the part.
+
+## Large see-through Neon is plastic, and grey grading kills glow
+
+**Why:** a wide half-clear shockwave wall became a yellow plastic ring. Lowering
+ColorCorrection Brightness for a dark build-up turned white-hot parts lavender grey.
+
+**How to apply:** keep Neon shapes thin and nearly solid until they vanish. Darken through
+scene light, with grading at -0.05 at most.

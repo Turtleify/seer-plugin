@@ -3,7 +3,8 @@
 A Claude Code plugin for making game visuals that look designed, not default.
 
 **0.1 includes**
-- **art-direction**: picks a target, keeps a style file per game, and remembers
+- **art-direction**: works out how big the moment is (a tennis hit or a domain
+  expansion), gives each piece its own subagent, picks a target, keeps a style file per game, and remembers
   your feedback across projects.
 - **qa**: asks "is this actually good?", scores real screenshots against the
   target, and keeps fixing the weakest part until it holds up.

@@ -18,7 +18,11 @@ Answer each with something visible in the frame, never a plain yes.
    bright? Does the flash throw shadows? Is there real black inside the effect?
 5. **What shader work would lift it?** Is any layer a plain fading sprite that could
    flow, tear, burn away or bend light instead?
-6. **What is the one frame people would screenshot?** Find it. If there is none,
+6. **Is it really 3D?** Capture it from the front, the side and above. Does anything turn
+   into a flat card, or vanish? Do shapes pass in front of and behind each other?
+7. **Are the small things cared for?** Debris in mixed sizes and shapes, no box parts, no
+   round dots for embers, no hard line where smoke meets the floor.
+8. **What is the one frame people would screenshot?** Find it. If there is none,
    design one and build the timing around it.
 
 ## Where the lift comes from
