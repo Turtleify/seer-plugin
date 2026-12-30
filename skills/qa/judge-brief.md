@@ -9,6 +9,7 @@ Fill in the brackets and send this to a new subagent. Add nothing about how it w
 >
 > What the user asked for, in their own words: "[...]"
 > The target: [paths to pictures]
+> The minimum bar for detail: [the nearest still in skills/vfx/approved]. Compare amount, size and impact, not style.
 > The film: [path]. What happens when: [each event with its time]. [Known recorder quirks, such as repeated frames.]
 >
 > Save the frames you cut in [new folder]. Look at three full-size frames of each main moment and a frame-by-frame strip of each
@@ -16,7 +17,7 @@ Fill in the brackets and send this to a new subagent. Add nothing about how it w
 >
 > Report in at most 350 words:
 > 1. The score table, each heading 1-5 with one exact time as proof.
-> 2. Pass or not, by the skill's rule.
+> 2. Pass or not, by the skill's rule. Then for each move: richer than, equal to or thinner than the minimum bar. One "thinner" is no pass.
 > 3. The faults, worst first, at most five. For each: the time, what a player would notice at normal speed, a concrete fix, and
 >    either **must fix** (a player would notice, or the user's words are not met) or **polish** (only seen frame by frame).
 > 4. What is excellent and must not be lost.

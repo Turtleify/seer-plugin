@@ -138,3 +138,5 @@ python SK/scripts/check_film.py film.mp4 --at 1.0,1.7,2.4 --out check
 
 `--at` lists the impacts on the card. It reports pops and flashes no impact explains, dead moments and sound faults, and saves a strip of
 pictures for every impact. Clear these before asking a judge: a judge should never spend a round on something a script finds.
+
+Then put a sheet of the film beside the nearest still in `approved/` and build up every move that looks thinner, before the judge or the user sees it.
