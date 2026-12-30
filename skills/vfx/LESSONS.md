@@ -40,7 +40,7 @@ fireballs of 26-46 studs look sharper than one of 58.
 **Why:** pillars and a rough floor around the test spot did as much for the look as the
 particles: coloured light and moving shadows sold the power of the hit.
 
-**How to apply:** judge effects in a scene with walls or props and a dim sky, never on
+**How to apply:** judge effects in a scene with walls or props, in the light the game really has (Torn light: a bright day as well as a dim one), never on
 an empty bright baseplate.
 
 ## One big animated picture looks like a picture

@@ -64,7 +64,8 @@ Answer each with something visible in the frame, never a plain yes.
 17. **Does anything cover the screen or miss it?** Check from the player's own camera while moving: no stroke or chip across
    the lens, and the biggest moment inside the view.
 
-18. **Is this the style that was asked for?** Name it, and point to what shows it. Put it beside the last effect you made:
+18. **Is this the style that was asked for?** If none was, it is Torn light: go through the seven traits in `../vfx/styles/torn-light/README.md`
+   and point to each one in a frame. A missing trait is a must-fix. For another style, name it and point to what shows it. Put it beside the last effect you made:
    if only the colours differ, it is your habit, not their style.
 
 ## The fine-detail pass

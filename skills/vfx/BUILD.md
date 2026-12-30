@@ -42,6 +42,7 @@ Fill it in before building, a few words each. An empty line is a fault QA will f
 | Line | QA heading it answers |
 |---|---|
 | The user's own words, as a list. Beside each: the moment that will show it | Intent |
+| The style: Torn light unless something else was asked for. How each of its seven traits shows here | Intent, Texture |
 | Target picture or clip, and three things to match in it | Appeal |
 | The one frame people would screenshot, and its time | Cinema |
 | The main shape of each part as a black outline, no two alike | Silhouette |
@@ -112,6 +113,7 @@ Blender's materials and lamps never reach Roblox. What arrives is a shape and a 
 | Smoke, steam, fog | 0-0.2 | 0.35-1 | slow and steady, few large ones |
 | Water, rain, splashes | 0-0.3 | 0.5-1 | the moment of contact |
 
+- **Torn light has its own layer table** in `styles/torn-light/README.md`; where numbers differ, it wins for that style.
 - **Full glow adds up.** Several layers at `LightEmission` 1 turn flat white, and black disappears completely. Keep one hot layer, put a
   dark one at `LightEmission` 0 behind it, and give deep colours such as purple a stronger lamp.
 - `emitter:Clear()` just before `Emit` wipes out the last hit too. Use it only when the old one must stop.

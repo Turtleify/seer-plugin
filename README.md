@@ -12,8 +12,10 @@ game. The showcase is one worked example of the method.
 - **art-direction**: learns what kind of game it is and how grand the
   moment should feel, gives each piece its own subagent, picks a target, keeps a
   style file per game, and remembers your feedback across projects.
-- **A time budget**: 10 minutes for a small effect, 25 for a medium one, an hour for a showcase. What QA asks for is decided
+- **Quality first**: no hard time limit. What QA asks for is decided
   before building, so checking confirms the work instead of redoing it.
+- **A default look, Torn light**: white-hot force that cools through stepped colours to ink-dark tips and tears itself into scraps. Described in
+  words, pictures and code, for any genre. Ask for another style, or show a picture, and that wins.
 - **qa**: asks "is this actually good?", scores real screenshots against the
   target, and fixes what matters within a set number of rounds. What is left is shown, never hidden.
 - **vfx**: harvest sparkles, dust, weather, magic, menus or hits: renders textures and shapes in Blender, then layers

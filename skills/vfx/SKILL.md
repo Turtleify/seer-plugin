@@ -10,6 +10,8 @@ style, and how to pick a target. `SK` is this folder.
 
 **Then read `BUILD.md`.** It has the order of work, the card to fill in before building, and the rules QA already agrees with.
 
+**Then open `styles/torn-light/README.md` and its stills,** unless the user, their picture or the game asks for another look: it is the default style.
+
 **Then open `approved/README.md`:** work the user has approved, with stills and code, and the layers every effect gets in every genre.
 Hard rules, always:
 
@@ -33,7 +35,7 @@ good about it; "impact" is whatever that moment is. The same steps, layers and c
 
 | Game | Moments that need an effect | The feeling, and what changes |
 |---|---|---|
-| Farming, cozy | seed goes in, watering, a crop pops ripe, harvest, coins, rain, seasons | warm and generous: round shapes, soft pops, bouncy easing, leaves and soil in the crop's own colours |
+| Farming, cozy | seed goes in, watering, a crop pops ripe, harvest, coins, rain, seasons | warm and generous: rounded shapes with leafy, lightly nicked edges, soft pops, bouncy easing, leaves and soil in the crop's own colours |
 | Riding, racing | dust and clods under feet or tyres, skid, boost, jump landing, wind | speed and weight: size follows speed and mass, thrown backwards, colour of that ground |
 | Building, tycoon | place, upgrade, machine running, money, unlock | satisfaction: quick snap, a sparkle that travels to where the reward goes |
 | Exploring, story | weather, fireflies, portals, secrets, a new area | wonder: slow, large, sparse, leading the eye |
@@ -82,7 +84,7 @@ A calm game gets its "wow" from timing, colour, living detail and how the world 
 **No basic shapes.** A plain arc, ring, coil, cone, ball or box is a placeholder, never a layer. Draw
 shapes that look made by a hand or a force: dry brush strokes with bristles and gaps, hooks, broken
 zigzags, thorns, torn edges, ink splatter, shattered stars, licks, claws. Each repeat is a new drawing.
-That list suits an ink style. Find the same richness in the style chosen for this request (`art-direction`): curling washes and
+The default style, Torn light, draws these as ragged surges, licking flames and torn scraps. In another style, find the same richness: curling washes and
 petals for painterly magic, sparks, grit and steel glints for realism, fat puffs and popping stars for a cartoon.
 
 **One path is never the whole effect.** A sword swing is not one arc, and a harvested crop is not one pop. Unless the user asks for a
@@ -265,6 +267,7 @@ Write your own beats from your move's idea.
 |---|---|
 | `BUILD.md` | always, first |
 | `LESSONS.md` | always |
+| `styles/torn-light/README.md` | always, unless another style was asked for: the default look, with stills, layers, colours and mistakes |
 | `references/vfx-design.md` | medium and showcase effects: palette, dark layers, brightness, timing |
 | `references/vfx-craft.md` | building in Roblox: runtime, properties, layer skeletons, checking |
 | `references/vfx-textures.md` | drawing, previewing and uploading textures |
@@ -292,7 +295,8 @@ Write your own beats from your move's idea.
 - **Never blurry.** Uploaded pictures are compressed. Hard edges are meshes, soft things are pictures, and both are
   checked at full size in the game.
 - Every effect has something dark in it, or its bright parts will not read.
-- White is for thin shapes and the hottest instant, not large areas.
+- White is for the heart and the hottest instant, not large areas.
+- Only the hottest layer adds light. Glow comes from blurred, stepped-colour copies of the shape itself, never from a round soft blob alone.
 - Effects play on each client; the server only says which one and where. Gameplay
   never waits for an effect.
 - Keep phones in mind: big see-through layers cost the most.
