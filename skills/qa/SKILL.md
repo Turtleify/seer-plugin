@@ -16,8 +16,9 @@ Look at the actual result: captures from where the player sees it, and close up.
 For anything that moves, take 4-6 moments. Never judge from code, settings or
 memory. Put the target (see `art-direction`) beside it; without one, find one first.
 
-**Judge it at its scale** (`art-direction` has the table). A tennis hit that takes over
-the screen fails, and so does a domain expansion with no camera work.
+**Judge it at its scale** (`art-direction` has the table). A small,
+constant effect that takes over the screen fails, and so does a grand one that feels small.
+**Judge it in its game** too: beside the best games of that genre, would it belong?
 
 ## 2. Ask the four questions
 

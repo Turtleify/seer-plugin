@@ -7,17 +7,45 @@ description: Sets the look, the target and the style rules for anything visual i
 
 Work that runs is not work that looks good. This skill is the difference.
 
-## First: what scale is this?
+## First: what game is this?
 
-Decide before anything else, and say it to the user in one line. Take it from how often
-the player sees the thing and how much the moment matters, not from how it was worded.
+Understand the game before the request. The same words mean different things in different
+games: "a hit effect" in a shooter is not "a hit effect" in an anime fighter. Find out from
+the project itself (its name, map, characters, existing effects, UI, `.seer/style.md`), and
+ask only if it is still unclear. Then write down, at the top of `.seer/style.md`:
 
-| Scale | Example | What it gets |
+- **Genre and mood:** shooter, anime fighter, sports, horror, simulator; serious or playful.
+- **What players expect** from the best games of that kind, since that is the real comparison.
+- **What must stay readable:** the enemy, the crosshair, the ball, the road.
+- **How real it is:** how far effects may bend physics, colour and the camera.
+
+| Kind of game | Effects usually lean toward |
+|---|---|
+| Shooter | short, physical, real materials: muzzle flash, dust, sparks. Never blocks aim |
+| Anime or fighter | bold shapes, strong colour, impact frames, held poses, camera moves |
+| Sports | clean and quick, follows the ball, big only for special moments |
+| Horror | dark, slow, little light, more hidden than shown |
+| Simulator or casual | bright, rounded, bouncy, rewarding |
+
+These are starting points, not rules: the game in front of you wins. The theme then guides
+the scale, the target, the palette, the timing and how much the map may break.
+
+## Then: how grand is it?
+
+Scale is simply **how big and grand this moment should feel**, in this game. Ask how much it
+matters, how often the player sees it, and how much of the screen and time it deserves. Say
+the answer to the user in one line. A grand moment in a quiet sports game can be smaller than
+an ordinary one in an anime fighter, so judge it against the rest of the same game.
+
+| Scale | How it feels | What it gets |
 |---|---|---|
-| **Small** | a tennis hit, a footstep, a pickup | Under 0.4 s, 2-4 layers, no camera work, never hides the ball. Seen hundreds of times, so crisp beats big. |
-| **Medium** | a special shot, an ability, a level-up | 0.5-1.5 s, 5-8 layers, a scene light, small shake, its own sound |
-| **Big** | an ultimate, a boss attack | 2-4 s: build-up, hold, hit, aftermath. Solid shapes, impact frames, debris, layered sound |
-| **Cinematic** | a JJK-style domain expansion | A directed scene, 4 s or more (below) |
+| **Small** | quick, constant, barely noticed until it is missing | Under 0.4 s, 2-4 layers, no camera work. Crisp beats big. |
+| **Medium** | a moment the player chose or earned | 0.5-1.5 s, 5-8 layers, a scene light, small shake, its own sound |
+| **Big** | everyone nearby looks | 2-4 s: build-up, hold, hit, aftermath. Solid shapes, impact frames, debris, layered sound |
+| **Cinematic** | the game stops to show it | A directed scene, 4 s or more (below) |
+
+The numbers are guides. Examples named anywhere in this plugin (a tennis hit, a domain
+expansion) only illustrate a size; never treat them as the thing to make.
 
 **Cinematic work needs all of this:**
 - Real references studied first, several clips frame by frame: shots, timing, colour, sound.
@@ -60,9 +88,9 @@ user's lessons is the **minimum** at every scale.
 One agent making five things makes five basic things. Whenever the user asks for more
 than one piece, give **each piece its own subagent** whose whole job is that one piece.
 
-1. **Set what they share first**, yourself: style file, palette, scale of each piece,
+1. **Set what they share first**, yourself: the game's theme, style file, palette, scale of each piece,
    scene and light. Otherwise good pieces will not belong together.
-2. **Brief each subagent** with: its one piece and scale, the target, the user's lessons,
+2. **Brief each subagent** with: its one piece and scale, the game's theme, the target, the user's lessons,
    the shared style, the skill to load (`seer:vfx`, ...), the files it owns, and what
    done means: every `seer:qa` score at 4 or more. Tell it to spend its full effort on
    this piece, to keep improving after the first version that works, and to return

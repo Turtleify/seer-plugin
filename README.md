@@ -3,9 +3,9 @@
 A Claude Code plugin for making game visuals that look designed, not default.
 
 **0.1 includes**
-- **art-direction**: works out how big the moment is (a tennis hit or a domain
-  expansion), gives each piece its own subagent, picks a target, keeps a style file per game, and remembers
-  your feedback across projects.
+- **art-direction**: learns what kind of game it is and how grand the
+  moment should feel, gives each piece its own subagent, picks a target, keeps a
+  style file per game, and remembers your feedback across projects.
 - **qa**: asks "is this actually good?", scores real screenshots against the
   target, and keeps fixing the weakest part until it holds up.
 - **vfx**: renders fire, smoke, energy and slash textures in Blender, then layers

@@ -10,8 +10,8 @@ style, and how to pick a target. `SK` is this folder.
 
 ## Steps
 
-1. **Set the scale** (`art-direction`): small, medium, big or cinematic, and where the
-   player sees it from. That sets size, palette and timing.
+1. **Know the game, then the scale** (`art-direction`): its genre and mood, how grand this
+   moment should feel in it, and where the player sees it from. That sets size, palette and timing.
 2. **Pick the target.** Given a clip: `python SK/scripts/clip_frames.py`, then
    `references/vfx-reference.md`.
 3. **Plan the layers** before building, starting from the one frame people would
@@ -49,7 +49,7 @@ top of the game. Answer each row before building, even if the answer is "nothing
   and `gash` in the showcase do this for any blade.
 - **Time it to arrival.** The far wall is cut when the blade gets there, not at the start.
 - **Match the material.** Use the hit part's colour and material for its chips and dust.
-- **Match the scale.** A tennis hit gets a puff of court dust and a faint ball mark for a
+- **Match the scale.** A small hit gets a puff of dust and a faint mark for a
   second. An ultimate may carve the whole arena.
 - **Go all the way through.** A blade that passes through a pillar cuts every side of it,
   with real depth. A mark on part of one face looks like a sticker.
