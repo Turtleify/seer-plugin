@@ -138,6 +138,16 @@ Add these to the table in `SKILL.md`:
 Cinema. **A basic hit** used every second stays small: score its Light, World and
 Cinema for its size, and never add screen effects just to raise them.
 
+## Does it flow?
+
+Good stills can still feel choppy. "When you put them all together, it should feel really clean."
+- Run `vfx/scripts/flow.py film.mp4 start end` on a real-time film. It lists sudden pops, dead moments and whole-screen flashes.
+  Every pop must be an impact you meant. One was not: the world went dark within one frame at the first hit of every combo.
+- No more than three whole-screen flashes in any second.
+- Watch the hand-over: something of the last stroke is still moving when the next begins, and nothing vanishes from one frame to the next.
+- Look for things that appear for one to four frames and are gone: broken pieces flying back past the lens, a pillar the camera backs into.
+- Film through solid things too: a pillar the attack has just cut may stand between a filmed camera and the fighter.
+
 ## Traps judges found late
 
 - Judge the climax against the build-up, and the empowered move against the plain one.

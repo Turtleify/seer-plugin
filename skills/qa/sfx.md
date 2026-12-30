@@ -32,6 +32,10 @@ the list of visible events. Answer each question with a time or a number.
 | Interrupted | Skip or cancel stops all of it |
 | Repeated | fine on the tenth time in a minute, for anything used often |
 
+**Compare the finisher with every hit before it, from the recording.** Six well-made hits measured as loud as the seventh, so nothing
+felt big. Lower the lead-up; do not raise the finisher into the limiter. When a move's looks grow, look at its sound again: a cut that
+became huge was still using its old thin sound.
+
 **Look at left and right separately.** An overall loudness number once hid effects that played in one ear only.
 
 ## Then say what is unknown

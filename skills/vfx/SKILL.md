@@ -89,6 +89,14 @@ single clean line, every action sets off a second wave, each part a beat after t
 
 `references/vfx-drawn-meshes.md` shows how to draw these in Blender and use them with no uploads.
 
+**Light that comes after.** The slice is not the end of the slice. In the user's reel the edge has gone by and light is still
+catching up with it. Give every stroke this layer, each stroke its own version of it:
+- *licks*: tongues of light on the same path, 0.05-0.15 s late, slower than the edge, leaning back, floating off and burning away from the tail;
+- *threads*: two to four hair-thin arcs beside the path, each 0.08 s later than the last, some running the other way;
+- *motes*: a few small soft lights that wink, rise and hang about for up to a second;
+- a soft pulse of real light and a very quiet sound when they pass.
+They overlap the start of the next stroke, which is what makes a combo feel like one movement and not seven pictures.
+
 ## How does it interact with its environment?
 
 Always ask this. An effect that leaves everything around it untouched looks pasted on
@@ -217,6 +225,8 @@ motion: build-up, impact frames, lights with shadows, debris, shake and aftermat
 all on one clock. Read it before building a big effect, and use it as the user's test
 range. It also builds jagged
 rocks, twisting ribbons and a blade as meshes while the game loads, with no uploads.
+`scripts/luau_globals.sh` names every helper a Luau file calls that does not exist. Run it before each test: the compiler lets them pass and the effect dies halfway.
+`scripts/flow.py` reads a film for pops, dead moments and flashes.
 `scripts/layer_textures.py` draws its glow, flash, spark, ring, dust, scorch
 and magic circle.
 
@@ -254,6 +264,7 @@ Write your own beats from your move's idea.
 | `references/vfx-destruction.md` | anything that marks, breaks, melts or moves the world |
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
 | `references/vfx-reference.md` | matching a reference clip |
+| `references/vfx-openings.md` | portals, rifts, cuts in space, mirrors, shattering glass, time that rewinds |
 | `references/vfx-style-ink-and-light.md` | only when this style is wanted: black shapes against white-hot light, freeze frames, unlike strokes |
 | `references/vfx-style-world-light.md` | only when this style is wanted, for ultimates and dark or cosmic magic: the sky and floor darken, then flash |
 

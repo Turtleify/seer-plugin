@@ -42,6 +42,12 @@ Pose only the key moments, hold each one still, and judge it as a black outline 
 - Push poses further than feels natural. A phone player must know the move from its outline.
 - One clear line of action through the body. The hips start, then chest, shoulder, arm, hand, weapon.
 - Weight sits over the feet. Planted feet do not slide.
+- A weapon with two ends is held at its middle, in every stance, start and finish; the hands slide only where a big swing needs reach.
+  Measure it (hand to middle), do not judge it by eye.
+- A heavy weapon moves the person: the turn comes from its weight, wide and low. Flips are for light bodies and light weapons, or when asked for.
+- Attacks that should "cover ground" carry the body through the target and out behind it. Check the distance in studs.
+- Several sweeps in a row need different body heights: one low with the chest near the floor, one tall on one leg, one in a long stride.
+  The same crouch throughout makes the effects do the work and the body look like a stand for them.
 - Fix the poses until they tell the story as stills. Frames between never rescue a weak pose.
 
 ## 4. Time it

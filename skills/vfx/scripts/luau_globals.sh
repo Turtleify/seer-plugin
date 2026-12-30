@@ -1,0 +1,5 @@
+# bash luau_globals.sh game/*.luau   (LUAU=path/to/luau-compile if it is not on the PATH)
+# names a file uses that nobody defined (the compiler lets them pass; the game stops on them)
+command -v "${LUAU:-luau-compile}" >/dev/null || { echo "luau-compile not found: nothing was checked. Set LUAU=path/to/luau-compile"; exit 2; }
+OK='^(game|workspace|script|math|string|table|task|os|coroutine|utf8|buffer|bit32|debug|typeof|type|tostring|tonumber|pairs|ipairs|next|select|pcall|xpcall|error|warn|print|assert|require|setmetatable|getmetatable|rawget|rawset|rawequal|unpack|tick|time|wait|shared|_G|Instance|Vector3|Vector2|CFrame|Color3|UDim2|UDim|Enum|Random|Ray|Region3|TweenInfo|NumberSequence|NumberSequenceKeypoint|NumberRange|ColorSequence|ColorSequenceKeypoint|RaycastParams|OverlapParams|Font|Content|Rect|BrickColor|PhysicalProperties|DateTime|vector)$'
+bad=0; for f in "$@"; do n=$("${LUAU:-luau-compile}" --text -O0 "$f" | grep -oE "(GETGLOBAL|GETIMPORT|SETGLOBAL) .*\['?[A-Za-z_.0-9]+'?\]" | grep -oE "\['?[A-Za-z_0-9]+" | tr -d "['" | sort -u | grep -vE "$OK"); [ -n "$n" ] && { echo "$f uses undefined: $n"; bad=1; }; done; exit $bad
