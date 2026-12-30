@@ -67,12 +67,15 @@ Ask it for every effect and write the answer down. If no, move on. If yes:
 | **A cut through space** | the view splits, shifts or changes colour along the slash line, then snaps shut |
 | **Speed** | things around the mover stretch and smear along the path |
 | **Gravity** | light and objects curve toward the middle, as around the black hole |
+| **A tear or impact frame** | colours inside the shape flip to their opposites: blue to yellow, white to black |
 | **Shockwave** | a thin ring bends the view as it passes, for a moment |
 
 Roblox has no custom shaders, so nothing there truly bends the screen. What to use instead:
 
 - **A window, not a warp:** fill the cut with a dark or recoloured picture that has a hard, thin
   bright edge. The clip in `vfx-style-ink-and-light.md` sells its cuts this way.
+- **Flip the colours:** `ColorCorrectionEffect.Contrast = -2` inverts the whole screen for a frame or two.
+  For one shape only, see `vfx-style-ink-and-light.md`.
 - **Bake it:** bend the picture itself before it goes in, as `render_blackhole.py` does.
 - **Move the real things:** stretch, shift or bend nearby stones, stars and sparks along the pull.
 - **Use the camera:** a quick field-of-view kick, short blur and speed lines for speed.

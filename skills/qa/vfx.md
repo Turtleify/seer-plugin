@@ -43,6 +43,26 @@ Answer each with something visible in the frame, never a plain yes.
 13. **What is the one frame people would screenshot?** Find it. If there is none,
    design one and build the timing around it.
 
+## The fine-detail pass
+
+Do this last, on every medium effect or bigger. A contact sheet hides small things, so never
+do it from one: view **single frames at full size**, one after another, for every hit, every change of
+stage and the first and last half second.
+
+At each of those frames, zoom into every place where two layers cross and ask:
+
+- **What happens to the things behind?** Tinted, flipped, bent, lit, hidden or ignored? Ignored is
+  usually the flaw. Lines behind should carry on, cut off or change on purpose.
+- **Why is every colour there?** Name the cause of each one. Any you cannot explain is a mistake,
+  or a trick you have not understood yet.
+- **What do the edges do?** Clean, torn or glowing by choice; no straight cuts, halos or boxes.
+- **What is on screen for only 1-2 frames?** List it. Those frames carry the impact.
+- **What are the smallest pieces doing?** Sparks, chips and wisps need their own size, colour and path.
+
+With a reference clip, do the same to the clip and put matching moments side by side. Write down
+at least five small details from it, and mark each as matched, changed on purpose, or missing.
+A pass that finds nothing was not done closely enough: look again.
+
 ## Where the lift comes from
 
 Pick the one or two that serve the move. Using all of them is noise.

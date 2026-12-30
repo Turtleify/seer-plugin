@@ -50,6 +50,18 @@ describes, with the clip's timing and palette instead of your own.
 - **A moving camera.** When the backdrop moves too, `share` is meaningless:
   read size and timing from the frames instead.
 
+## Ask why each colour is there
+
+An odd colour is a clue, not decoration. Before writing "accent colour", compare the same spot
+in the frame before and after:
+
+- Is it the **opposite** of what was there (blue to yellow, white to black)? The shape flips it.
+- Is it the same picture but shifted, stretched or darker? The shape bends or tints it.
+- Do lines from behind **continue through** the shape? Then it is a window, not a solid.
+- Does it change over some things and not others? Say which.
+
+Measure the pixels rather than trusting your eye.
+
 ## Compare
 
 Capture Studio at the clip's own key times (`Capture.hold`, `vfx-craft.md`

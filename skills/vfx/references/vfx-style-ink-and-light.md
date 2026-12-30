@@ -14,7 +14,7 @@ The whole move lasts about 3.3 s, and the loudest half is under 1.2 s.
 
 | Time | What is on screen |
 |---|---|
-| 0.00-0.07 | **Freeze-frame star.** A huge four-point star: black body, pure white tips, a sour yellow core. Several times taller than the character. Two or three frames, then gone |
+| 0.00-0.07 | **Freeze-frame star.** A huge four-point star: dark body, pure white tips, yellow where it crosses the glow (it flips the colours behind it, see below). Several times taller than the character. Two or three frames, then gone |
 | 0.10 | Dark shards shoot up around the caster like a crown, thin white edges, pale blue inside |
 | 0.17-0.25 | A thin dark ring sweeps over the caster like a dome |
 | 0.27-0.37 | White-blue puffs swell into a dome, almost white in the middle |
@@ -30,8 +30,8 @@ The whole move lasts about 3.3 s, and the loudest half is under 1.2 s.
 ## Why it works
 
 1. **Three values, no middle.** White-hot core, saturated blue-violet glow hugging it, then
-   true black. The glow is a tight rim, not a wide soft gradient. A tiny amount of a clashing
-   accent (yellow, orange) sits in the core only.
+   true black. The glow is a tight rim, not a wide soft gradient. Yellow appears
+   only where a dark shape flips the blue glow behind it.
 2. **Black is a main character.** For every bright stroke there is a dark one: navy or black
    inside with a thin white or blue outline. Dark strokes sit in front of bright ones, so each
    makes the other readable.
@@ -48,6 +48,22 @@ The whole move lasts about 3.3 s, and the loudest half is under 1.2 s.
 6. **The sides matter as much as the slash.** Rising licks, floor rays, a stray crescent,
    drifting sparks, mist, broken tiles. Nobody asked for them; they make it feel alive.
 7. **The caster joins in** as a dark silhouette, so the light seems to come from the move.
+
+## The star flips the colours behind it
+
+Easy to miss, and the user had to point it out. Where the star crosses the glowing strokes, the
+picture inside it is the opposite: blue turns yellow, white turns dark. The strokes carry on in
+the same places, so it reads as a tear through the scene and not a shape on top. Measured
+against the frame before it, the plain sky, sea and floor behind the star do **not** flip: they
+become one flat dark grey-blue. So the glow is reversed, over a flat dark base.
+
+In Roblox (each tested in Studio):
+- **Whole screen:** a `ColorCorrectionEffect` with `Contrast = -2` turns everything on screen to its
+  opposite colours, sky and characters included; ScreenGuis keep theirs. Use 1-2 frames on a hit,
+  then remove it, also when interrupted.
+- **Only inside a shape:** particles cannot do it (`LightEmission` of -1 and -2 draws a solid picture,
+  2 only adds light). Fake it (not built yet): a dark shape, with a copy of the strokes behind it drawn in
+  opposite colours, cut to the shape and lined up with the real ones. Opposite = 255 minus each channel.
 
 ## Building it in Roblox
 
