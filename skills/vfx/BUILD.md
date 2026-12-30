@@ -87,6 +87,36 @@ over any of them.
 **Breaking off**
 - Every screen, sky, light and camera change goes back to normal when the move is interrupted.
 
+## Pick the building block first (Roblox)
+
+Take the cheapest block that can do the layer well. Drawing or simulating something the engine already does is lost time.
+
+| Layer | Block |
+|---|---|
+| Sparks, dust, smoke, splashes, bursts | `ParticleEmitter`, with a drawn or rendered flipbook when the shape must change |
+| Energy between two points, lasers, light pillars, streams | two `Beam`s: a thin bright core and a wide faint one, both clear at their ends |
+| Something that follows a moving thing | `Trail` between two attachments, always with a texture |
+| Hard edges: blades, torn cuts, splinters, rings with thickness | a mesh |
+| Rolling fire, splashing water, thick smoke | simulated in Blender, then packed as a flipbook |
+| Light on the floor and on characters | a `PointLight` in the effect's own colour. Glowing particles and beams light nothing by themselves |
+
+Blender's materials and lamps never reach Roblox. What arrives is a shape and a picture; the glow is made in the engine.
+
+**What makes its own light, and what is lit by the world?** Decide it for every layer:
+
+| | `LightEmission` | `LightInfluence` | Starts from |
+|---|---|---|---|
+| Magic, energy, sparks, slashes, loot and menu glows | near 1 | 0 | the move, the pickup, the button |
+| Fire | about 0.5-1 | 0 | always on: `Loop`, random start frame |
+| Dust, dirt, leaves, footsteps, snow | 0 | near 1 | the foot, tyre or ball touching the ground |
+| Smoke, steam, fog | 0-0.2 | 0.35-1 | slow and steady, few large ones |
+| Water, rain, splashes | 0-0.3 | 0.5-1 | the moment of contact |
+
+- **Full glow adds up.** Several layers at `LightEmission` 1 turn flat white, and black disappears completely. Keep one hot layer, put a
+  dark one at `LightEmission` 0 behind it, and give deep colours such as purple a stronger lamp.
+- `emitter:Clear()` just before `Emit` wipes out the last hit too. Use it only when the old one must stop.
+- Put emitters on an attachment at the point of contact. `LockedToPart` only for what should travel along.
+
 ## Work fast
 
 Most of the time goes into the number of times you stop, think and look again, not into rendering.

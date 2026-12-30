@@ -162,8 +162,8 @@ sheet instead, for a lit volume or simulation (`vfx-rendered-flipbooks.md`).
 **Flipbook rules:**
 
 - `FlipbookLayout` is `Grid2x2`, `Grid4x4` or `Grid8x8` (4, 16 or 64 frames).
-  4 x 4 is the usual choice. `Custom` with `FlipbookSizeX/Y` was in client
-  beta from October 2025; do not rely on it until confirmed.
+  4 x 4 is the usual choice. `Custom` with `FlipbookSizeX/Y` is in Roblox's
+  documentation (checked December 2026) for other grids; the sheet's size must divide evenly by it. Not tried here yet.
 - Make the sheet 1024×1024, the size uploaded and seen playing frame by frame.
   That is 512 px a frame at 2×2, 256 at 4×4 and 128 at 8×8.
 - Do not judge a sheet by `FlipbookIncompatible`. Studio shows "Particle
@@ -179,7 +179,9 @@ sheet instead, for a lit volume or simulation (`vfx-rendered-flipbooks.md`).
     the choice for a burst *(measured)*.
   - `Loop` repeats at `FlipbookFramerate` (at most 30 fps);
   - `PingPong` plays forward and back;
-  - `Random` shows one random frame.
+  - `Random` plays the frames in random order and blends between them: twinkling stars, slow organic shapes.
+  - One still frame for each particle: `FlipbookStartRandom = true` with `FlipbookFramerate` 0. One sheet then gives 4 or 16
+    different leaves, chips or splashes, so nothing looks copied.
   - Use `Loop` with `FlipbookStartRandom = true` for a burning fire.
 - Some low-memory devices switch flipbooks off, so the first frame should
   still read on its own.
