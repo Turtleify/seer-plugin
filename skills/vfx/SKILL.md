@@ -28,15 +28,20 @@ sounds and damage are made new. Habits from coding skills such as "reuse what ex
 4. **Plan how it touches the world** (next section). Do this before textures: it often
    decides where the effect happens and what the best frame is. If it breaks anything, work
    that out with `references/vfx-destruction.md`.
-5. **Make the textures.** Render the body layers in Blender (below). Draw simple
+5. **List its events once, for eyes and ears.** Write every visible event with its time, and beside
+   each the sound it makes (`sfx` skill). Sound is part of every effect unless the user
+   says no. Planning both together shapes the timing: silence before a hit needs a held picture.
+6. **Make the textures.** Render the body layers in Blender (below). Draw simple
    ones (glints, rings, specks) with `layer_textures.py` or
    `vfxtex.py`. Do not settle for built-in
    particle textures.
-6. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
+7. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
-7. **Build it in the engine**, held still at 4-6 moments, close up and from the
+8. **Build it in the engine**, held still at 4-6 moments, close up and from the
    player's camera. Run the `qa` skill and its `vfx.md` on those captures until it passes.
-8. **Upload** only settled textures, in one batch, after saying how many: uploads
+9. **Build and time the sound** with the `sfx` skill once the picture's timing has settled, so each
+   hit lands on its frame. Retime it whenever the picture changes, and check both in one recording.
+10. **Upload** only settled textures, in one batch, after saying how many: uploads
    are moderated and cannot be undone. Then check it once in a playtest.
 
 ## How does it interact with its environment?

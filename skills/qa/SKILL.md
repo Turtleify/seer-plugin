@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Judges finished-looking game work honestly and keeps improving it until it is genuinely good. Asks whether it is actually good, whether people would want to see it, whether it is the best that can be made, and how to make it better. Use before showing the user any visual (VFX, UI, 3D model, animation, lighting, icon), and when they ask "is this good?", "QA this", "make it better", or say it looks basic.
+description: Judges finished-looking game work honestly and keeps improving it until it is genuinely good. Asks whether it is actually good, whether people would want to see it, whether it is the best that can be made, and how to make it better. Use before showing the user any work (VFX, sound, UI, 3D model, animation, lighting, icon), and when they ask "is this good?", "QA this", "make it better", or say it looks basic.
 ---
 
 # QA
@@ -9,6 +9,7 @@ Work that ran without errors has passed nothing yet. This decides if it is good.
 
 **Judging an effect? Read `vfx.md` in this folder too.** It asks for incredible, not
 good: cinematic timing, light, shadow and shader work.
+**Has it got sound?** Read `sfx.md` too: every visible event heard, and heard at the right moment.
 
 ## 1. Get real evidence
 

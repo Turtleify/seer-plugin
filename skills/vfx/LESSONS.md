@@ -175,3 +175,10 @@ the wrong shape for a blast and a tenth of its size, under an explosion that fil
 
 **How to apply:** design damage from the force that made it, compare its width with the effect's
 in numbers, and check it looks like no other effect's. See `references/vfx-destruction.md`.
+
+## Take sound and dust from where a thing really lands
+
+**Why:** thirty slabs fell back on fixed timers, so nothing marked their landing.
+
+**How to apply:** work out the time and place it meets the ground, stop it there, and start its
+boom and its dust from that one result.

@@ -1,6 +1,6 @@
 # Seer
 
-A Claude Code plugin for making game visuals that look designed, not default.
+A Claude Code plugin for making game visuals and sound that feel designed, not default.
 
 It is a framework, not an effects library. It teaches Claude how to plan an effect, make its
 textures, build it, fit it to the world and judge it honestly, so every effect is made for your
@@ -15,6 +15,8 @@ game. The showcase is one worked example of the method.
 - **vfx**: renders fire, smoke, energy and slash textures in Blender, then layers
   them into effects, and designs damage that fits each effect's cause and size. The engine
   steps are for Roblox.
+- **sfx**: gives every visible event its own sound, layered and reshaped from free licensed
+  library recordings, then measures the recorded mix, since Claude cannot hear it.
 
 **Planned:** UI, 3D models, animation, image and 3D generators, Unity and Unreal.
 
@@ -29,7 +31,7 @@ In Claude Code:
 
 You also need [Blender](https://www.blender.org/download/) (tested with 5.3), Python
 with `numpy` and `Pillow`, and for Roblox, Studio's built-in MCP server. `ffmpeg` is
-only needed for matching reference clips.
+needed for checking sound and matching reference clips.
 
 ## Your files
 

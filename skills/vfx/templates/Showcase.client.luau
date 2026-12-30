@@ -36,11 +36,13 @@ end
 local speed, now = 1, 0
 local jobs, live, sims = {}, {}, {}
 local run = 0
+local voices: { [any]: number } = {} -- sounds playing now, and the pitch each was given
 local held -- the speed to go back to when SeerHold is cleared
 
 local function setSpeed(s)
 	speed = s
 	for e, own in live do e.TimeScale = math.clamp(s * own, 0, 1) end
+	for v, rate in voices do v.PlaybackSpeed = rate * s end
 end
 
 local function at(delay, fn) table.insert(jobs, { start = now + delay, fn = fn }) end
@@ -118,6 +120,114 @@ local function emitter(parent, props)
 	return e
 end
 local function burst(parent, props) emitter(parent, props):Emit(props.Count or 1) end
+
+-- Sound ----------------------------------------------------------------------
+-- Every voice goes through one mixer and a limiter, so stacked layers never clip.
+-- All are licensed library recordings, free on the Creator Store (Pro Sound Effects and APM).
+local SOUNDS = {
+	Glitter = 9125635650, GlitterLow = 9125635430, Suction = 9120736827, StoneSlide = 9113807062, Engine = 9118774884, Thud = 9114362615,
+	Arc = 9114237736, Squeeze = 9043343896, DeepPass = 9114340009, Comet = 9125445726, Tunnel = 9043337370, Forest = 9114244667, Swing = 9126228629,
+	Build = 1837834257, Drone = 9114343926, Boom = 9125484743, HardEnd = 9043343295, Strike = 9117330384, Quake = 9114224675, Avalanche = 9113220485,
+	Cracking = 9114219688, Lava = 9112823552, Rumble = 9114344093, RockA = 9118588165, RockB = 9118587494,
+	-- explosion
+	Inhale = 9039693350, FireTear = 9118775340, FireRoll = 9118775063, Searing = 9120023325, Punch = 9043337726, Rubble = 9113220677, Embers = 9114237508,
+	-- arcane
+	Wind = 1842481856, Static = 9114237487, Crystal = 9118763694, Snap = 9120985861, Depth = 9043337546, Shift = 9039690968, Crumble = 9113216438,
+	-- slash
+	Swish = 9126048726, Current = 9125521136, Rip = 9116197251, Blade = 9125900898, Sweep = 9126233950, Split = 9114219864, Stomp = 9116477306, Scatter = 9125870768, Grit = 9113893138,
+}
+local mixer = Instance.new("Folder")
+mixer.Name, mixer.Parent = "SeerMixer", game:GetService("SoundService")
+local bus, limiter, output = Instance.new("AudioFader"), Instance.new("AudioLimiter"), Instance.new("AudioDeviceOutput")
+limiter.MaxLevel, limiter.Release = -4, 0.12
+bus.Parent, limiter.Parent, output.Parent = mixer, mixer, mixer
+local function wire(from, to, parent, side, into)
+	local w = Instance.new("Wire")
+	if side then w[if into then "TargetName" else "SourceName"] = side end
+	w.SourceInstance, w.TargetInstance, w.Parent = from, to, parent
+end
+wire(bus, limiter, mixer) wire(limiter, output, mixer)
+local stage = Instance.new("Folder")
+stage.Name, stage.Parent = "Voices", mixer
+for name, id in SOUNDS do -- loaded early, so nothing is late the first time
+	local warm = Instance.new("AudioPlayer")
+	warm.Name, warm.Asset, warm.Parent = name, `rbxassetid://{id}`, mixer
+end
+
+-- One layer. from-to is the slice of the recording to use; start it so its measured hit lands on
+-- the visible one. Low and High cut away what another layer already owns. At places it in the world.
+-- Bend slides the pitch from Rate to another by the end. Fx reshapes it: { { "AudioEcho", { ... } }, ... }.
+-- Ring keeps an echo or reverb alive for that long after the recording has finished.
+local function sound(delay, name, from, to, volume, props)
+	props = props or {}
+	at(delay, function()
+		local rate = props.Rate or 1
+		local v = Instance.new("AudioPlayer")
+		v.Name, v.Asset, v.PlaybackRegion = name, `rbxassetid://{SOUNDS[name]}`, NumberRange.new(from, to)
+		v.PlaybackSpeed, v.Volume = rate * speed, if props.Rise then 0 else volume
+		local last, box = v :: any, Instance.new("Folder")
+		box.Name, box.Parent, v.Parent = name, stage, box
+		for _, cut in { { props.Low, Enum.AudioFilterType.Highpass24dB }, { props.High, Enum.AudioFilterType.Lowpass24dB } } do
+			if cut[1] then
+				local filter = Instance.new("AudioFilter")
+				filter.FilterType, filter.Frequency, filter.Parent = cut[2], cut[1], box
+				wire(last, filter, box)
+				last = filter
+			end
+		end
+		for _, fx in props.Fx or {} do
+			local effect = Instance.new(fx[1]) :: any
+			for k, x in fx[2] do effect[k] = x end
+			effect.Parent = box
+			wire(last, effect, box)
+			last = effect
+		end
+		local target, sides = bus :: any, {}
+		if props.At then
+			-- Gentle balance instead of an AudioEmitter, which puts anything 30 degrees off-centre
+			-- into one ear only: too harsh for effects this wide. The far side drops 6 dB at most.
+			local splitter, joiner = Instance.new("AudioChannelSplitter"), Instance.new("AudioChannelMixer")
+			splitter.Parent, joiner.Parent = box, box
+			for _, side in { "Left", "Right" } do
+				local fader = Instance.new("AudioFader")
+				fader.Parent, sides[side] = box, fader
+				wire(splitter, fader, box, side)
+				wire(fader, joiner, box, side, true)
+			end
+			wire(joiner, bus, box)
+			target = splitter
+		end
+		wire(last, target, box)
+		voices[v] = rate
+		v:Play()
+		local bend = props.Bend or rate
+		local dur = (to - from) / ((rate + bend) / 2)
+		anim(0, dur, function(t)
+			if props.Bend and t < 1 then
+				voices[v] = rate + (bend - rate) * t
+				v.PlaybackSpeed = voices[v] * speed
+			end
+			local age = t * dur
+			if props.At then
+				local away = workspace.CurrentCamera.CFrame:PointToObjectSpace(props.At)
+				local near = math.clamp(1 - away.Magnitude / 1100, 0, 1) ^ 1.5
+				local turn = away.X / math.max(away.Magnitude, 1) -- -1 left, 1 right
+				sides.Left.Volume = near * (1 - 0.5 * math.max(turn, 0))
+				sides.Right.Volume = near * (1 + 0.5 * math.min(turn, 0))
+			end
+			v.Volume = volume * math.min(1, if props.Rise then age / props.Rise else 1, (dur - age) / (props.Fall or 0.03))
+			if t >= 1 then
+				voices[v] = nil
+				at(props.Ring or 0, function() box:Destroy() end)
+			end
+		end)
+	end)
+end
+local function hush() -- everything stops dead
+	stage:ClearAllChildren()
+	table.clear(voices)
+	bus.Volume = 1
+end
 
 -- Real 3D shapes, built once at load ----------------------------------------
 -- faces is a list of { a, b, c } points; every face owns its corners, so rocks stay faceted.
@@ -427,6 +537,15 @@ function effects.explosion()
 	local c, f = Instance.new("Attachment"), Instance.new("Attachment")
 	c.Parent, f.Parent = core, floor
 
+	-- Heard: air dragged in, a gap, then tear + body + weight at once, fire rolling up, rubble, embers.
+	sound(0, "Inhale", 2.73, 3.23, 0.36, { Rise = 0.3, At = SPOT })
+	sound(hit, "FireTear", 0.24, 1, 0.97, { Low = 700, Rate = 1.3, Fall = 0.4, Fx = { { "AudioDistortion", { Level = 0.75 } } }, At = SPOT })
+	sound(hit + 0.005, "Searing", 0.3, 2.3, 0.78, { Low = 120, Rate = 1.1, Fall = 1, Fx = { { "AudioDistortion", { Level = 0.5 } } }, At = SPOT })
+	sound(hit + 0.01, "Punch", 0.03, 2.4, 0.36, { High = 180, Bend = 0.7, Fall = 1.2, At = SPOT })
+	sound(hit + 0.12, "FireRoll", 0.3, 1.7, 0.2, { Rate = 0.8, Bend = 0.45, Low = 150, Rise = 0.1, Fall = 1.3, At = SPOT })
+	sound(hit + 0.55, "Rubble", 0.2, 2.5, 0.21, { Rate = 1.35, Low = 350, Fall = 1, At = SPOT })
+	sound(hit + 0.4, "Embers", 1, 3, 0.42, { Rate = 0.7, Low = 1500, High = 7000, Rise = 0.4, Fall = 1.8, At = SPOT })
+
 	-- Build-up: the world dims while light is dragged into one point.
 	dim(0, hit, 0.12, "#c8d0ff")
 	fov(0, hit, 70, 64)
@@ -512,6 +631,19 @@ function effects.arcane()
 	local c, f = Instance.new("Attachment"), Instance.new("Attachment")
 	c.Parent, f.Parent = core, floor
 	local blue = cs({ 0, "#5a9cff" }, { 1, "#2a50ff" })
+
+	-- Heard: a crystal note for each circle drawn, wind and static climbing as the ribbons tighten,
+	-- a breath of nothing, then snap + body + a deep drop, and the crystal ringing away.
+	local room = { "AudioReverb", { DecayTime = 3.5, WetLevel = -3, DryLevel = -5 } }
+	sound(0.02, "Crystal", 0.62, 0.95, 0.39, { Rate = 1.2, Low = 1800, Fall = 0.2, Ring = 2, Fx = { room }, At = SPOT })
+	sound(0.22, "Crystal", 0.62, 0.95, 0.47, { Rate = 1.7, Low = 1800, Fall = 0.2, Ring = 2, Fx = { room }, At = SPOT })
+	sound(0, "Wind", 0.5, 2.45, 0.78, { Rate = 0.75, Bend = 1.25, Rise = 0.8, Fall = 0.04, Fx = { { "AudioFlanger", { Depth = 0.8, Rate = 0.8, Mix = 0.5 } } }, At = SPOT })
+	sound(0.3, "Static", 0.45, 2.35, 1, { Rate = 0.7, Bend = 1.6, Low = 1200, Rise = 1.2, Fall = 0.04, At = SPOT })
+	sound(hit, "Snap", 0.5, 1.1, 0.83, { Low = 1500, Fall = 0.4, Ring = 2, Fx = { room }, At = SPOT })
+	sound(hit + 0.005, "Shift", 1.14, 3.2, 0.56, { Low = 130, Rate = 1.2, Fall = 1.2, Fx = { { "AudioFlanger", { Depth = 0.6, Rate = 0.4, Mix = 0.4 } } }, At = SPOT })
+	sound(hit + 0.01, "Depth", 0, 3, 0.36, { High = 170, Rate = 1.2, Bend = 0.6, Fall = 1.8, At = SPOT })
+	sound(hit + 0.5, "Crumble", 0.3, 2.6, 0.18, { Rate = 1.3, Low = 400, Rise = 0.1, Fall = 1.2, At = SPOT })
+	sound(hit + 0.12, "Crystal", 1.2, 3, 0.17, { Rate = 0.8, Low = 1800, Fall = 1.6, Ring = 2.5, Fx = { { "AudioEcho", { DelayTime = 0.23, Feedback = 0.45, WetLevel = -5 } }, room }, At = SPOT })
 
 	dim(0, 1.7, 0.16, "#a8b4ff")
 	fov(0, 1.85, 70, 60)
@@ -862,6 +994,19 @@ function effects.slash()
 	prepare(FINISH, 48 * REACH, 180)
 	fov(0, 0.25, 70, 66)
 	dim(0, 0.6, 0.08, "#e0c8ff")
+	-- Heard: three cuts, three voices. A thin swish, a rip with current in it, then a blade ringing up
+	-- into the big one, which splits the stone. Each cut also bites the pillars a moment later.
+	sound(0, "Swish", 1.33, 1.62, 1.2, { Rate = 1.15, Low = 300, Fall = 0.05, At = SPOT })
+	sound(0.14, "Grit", 2.6, 2.8, 0.59, { Rate = 1.2, Low = 1500, Fall = 0.12, At = SPOT })
+	sound(0.17, "Current", 0.5, 1.25, 0.58, { Rate = 1.4, Low = 200, Fall = 0.3, At = SPOT })
+	sound(0.36, "Rip", 0.69, 1.1, 0.99, { Rate = 0.85, Fall = 0.25, At = SPOT })
+	sound(0.38, "Grit", 1.3, 1.5, 0.59, { Rate = 0.95, Low = 1200, Fall = 0.12, At = SPOT })
+	sound(0.5, "Blade", 2.05, 2.6, 1.4, { Low = 2000, Rise = 0.15, Fall = 0.1, Ring = 1.5, Fx = { { "AudioReverb", { DecayTime = 2, WetLevel = -6, DryLevel = 0 } } }, At = SPOT })
+	sound(0.62, "Sweep", 0.45, 1.6, 0.44, { Rate = 1.25, Low = 200, Rise = 0.1, Fall = 0.5, At = SPOT })
+	sound(0.9, "Rip", 0.69, 1.3, 1.5, { Rate = 0.6, Fall = 0.4, Fx = { { "AudioDistortion", { Level = 0.5 } } }, At = SPOT })
+	sound(0.905, "Stomp", 0.17, 1.4, 0.71, { High = 200, Rate = 1.1, Bend = 0.7, Fall = 0.8, At = SPOT })
+	sound(0.93, "Split", 1.88, 4, 0.6, { Low = 250, Rate = 1.2, Fall = 1.1, At = SPOT })
+	sound(1.6, "Scatter", 8.9, 11, 0.29, { Low = 400, Rate = 1.2, Fall = 0.8, At = SPOT })
 	at(0.12, function() cut(38, 32, false, "#8a48ff") punch(0, 1.6, 0.2) end)
 	at(0.36, function() cut(-40, 34, false, "#ff48c8") punch(0, 1.9, 0.2) end)
 	at(0.9, function()
@@ -1335,6 +1480,24 @@ local function devastate(stay, D)
 			tail.Enabled = true
 		end
 		local dur = 2 * speedUp / drop
+		-- Find where it comes down on the crater, so its boom and dust happen there and then.
+		for age = speedUp / drop, dur, 0.03 do
+			local here = start + dir * speedOut * age + Vector3.yAxis * (speedUp * age - drop / 2 * age * age - 4)
+			local out = ((here - base) * Vector3.new(1, 0, 1)).Magnitude
+			local up, down = math.clamp((out - 150) / 140, 0, 1), math.clamp((560 - out) / 270, 0, 1)
+			if here.Y <= 58 * (if out < 290 then up ^ 2 * (3 - 2 * up) else down ^ 2.2) or age + 0.03 > dur then
+				dur = age
+				local size01 = math.clamp((big - 7) / 26, 0, 1)
+				local land = 0.04 + age
+				sound(land, if i % 2 == 0 then "RockA" else "RockB", if i % 2 == 0 then 0.08 else 0.2, 1.1, 0.22 + 0.3 * size01, { Rate = (0.95 - 0.5 * size01) * rng:NextNumber(0.9, 1.1), Fall = 0.3, At = here })
+				if size01 > 0.25 then sound(land + 0.02, "Thud", 0, 1.6, 0.5 + 0.55 * size01, { Rate = rng:NextNumber(0.6, 0.85), High = 400, Fall = 0.5, At = here }) end
+				at(land, function()
+					puffs({ "SmokeA", "SmokeB" }, here, big * 0.5, 4, { LightEmission = 0.05, LightInfluence = 0.6, Brightness = 1, Lifetime = range(1.2, 2.2), Speed = range(6, 16), Drag = 2, RotSpeed = range(-20, 20),
+						Color = cs({ 0, "#8a7088" }, { 1, "#2c2430" }), Size = ns({ 0, big * 0.5 }, { 0.3, big * 1.4, big * 0.3 }, { 1, big * 2.2, big * 0.4 }), Transparency = ns({ 0, 0.35 }, { 0.4, 0.6 }, { 1, 1 }) })
+				end)
+				break
+			end
+		end
 		anim(0.04, dur, function(t)
 			local age = t * dur
 			p.CFrame = CFrame.new(start + dir * speedOut * age + Vector3.yAxis * (speedUp * age - drop / 2 * age * age - 4)) * CFrame.fromAxisAngle(axis, age * 26 / big)
@@ -1398,6 +1561,57 @@ function effects.supernova()
 	end)
 	at(DONE, function() freeCamera() normalWorld() end)
 	anim(DONE + 0.03, 0.6, function(t) cover.BackgroundTransparency = ease(t) end)
+
+	local HALL = { "AudioReverb", { DecayTime = 5, WetLevel = 0, DryLevel = -8 } }
+	-- What is heard. One line per thing seen; levels and hit times come from measure_sounds.luau.
+	-- 1. Stars come loose, stones scrape free, and the pull inhales until the star lights.
+	sound(0, "Glitter", 0.2, 3, 0.14, { Rate = 0.8, Fall = 1 })
+	sound(0.35, "StoneSlide", 0.3, 2, 0.2, { Rate = 0.6, Rise = 0.5, Fall = 1.2 })
+	sound(0, "Suction", 1.75, 2.94, 0.5, { Rise = 0.5, Fall = 0.08 }) -- stops a breath early, so the light lands in a gap
+	-- 2. It ignites (snap, thud, roar), then is squeezed to a point: a rising scrape that stops dead.
+	sound(IGNITE, "Arc", 0.42, 1, 1.5, { Low = 3000, Fall = 0.4 })
+	sound(IGNITE, "Thud", 0, 1.6, 1.4, { Rate = 0.8, High = 300, Fall = 0.5 })
+	sound(IGNITE + 0.01, "Engine", 0.22, 1.6, 0.45, { Rate = 0.75, Bend = 1.1, Low = 90, Fall = 0.35 })
+	sound(BURST - 0.87, "Squeeze", 1.2, 2.07, 0.5, { Low = 300, Rise = 0.2 })
+	-- 3. The void rushes out; the burning rim is loudest as it passes the camera.
+	sound(BURST, "DeepPass", 2.3, 4.6, 0.38, { High = 500, Fall = 1.4 })
+	sound(BURST, "Comet", 0.4, 2.6, 0.55, { Low = 200, Fall = 1.4 })
+	-- 4. Inside: almost nothing. A dull hollow, faint high air, and one soft bell for each ring of light.
+	sound(BURST + 0.5, "Tunnel", 5, 10.45, 0.11, { High = 1200, Rise = 0.9 })
+	sound(BURST + 0.5, "Forest", 2, 7.45, 1.1, { Low = 800, Rise = 0.9, Fx = { { "AudioFlanger", { Depth = 0.7, Rate = 0.2, Mix = 0.6 } } } })
+	sound(BURST + 0.65, "GlitterLow", 0.45, 2.4, 0.13, { Rate = 0.5, High = 6000, Fall = 1, Ring = 3, Fx = { HALL } })
+	sound(BURST + 1.7, "GlitterLow", 0.45, 2.4, 0.13, { Rate = 0.62, High = 6000, Fall = 1, Ring = 3, Fx = { HALL } })
+	-- The galaxy spins up: a pass each time an arm sweeps round, so they crowd together with the picture.
+	for i = 1, 4 do
+		local rate = 0.55 + 0.17 * i
+		sound(SPIN + (FALL - SPIN) * (i * math.pi / 13) ^ (1 / 3) - 0.42 / rate, "Swing", 0.3, 1.5, 0.18 + 0.08 * i, { Rate = rate, Fall = 0.3, Fx = { { "AudioFlanger", { Depth = 0.8, Rate = 0.6, Mix = 0.5 } } } })
+	end
+	sound(FALL - 2.52, "Build", 0.6, 3.35, 0.26, { Low = 60, Rise = 0.4 })
+	-- 5. The black hole opens low, and swallows everything up to one instant.
+	sound(FALL - 0.1, "Boom", 0, 0.95, 0.2, { Rate = 0.55, High = 200, Fall = 0.5 })
+	sound(FALL - 0.15, "Drone", 2.2, 3.55, 0.8, { Rate = 1.1, Bend = 0.55, Rise = 0.3, Fx = { { "AudioDistortion", { Level = 0.45 } } } }) -- everything falling in slides down in pitch
+	sound(SILENCE - 1.55, "Suction", 1.2, 3.06, 0.6, { Rate = 1.2, Rise = 0.3 })
+	sound(SILENCE - 1.4, "HardEnd", 2.59, 3.99, 0.55, { Low = 500, Rise = 0.3 })
+	-- 6. Real silence, cut in a thirtieth of a second so it does not click.
+	anim(SILENCE - 0.03, 0.03, function(t) bus.Volume = 1 - t end)
+	at(SILENCE + 0.02, hush)
+	-- 7. The blast: a bright crack, the body, the weight. Three jobs, three different ranges.
+	sound(BANG, "Strike", 0.09, 0.85, 1.1, { Rate = 0.75, Low = 900, Fall = 0.3, Ring = 4, Fx = { { "AudioDistortion", { Level = 0.4 } }, { "AudioReverb", { DecayTime = 4.5, WetLevel = -9, DryLevel = 0 } } } })
+	sound(BANG + 0.005, "Arc", 0.42, 1.3, 1.4, { Low = 2500, Fall = 0.6 })
+	sound(BANG + 0.015, "Quake", 0, 7, 1.3, { Low = 110, Fall = 3.5 })
+	sound(BANG + 0.03, "Boom", 0, 4, 0.7, { Rate = 0.95, Bend = 0.5, High = 220, Fall = 1.5 })
+	sound(BANG + 0.15, "Glitter", 0.45, 3, 0.16, { Rate = 0.7, Low = 3000, Fall = 1.5, Ring = 2, Fx = { { "AudioEcho", { DelayTime = 0.19, Feedback = 0.5, WetLevel = -4 } } } }) -- the stars it throws out
+	-- 8. The ground is thrown up, splits, melts and glows. Each falling slab brings its own boom (devastate).
+	sound(BANG + 0.2, "Avalanche", 0.16, 6, 0.42, { Low = 250, Rise = 0.1, Fall = 3 })
+	sound(BANG + 0.55, "Cracking", 1.2, 5, 0.32, { Low = 400, Fall = 1.8 })
+	sound(BANG + 2.3, "Comet", 1.5, 3.6, 0.16, { Rate = 0.6, Low = 2500, Rise = 0.8, Fall = 1.4 }) -- pillars dripping
+	sound(BANG + 2.2, "Lava", 2, 9.3, 0.11, { High = 900, Rise = 1.4, Fall = 2.8 })
+	-- 9. It heals: stone drags back down, and settles as the pillars and the floor become whole.
+	local HEALS = DONE + 0.7
+	sound(HEALS, "StoneSlide", 0.4, 2.45, 0.28, { Rate = 0.72, Rise = 0.4, Fall = 0.5 })
+	sound(HEALS, "Rumble", 0.5, 3.3, 0.24, { Rise = 0.4, Fall = 0.8 })
+	sound(HEALS + 2.4, "RockB", 0.2, 0.7, 0.2, { Rate = 0.7, Fall = 0.2 })
+	sound(HEALS + 2.75, "RockA", 0.08, 0.22, 0.3, { Rate = 0.45, High = 1500, Fall = 0.1 })
 
 	-- 1. The sky goes dark and little stars come loose, winding inward faster and faster.
 	anim(0, 1.5, function(t)
@@ -1801,6 +2015,7 @@ local function stop()
 	table.clear(jobs)
 	table.clear(sims)
 	clearNova()
+	hush()
 	for part in table.clone(hidden) do show(part, 0) end
 	holder:ClearAllChildren()
 	shake, blur.Size = 0, 0

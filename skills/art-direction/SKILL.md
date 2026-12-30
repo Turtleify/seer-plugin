@@ -52,8 +52,8 @@ expansion) only illustrate a size; never treat them as the thing to make.
 - A written shot list: each shot's length, camera move, what changes and what is heard.
 - Animated cameras with cuts, a character pose or animation, and a world that changes
   (sky, floor, light), not just an effect on top of it.
-- Sound planned per beat: riser, silence before the hit, impact, tail. If no good source
-  is available, say so rather than leaving a weak sound in.
+- Sound planned per beat with the `sfx` skill: every visible event heard, silence before the hit.
+  If no good source is available, say so rather than leaving a weak sound in.
 - A way to skip or shorten it, and what other players see while it plays.
 
 Small is not low effort: a small effect gets the same care in less time and space.
