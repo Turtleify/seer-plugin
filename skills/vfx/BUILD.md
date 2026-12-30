@@ -1,39 +1,39 @@
 # Build it right the first time
 
-Read this before every effect. It holds the time budget, the card to fill in before building, and the rules QA fails
+Read this before every effect. It holds the order of work, the card to fill in before building, and the rules QA fails
 work on most often.
 
 **Why it exists:** a 7-hit weapon with a charged attack had its first complete version after about 30 minutes. The next hour
 went into nine QA rounds, and the last one still failed it. Most of the faults could have been prevented before the first
 line of code, and fixing one round's faults often made the next round's.
 
-**First test:** a rebuilt explosion, medium size, took about 9 of its 25 minutes: two batches of work before the judge, one judge, one batch of
+**First test:** a rebuilt explosion, medium size, took about 9 minutes: two batches of work before the judge, one judge, one batch of
 fixes. The idea and the known faults were clear from the start, which a new effect does not have.
 
-## The budget
+## Time
 
-Say the size and the budget to the user in one line before starting. Note the start time and check the clock at every stage.
+**Quality decides when it is finished, never the clock.** A hard limit was tried, and it made the models and effects worse. The times
+below are only a feeling for what is reasonable. Do not announce them as a limit, and do not hand over something thin because one has passed.
 
-| Size | Example | Budget | Judges |
+| Size | Example | Usual time | Judges |
 |---|---|---|---|
-| Small | pickup, footstep, one basic hit | 10 min | none: the maker's own check |
-| Medium | one ability, a harvest, a portal | 25 min | one |
-| Showcase | full weapon, ultimate, cutscene | 60 min | one, a second only as `qa` allows |
+| Small | pickup, footstep, one basic hit | about 10 min | none: the maker's own check |
+| Medium | one ability, a harvest, a portal | about 25 min | one |
+| Showcase | full weapon, ultimate, cutscene | an hour or more | one or two, see `qa` |
 
-A showcase hour:
+Order of work:
 
-| Minutes | Do |
-|---|---|
-| 0-5 | The card below. Read only the reference files this effect needs |
-| 5-20 | **One moment, finished**: the first hit or the main beat, with its light, second wave, mark and sound |
-| 20 | Film it, compare it with the target, send the user the picture. Keep building; change course if they answer |
-| 20-40 | The rest, using what that first moment proved. Every part still gets its own shapes and timing |
-| 40-50 | One full film, `check_film.py`, one judge |
-| 50-60 | Every fix in one batch, one more film, hand over |
+1. The card below. Read only the reference files this effect needs. **Look up a photo of every real thing in it** (a flower, an animal,
+   a machine) before modelling it: count its parts, note which way they face and what is longer than what. A flower built from memory came out as a palm tree.
+2. **One moment, finished:** the first hit or the main beat, with its light, second wave, mark and sound. Film it, compare it with
+   the target and with `approved/`, send the user the picture. Keep building; change course if they answer.
+3. The rest, using what that moment proved. Every part still gets its own shapes and timing.
+4. One full film, `check_film.py`, a judge where the table says so. Every fix in one batch, then film again.
+5. **Look at your own film as a harsh stranger.** Name the weakest thing in it. If you can name one that a player would notice, build it again.
 
-- **Finish one moment before making seven.** A wrong style or a weak texture then costs one fix, not seven.
-- **When time is short, cut parts, never finish.** Five clean layers beat nine that fight each other.
-- **At the limit, stop and show it** with its real scores and what is left. More time is the user's choice.
+- **Save time on the way, not on the result:** batch fixes, run slow work side by side, do not polish what nobody sees.
+- **Well past the usual time?** Tell the user in one line what is still weak and that you are fixing it, and go on.
+- **Stop when** the next change would only make it different, not better, or when the user says it is good.
 
 ## The card
 

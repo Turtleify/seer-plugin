@@ -76,19 +76,20 @@ a score into work. Use a *new* judge for the next round, and keep a list of what
 
 ## 5. Fix once, then hand over
 
-QA has a budget. Nine rounds on one weapon took twice as long as building it, and each batch of fixes brought new faults.
+Rounds are for getting better, not for passing. Nine rounds on one weapon took twice as long as building it, and each batch of small fixes
+brought new faults. There is no clock (`vfx/BUILD.md`, Time), but every round needs a reason.
 
 | Size (`vfx/BUILD.md`) | Rounds |
 |---|---|
 | Small | your own look, no judge |
 | Medium | one judge, one batch of fixes, your own look at the times it named |
-| Showcase | the same. A second judge only if a **must fix** was a missing part of the request, or a score was 2 or lower |
+| Showcase | one judge; another fresh one after anything big was rebuilt |
 
 - **Before the judge:** clear everything a script can find, and your own list. A judge is for taste.
-- Fix all the **must fix** items in one batch. Do polish only if time is left. Keep a copy of the version before.
+- Fix all the **must fix** items in one batch. Then do the polish a player would notice. Keep a copy of the version before.
 - Film again and look at the named times, and at the things the judge called excellent. Not clearly better? Go back.
 - The same weakness twice means the technique is wrong. Change it, or leave it and say so.
-- **Then stop, pass or not.** Show the user with the real scores and what is left, and let them choose if it gets more time.
+- **Stop when a round no longer makes it clearly better, pass or not.** Show the user with the real scores and what is left, and let them choose if it gets more time.
   Calling something finished that did not pass is still not allowed; showing it as it is always is.
 
 ## 6. Report

@@ -8,7 +8,7 @@ description: Builds high-quality game visual effects with textures and flipbooks
 Load the `art-direction` skill first: it holds the user's lessons, the project's
 style, and how to pick a target. `SK` is this folder.
 
-**Then read `BUILD.md`.** It has the time budget, the card to fill in before building, and the rules QA already agrees with.
+**Then read `BUILD.md`.** It has the order of work, the card to fill in before building, and the rules QA already agrees with.
 
 **Then open `approved/README.md`:** work the user has approved, with stills and code, and the layers every effect gets in every genre.
 Hard rules, always:
@@ -71,7 +71,7 @@ A calm game gets its "wow" from timing, colour, living detail and how the world 
 8. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
 9. **Build it in the engine**, held still at 4-6 moments, close up and from the
-   player's camera. Finish **one moment** first, then the rest. Run `check_film.py`, then the `qa` skill within its budget.
+   player's camera. Finish **one moment** first, then the rest. Run `check_film.py`, then the `qa` skill.
 10. **Build and time the sound** with the `sfx` skill once the picture's timing has settled, so each
    hit lands on its frame. Retime it whenever the picture changes, and check both in one recording.
 11. **Upload** only settled textures, in one batch, after saying how many: uploads
@@ -283,7 +283,7 @@ Write your own beats from your move's idea.
 
 ## Rules
 
-- **Finish with `qa`, every time,** within its budget, and look again after the last fix. Not checked means not done.
+- **Finish with `qa`, every time,** and look again after the last fix. Not checked means not done.
 - Effects are layered particles, beams and trails. A mesh is one layer of an
   effect, never a cluster of balls standing in for smoke or fire.
 - **Solid things are solid.** Blades, ribbons, rocks and shockwaves are real meshes with
