@@ -249,6 +249,7 @@ Write your own beats from your move's idea.
 | `references/vfx-motion.md` | projectiles, trails, beams, slashes, auras |
 | `references/vfx-mesh-shapes.md` | crescents, shockwaves, domes as meshes |
 | `references/vfx-drawn-meshes.md` | brush strokes, torn cuts along a weapon's real path, splatter, flecks: hard-edged shapes with no uploads and no blur |
+| `references/vfx-real-water-fire.md` | realistic, not painted, water, fire, smoke or explosions: simulating them in Blender, the fire rules, what failed |
 | `references/craft-fire-water-ultimates.md` | fire, water, smoke, big bursts, or any long showpiece moment |
 | `references/vfx-destruction.md` | anything that marks, breaks, melts or moves the world |
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |

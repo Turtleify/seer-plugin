@@ -1,6 +1,6 @@
 # QA for VFX: good or incredible?
 
-Use this with `SKILL.md` for every effect. Good is not the bar here. An effect that
+Use this with `SKILL.md` **and `textures.md`** for every effect: check the pictures first, then the whole. Good is not the bar here. An effect that
 is clean, correct and forgettable fails.
 
 ## Ask, looking at the captures

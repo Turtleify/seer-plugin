@@ -13,6 +13,8 @@ result; a new piece gets all of it. If something could not be checked, say which
 
 **Judging an effect? Read `vfx.md` in this folder too.** It asks for incredible, not
 good: cinematic timing, light, shadow and shader work.
+**Has it got any picture on it?** Read `textures.md` too, for effects, models, places and UI alike. Judge every texture by
+itself and in place, and check it against the style the user asked for. The overall look alone is never enough.
 **Has it got sound?** Read `sfx.md` too: every visible event heard, and heard at the right moment.
 **A model?** Read `modeling.md`. **Something that moves its body?** Read `animation.md`.
 **Light, a place or its mood?** Read `lighting.md`.
@@ -27,7 +29,7 @@ memory. Put the target (see `art-direction`) beside it; without one, find one fi
 constant effect that takes over the screen fails, and so does a grand one that feels small.
 **Judge it in its game** too: beside the best games of that genre, would it belong?
 
-## 2. Ask the four questions
+## 2. Ask the five questions
 
 Answer each in a sentence that points at something visible. "Yes, looks great" is
 not an answer.
@@ -38,6 +40,7 @@ not an answer.
 3. **Is this the best I can make?** What did I skip, simplify or leave at a
    default? Which better technique or tool did I not use?
 4. **How could it be better?** Name the one change that would help most.
+5. **Is it what the user meant?** Go through their own words and their reference one by one, and point to where each shows.
 
 ## 3. Score it
 
@@ -49,6 +52,8 @@ not an answer.
 | Depth | Layers in front of and behind each other? | |
 | Motion | Build-up, hit and follow-through? (moving things) | |
 | Fit | Belongs in this game, reads at player distance and on a phone? | |
+| Texture | Does every picture hold up close, sharp and with depth, and share one style? | |
+| Intent | Does it match the user's own words and reference? | |
 | Appeal | Would someone want to see it again? | |
 
 5 could sit in the target itself. 4 holds up beside it. 3 is fine but forgettable.
