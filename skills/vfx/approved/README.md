@@ -1,41 +1,59 @@
 # Approved work: the bar every new effect is measured against
 
-Only effects the user has approved live here, as real code, the script that drew their pictures, and stills from the game.
-**They show how much, not what.** Copy the amount of detail, the size and the impact. Never copy the shapes, colours, timing or
-sound: those are designed new for each move and game. Hidden helpers (clocks, mesh builders, clean-up) may be reused.
+Only effects the user has approved live here, as real code and stills from the game.
+**They show how much care, not what to make.** Copy the amount of detail, the size for the moment and the finish. Never copy the shapes,
+colours, timing or sound: those are designed new for each game. Hidden helpers (clocks, mesh builders, clean-up) may be reused.
+Both happen to be loud and violent. That is their genre, not the standard: a farm, a shop or a horror game gets the same care in its own mood.
 
-| Folder | What | What the user said |
-|---|---|---|
-| `scythe/` | A seven-hit combo and a charged attack that cut space open | "that should be like the minimum amount of like detail that goes into it" |
+| Folder | What | Look at it for | What the user said |
+|---|---|---|---|
+| `scythe/` | seven hits and a charged attack | how much one short moment can hold | "that should be like the minimum amount of like detail that goes into it" |
+| `supernova/` | a 13 second event that takes over the world | stages, silence, scale, an answer from the whole map | asked for it to be saved; its sound: "perfect right now" |
 
-## The minimum for one swing
+## Add by default
 
-Counted from `scythe/`. An attack in an action game that has fewer than these gets built up **before the user sees it**.
-A smaller moment (a pickup, a footstep, a button) needs fewer and smaller layers, but still a body, a second wave and an answer from the world.
+- **If the user did not say how much, add.** A second, third and fourth layer, small touches, living details, without being asked. There is no upper limit.
+- **If the user did say, do exactly that.** Their words beat this file.
+- **Beauty decides, not the count.** A layer stays if the picture is more beautiful with it. It goes if it only clutters, hides the
+  player, the item or the text, or costs smooth play. Look at the frame with and without it when in doubt.
 
-1. **Body:** a wide, solid shape along the blade's real path that reaches past the blade. Not a thin see-through band.
-2. **Contrast in the body:** something deep in the middle and bright on both edges. Bright on pale disappears.
-3. **Wake:** a brushed, streaky sheet behind it, wider than the body and gone first (about 0.1 to 0.3 s).
-4. **Echo:** thinner lines a moment later (0.05 to 0.2 s), further out or further in.
-5. **Matter:** what this element is made of bursts out along the cut in clumps of very different size, never evenly spaced like beads.
-6. **Spray:** splinters or sparks and smoke thrown off at four or more places as the blade passes, not only at the end.
-7. **Contact:** a burst on the very frame of the hit, with light. The large, slow thing may come after it, never instead of it.
-8. **World:** a mark on the ground, light on the floor and the target, the surroundings darker for a moment.
-9. **Camera:** a small pull-back, kick or shake that grows with the hit.
-10. **Sound** for each of these events.
+## The layers, for any effect in any game
 
-Every hit of a combo has its own main shape. The last is clearly the largest.
+1. **Main shape:** one clear, solid form that reads at a glance.
+2. **Contrast:** something deeper inside or behind the bright parts. Bright on pale disappears.
+3. **Trace:** what the movement leaves behind, wider and softer than the main shape, and gone first.
+4. **Echo:** a second, quieter answer a moment later (about 0.05 to 0.2 s for quick things, longer for calm ones).
+5. **Matter:** pieces of what it is made of, in very different sizes, never evenly spaced.
+6. **Small stuff:** specks, drops, dust or petals along the way, not only at the end.
+7. **The moment itself:** something on the very frame it happens. A large slow thing may follow it, never replace it.
+8. **The world answers:** light on the ground and on people, a mark, grass that bends, water that rings.
+9. **Camera and screen,** as far as the mood allows: a kick, a drift, or nothing.
+10. **What stays:** the last things to settle, so it does not just switch off.
+11. **Sound** for each of these.
+
+| Layer | Sword swing | Crop is harvested | Rare item in a shop | Car drifts | Rain starts |
+|---|---|---|---|---|---|
+| Main shape | torn arc | plant pops up and squashes | item turns in a shaft of light | thick smoke off the tyres | sheets of slanted drops |
+| Contrast | dark core, bright edges | darker soil hole below | the screen behind goes deeper | dark rubber lines | darker sky and ground |
+| Echo | thin late lines | leaves sway back | second, slower ring of glints | smoke curls over | first puddles ring |
+| Matter | splinters | clods, leaves, a worm | folded paper, ribbon | gravel, bits of rubber | splashes, dripping edges |
+| World | floor cracks | neighbours nod, a bird leaves | other cards dim and lean away | cones wobble, leaves lift | people get wet shine |
+| Camera | kick | tiny bounce | slow push in | leans with the slide | none |
+| Stays | marks that heal | an open patch of soil | a slow shimmer | tracks | wet shine, last drips |
+
+These rows show the thinking. Do not build them word for word. A footstep or a button is small and short, yet still has a shape,
+an echo and an answer. In a set of moments, each has its own main shape and one of them is clearly the largest.
 
 ## How to use it
 
-- **Before building:** open the stills of the nearest folder. Write down what each of the ten points is for this move.
-- **Before showing:** put a sheet of the new film beside the still, same number of frames and same size. For each hit say *richer*, *equal* or
-  *thinner*. Build up everything that is thinner. A pass from a judge does not replace this.
-- **The judge** gets the still or film as "the minimum bar for detail; compare amount, size and impact, not style".
+- **Before building:** open the stills of the nearest folder and write down each layer for this moment.
+- **Before showing:** put a sheet of the new film beside the still, same number of frames and same size. For each moment say *richer*,
+  *equal* or *thinner* **for its size and mood**, and build up what is thinner. A pass from a judge does not replace this.
+- **The judge** gets the still as "the minimum bar for care and detail; not for style, size or loudness".
 
 ## Adding to it
 
 Only after the user says in their own words that an effect is good. An unanswered hand-over or a judge's pass is not approval.
-Save: the effect's code, the script that drew its pictures, one still sheet per move, and a line in the table with the user's words.
-Keep three to five; when a better one comes in, ask which one to drop. No films, no asset ids that belong to one account.
+Save its code, the script that drew its pictures, one still sheet, and a line in the table with the user's words. First choice are
+genres that are missing here. Keep three to six; when a better one comes in, ask which one to drop. No films, no asset ids that belong to one account.
 If the user corrects the same thing twice, make it a rule above.

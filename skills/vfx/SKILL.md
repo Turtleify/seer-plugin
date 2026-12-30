@@ -10,11 +10,13 @@ style, and how to pick a target. `SK` is this folder.
 
 **Then read `BUILD.md`.** It has the time budget, the card to fill in before building, and the rules QA already agrees with.
 
-**Then open `approved/README.md`:** work the user has approved, with stills and code, and the ten things one swing needs at the least.
+**Then open `approved/README.md`:** work the user has approved, with stills and code, and the layers every effect gets in every genre.
 Hard rules, always:
 
-- Nothing goes to the user that looks thinner than the approved work beside it. Compare the two pictures first.
-- No bare see-through band as a slash, no evenly spaced pieces, no hit whose burst comes after the hit.
+- Add by default: more layers and small touches than were asked for, as long as each makes the picture more beautiful and play stays smooth. Where the user was specific, do exactly that.
+- Nothing goes to the user that looks thinner, for its size and mood, than the approved work beside it. Compare the two pictures first.
+- No bare see-through shape as the main thing, no evenly spaced pieces, no moment whose effect comes after the moment.
+- Look at every new particle picture in the game: one drawn for a mesh shows up as a plain rectangle.
 - Bright shapes need something dark behind or inside them.
 - Never write an asset id you have not checked.
 

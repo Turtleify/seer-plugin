@@ -9,7 +9,7 @@ Fill in the brackets and send this to a new subagent. Add nothing about how it w
 >
 > What the user asked for, in their own words: "[...]"
 > The target: [paths to pictures]
-> The minimum bar for detail: [the nearest still in skills/vfx/approved]. Compare amount, size and impact, not style.
+> The minimum bar for detail: [the nearest still in skills/vfx/approved]. Compare care and detail for this moment's size and mood; not style, not loudness.
 > The film: [path]. What happens when: [each event with its time]. [Known recorder quirks, such as repeated frames.]
 >
 > Save the frames you cut in [new folder]. Look at three full-size frames of each main moment and a frame-by-frame strip of each
