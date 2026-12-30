@@ -36,6 +36,27 @@ said and showed, then fill in this card:
   character or item, say so in your first lines, check that the user is happy with the new direction, and make an original: its own name, outline, markings and colours.
   The user's own designs are theirs to match exactly.
 
+### Read the style before designing anything
+
+When the user gives a picture, **its style is the brief.** Look at the picture itself and write one line for each:
+
+| Read | Example: a glowing holy greatsword |
+|---|---|
+| Genre | high fantasy, sacred |
+| Feeling | elegant, weightless, divine |
+| Shape language | long sweeping curves, slim, pointed; not blocks or machinery |
+| Colours and brightness | mostly pale, thin warm metal accents, one vivid glow |
+| Materials | polished pale metal, soft organic parts |
+| Energy | bright light along the blade, drifting particles |
+| Would break it | gears, rust, bolts, dark heavy metal |
+
+- **Being original changes the details, never the style.** Keep every line above; change the motifs, exact outline, markings,
+  name and arrangement. A holy fantasy sword stays a holy fantasy sword, with your own design inside that style.
+- **A clever theme must not replace the style.** If your idea pulls it into another genre, drop the idea.
+- **Show the user the style line and two or three quick black outlines or plain blockouts first,** and wait for their pick
+  before textures. A wrong direction must cost minutes, not an hour.
+- Put this table in the builder's brief, together with the picture.
+
 ## 2. Collect references
 
 - Gather several pictures from **different angles**: front, back, both sides, top, close-ups of joints
