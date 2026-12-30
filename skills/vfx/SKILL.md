@@ -18,7 +18,8 @@ style, and how to pick a target. `SK` is this folder.
    screenshot: build-up, flash, body, secondary,
    smoke or residue. Mark what is dark, not only what glows.
 4. **Make the textures.** Render the body layers in Blender (below). Draw simple
-   ones (glints, rings, specks) with `vfxtex.py`. Do not settle for built-in
+   ones (glints, rings, specks) with `layer_textures.py` or
+   `vfxtex.py`. Do not settle for built-in
    particle textures.
 5. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
@@ -50,6 +51,14 @@ blender -b --factory-startup -P SK/scripts/render_fx.py -- <effect> --out <folde
   game's own script and change it: the effect should look designed for its move.
 - One sheet is one layer. A finished effect combines several with sparks, a flash,
   dark shapes, light and camera.
+
+## A worked example to start from
+
+`templates/Showcase.client.luau` plays three complete effects with keys and slow
+motion: build-up, impact frames, lights with shadows, debris, shake and aftermath,
+all on one clock. Read it before building a big effect, and use it as the user's test
+range. `scripts/layer_textures.py` draws its glow, flash, spark, ring, dust, scorch
+and magic circle.
 
 ## References
 
