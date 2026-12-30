@@ -1,0 +1,75 @@
+# QA for VFX: good or incredible?
+
+Use this with `SKILL.md` for every effect. Good is not the bar here. An effect that
+is clean, correct and forgettable fails.
+
+## Ask, looking at the captures
+
+Answer each with something visible in the frame, never a plain yes.
+
+1. **Does it look good, or does it look incredible?** If "good", what would make
+   someone stop scrolling?
+2. **Is it cinematic, or just basic?** Basic is one burst that appears and fades.
+   Cinematic has build-up, a held breath, a hit that changes the whole screen, and
+   an aftermath.
+3. **What else can the lighting do?** Does the effect light the ground, the
+   character and its own smoke, or does it glow without touching anything?
+4. **What else can the shadows do?** Does the world darken so the effect can be
+   bright? Does the flash throw shadows? Is there real black inside the effect?
+5. **What shader work would lift it?** Is any layer a plain fading sprite that could
+   flow, tear, burn away or bend light instead?
+6. **What is the one frame people would screenshot?** Find it. If there is none,
+   design one and build the timing around it.
+
+## Where the lift comes from
+
+Pick the one or two that serve the move. Using all of them is noise.
+
+**Shader looks.** Roblox has no custom shaders for effects, so the shader runs in
+Blender and is baked into the flipbook (`render_fx.py`). An engine with custom
+shaders, such as Unity or Unreal, can run the same ideas live.
+
+| Look | How |
+|---|---|
+| Flowing energy | two noises scrolling at different speeds, multiplied |
+| Burn-away | rising noise threshold with a thin hot rim on the cut edge |
+| Heat inside matter | dark crust with a bright ramp showing through the cracks |
+| Rim glow | brightness from the viewing angle, so edges burn and centres stay dark |
+| Swirl and bend | warp the texture's coordinates with noise before sampling it |
+| Lit smoke | render with one strong side light, and the fire lighting it from inside |
+
+**Light and shadow in the scene**
+- A light at the hit, in the effect's colour, that spikes and dies in 0.1-0.3 s;
+  a weaker, warmer or cooler one that lingers. Turn its shadows on for big moves.
+- Darken the scene a little for the build-up, so the hit has somewhere to go.
+- Smoke and dust take the light's colour on the side facing it.
+
+**The screen**, for big moves only
+- Bloom raised for the flash, then eased back.
+- A colour shift during the build-up, and 1-2 high-contrast impact frames on the hit.
+- A short blur, a small zoom, and shake that dies quickly.
+- Return every setting to the place's own value, even if the effect is interrupted.
+
+**The world:** cracks, scorch, dust pushed along the ground, debris, bending grass.
+
+## Extra scores
+
+Add these to the table in `SKILL.md`:
+
+| | Question | 1-5 |
+|---|---|---|
+| Light | Does it light its surroundings and cast or deepen shadow? | |
+| Surface | Do the layers flow, tear or burn, rather than just fade? | |
+| Cinema | Build-up, hold, hit and aftermath, with one frame worth a screenshot? | |
+
+**An ultimate or showcase effect passes** with nothing below 4 and a 5 in Appeal or
+Cinema. **A basic hit** used every second stays small: score its Light and Cinema
+for its size, and never add screen effects just to raise them.
+
+## Limits that still hold
+
+- The player can always see what matters: the ball, the enemy, their own character.
+- Full-screen flashes are brief and never strobe. Offer a reduced-effects setting
+  for flashes and shake.
+- Check a phone at low graphics quality: shadows, bloom and particle counts are cut
+  there, so the shape and timing must work without them.

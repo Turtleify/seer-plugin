@@ -14,7 +14,8 @@ style, and how to pick a target. `SK` is this folder.
    it from. That sets size, palette and timing.
 2. **Pick the target.** Given a clip: `python SK/scripts/clip_frames.py`, then
    `references/vfx-reference.md`.
-3. **Plan the layers** on paper before building: build-up, flash, body, secondary,
+3. **Plan the layers** before building, starting from the one frame people would
+   screenshot: build-up, flash, body, secondary,
    smoke or residue. Mark what is dark, not only what glows.
 4. **Make the textures.** Render the body layers in Blender (below). Draw simple
    ones (glints, rings, specks) with `vfxtex.py`. Do not settle for built-in
@@ -22,7 +23,7 @@ style, and how to pick a target. `SK` is this folder.
 5. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
 6. **Build it in the engine**, held still at 4-6 moments, close up and from the
-   player's camera. Run the `qa` skill on those captures until it passes.
+   player's camera. Run the `qa` skill and its `vfx.md` on those captures until it passes.
 7. **Upload** only settled textures, in one batch, after saying how many: uploads
    are moderated and cannot be undone. Then check it once in a playtest.
 

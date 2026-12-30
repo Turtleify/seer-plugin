@@ -7,6 +7,9 @@ description: Judges finished-looking game work honestly and keeps improving it u
 
 Work that ran without errors has passed nothing yet. This decides if it is good.
 
+**Judging an effect? Read `vfx.md` in this folder too.** It asks for incredible, not
+good: cinematic timing, light, shadow and shader work.
+
 ## 1. Get real evidence
 
 Look at the actual result: captures from where the player sees it, and close up.
@@ -44,8 +47,8 @@ not an answer.
 
 The maker is a poor judge: it sees what it meant to make. For anything important,
 give a new subagent only the captures, the target and section 3's table. Do not say
-how it was made, how long it took, or what you scored. Ask for scores, the weakest
-part, and what looks cheap. Where it scores lower than you did, take its score.
+how it was made, how long it took, or what you scored. For effects, include `vfx.md`.
+Ask for scores, the weakest part, and what looks cheap. Where it scores lower than you did, take its score.
 
 ## 5. Fix and go again
 
