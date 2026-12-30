@@ -12,6 +12,8 @@ a <name>.flipbook.json note beside it. Palettes run dark, middle, hot.
   slash      crescent that sweeps, then erodes       additive sheet, LightEmission 1
   firepuff   one rolling fire billow, use many       alpha sheet, LightEmission 0
   smokepuff  one lit smoke billow, use many          alpha sheet, LightEmission 0
+  nebula     glowing gas threads, use many           additive sheet, LightEmission 1
+  star       the boiling face of a sun              alpha sheet, for a billboard (--grid 2)
 
 These are starting points: copy a scene function and change it for a new effect.
 """
@@ -36,6 +38,8 @@ PALETTES = {
     "slash": "#3a0a8c,#a044ff,#fff0ff",
     "firepuff": "#8a1400,#ff6a08,#ffe6a0",
     "smokepuff": "#000000,#000000,#000000",
+    "nebula": "#2a3cff,#ff3ca8,#ffc070",
+    "star": "#a01800,#ff7a10,#fff0b0",
 }
 
 
@@ -513,6 +517,163 @@ def puff(args, palette, rng, fire):
     return "alpha", 1, last - 1
 
 
+def nebula(args, palette, rng):
+    """A torn scrap of glowing gas made of thin threads and knots, like a supernova remnant.
+
+    Real remnants are shells of bright filaments with little between them, not billows. A
+    volume averages threads into fog, so they are drawn on nested, crumpled, clear shells.
+    Put 30-60 of these on an expanding shell, in several palettes.
+    """
+    scene = bpy.context.scene
+    last = 48
+    scene.frame_start, scene.frame_end = 1, last
+    count = 5
+    for index in range(count):
+        depth = index / (count - 1)  # 0 inside, 1 outside
+        seed = rng.uniform(0, 90)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=0.42 + 0.44 * depth)
+        ball = bpy.context.active_object
+        ball.rotation_euler = [rng.uniform(0, 6.28) for _ in range(3)]
+        for size, amount in ((0.75, 0.5), (0.28, 0.2)):
+            tex = bpy.data.textures.new("Crumple", "CLOUDS")
+            tex.noise_scale, tex.noise_depth = size, 3
+            bump = ball.modifiers.new("Crumple", "DISPLACE")
+            bump.texture, bump.strength, bump.mid_level = tex, amount, 0.5
+            bump.texture_coords = "LOCAL"
+        bpy.ops.object.shade_smooth()
+        for frame, value in ((1, 0.62), (14, 0.9), (last, 1.02)):
+            ball.scale = (value, value, value)
+            ball.keyframe_insert("scale", frame=frame)
+        mat = bpy.data.materials.new("Threads")
+        mat.use_nodes = True
+        nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+        nodes.clear()
+
+        def op(kind, a, b=None, clamp=False):
+            node = nodes.new("ShaderNodeMath")
+            node.operation, node.use_clamp = kind, clamp
+            for socket, value in zip(node.inputs, (a, b)):
+                if isinstance(value, (int, float)):
+                    socket.default_value = value
+                elif value is not None:
+                    link(value, socket)
+            return node.outputs[0]
+
+        def track(pairs):
+            node = nodes.new("ShaderNodeValue")
+            for frame, value in pairs:
+                node.outputs[0].default_value = value
+                node.outputs[0].keyframe_insert("default_value", frame=frame)
+            return node.outputs[0]
+
+        spot = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+
+        def noise(scale, detail, offset, rush=0.0, warp=0.0):
+            node = nodes.new("ShaderNodeTexNoise")
+            node.noise_dimensions = "4D"
+            node.inputs["Scale"].default_value = scale
+            node.inputs["Detail"].default_value = detail
+            node.inputs["Distortion"].default_value = warp
+            link(spot, node.inputs["Vector"])
+            link(track([(1, seed + offset), (last, seed + offset + rush)]), node.inputs["W"])
+            return node.outputs[0]
+
+        def thread(source, thin):
+            fold = op("ABSOLUTE", op("SUBTRACT", source, 0.5))
+            return op("POWER", op("SUBTRACT", 1.0, op("MULTIPLY", fold, thin), clamp=True), 3.0)
+
+        big = thread(noise(1.9, 7, 0, 0.35, 0.9), 9.0)
+        small = thread(noise(4.6, 8, 20, 0.5, 0.7), 8.0)
+        patch = op("MULTIPLY", op("SUBTRACT", noise(1.7, 3, 40), 0.42, clamp=True), 5.0, clamp=True)
+        knots = op("POWER", op("MULTIPLY", op("SUBTRACT", noise(7.0, 4, 50), 0.56, clamp=True), 6.0, clamp=True), 2.0)
+        light = op("ADD", op("MULTIPLY", big, 1.5), op("MULTIPLY", small, op("MULTIPLY", patch, 0.9)))
+        light = op("ADD", light, op("MULTIPLY", knots, op("MULTIPLY", big, 4.0)))
+        light = op("ADD", light, op("MULTIPLY", patch, 0.035))
+        wear = op("SUBTRACT", noise(2.4, 4, 80), track([(1, 0.1), (20, 0.24), (last, 0.68)]))
+        light = op("MULTIPLY", light, op("MULTIPLY", wear, 5.0, clamp=True))
+
+        hue = op("ADD", op("MULTIPLY", op("SUBTRACT", noise(0.9, 2, 61), 0.5), 3.0), 0.75 - 0.6 * depth)
+        ramp = nodes.new("ShaderNodeValToRGB")
+        stops = ramp.color_ramp.elements
+        stops[0].position, stops[0].color = 0.1, linear(palette[0])
+        stops[1].position, stops[1].color = 0.92, linear(palette[2])
+        stops.new(0.5).color = linear(palette[1])
+        link(hue, ramp.inputs[0])
+        glow = nodes.new("ShaderNodeEmission")
+        link(ramp.outputs[0], glow.inputs["Color"])
+        link(op("MULTIPLY", light, track([(1, 0.8), (12, 0.42), (last, 0.36)])), glow.inputs["Strength"])
+        both = nodes.new("ShaderNodeAddShader")
+        link(glow.outputs[0], both.inputs[0])
+        link(nodes.new("ShaderNodeBsdfTransparent").outputs[0], both.inputs[1])
+        link(both.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+        _linear(mat.node_tree)
+        ball.data.materials.append(mat)
+    camera((0, -8, 0), ortho=2.0)
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = args.samples
+    scene.cycles.use_denoising = False
+    scene.cycles.transparent_max_bounces = 32
+    print("render device:", use_gpu(), flush=True)
+    return "additive", 1, last - 1
+
+
+def star(args, palette, rng):
+    """The boiling face of a sun: bright grains, dark lanes, hot rim. Use with --cutout on a billboard."""
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = 1, 48
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=1)
+    ball = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    mat = bpy.data.materials.new("Sun")
+    mat.use_nodes = True
+    nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+    nodes.clear()
+
+    def op(kind, a, b):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = kind
+        for socket, value in zip(node.inputs, (a, b)):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                link(value, socket)
+        return node.outputs[0]
+
+    spot = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+
+    def noise(scale, detail, warp, offset, rush):
+        node = nodes.new("ShaderNodeTexNoise")
+        node.noise_dimensions = "4D"
+        node.inputs["Scale"].default_value = scale
+        node.inputs["Detail"].default_value = detail
+        node.inputs["Distortion"].default_value = warp
+        link(spot, node.inputs["Vector"])
+        key(node.inputs["W"], "default_value", [(1, args.seed + offset), (48, args.seed + offset + rush)])
+        return node.outputs[0]
+
+    grain = op("SUBTRACT", 1.0, op("MULTIPLY", op("ABSOLUTE", op("SUBTRACT", noise(7.0, 6, 1.2, 0, 0.5), 0.5), 0.0), 4.2))
+    big = noise(1.8, 4, 0.8, 20, 0.25)
+    facing = nodes.new("ShaderNodeLayerWeight")
+    facing.inputs[0].default_value = 0.35
+    heat = op("ADD", op("MULTIPLY", grain, op("MULTIPLY", big, 1.25)), op("MULTIPLY", facing.outputs["Facing"], 0.3))
+    ramp = nodes.new("ShaderNodeValToRGB")
+    stops = ramp.color_ramp.elements
+    stops[0].position, stops[0].color = 0.12, linear(palette[0])
+    stops[1].position, stops[1].color = 0.8, linear(palette[2])
+    stops.new(0.45).color = linear(palette[1])
+    link(heat, ramp.inputs[0])
+    glow = nodes.new("ShaderNodeEmission")
+    link(ramp.outputs[0], glow.inputs[0])
+    link(glow.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    ball.data.materials.append(mat)
+    camera((0, -8, 0), ortho=2.06)
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = args.samples
+    scene.cycles.use_denoising = False
+    print("render device:", use_gpu(), flush=True)
+    return "alpha", 1, 48
+
+
 def firepuff(args, palette, rng):
     return puff(args, palette, rng, True)
 
@@ -522,7 +683,7 @@ def smokepuff(args, palette, rng):
 
 
 SCENES = {"explosion": explosion, "vortex": vortex, "slash": slash,
-          "firepuff": firepuff, "smokepuff": smokepuff}
+          "firepuff": firepuff, "smokepuff": smokepuff, "nebula": nebula, "star": star}
 
 
 def main():
@@ -537,6 +698,7 @@ def main():
     parser.add_argument("--resolution", type=int, default=96, help="explosion: simulation detail")
     parser.add_argument("--samples", type=int, default=48, help="explosion: render quality")
     parser.add_argument("--blend", action="store_true", help="also save the .blend, to adjust by hand")
+    parser.add_argument("--cutout", action="store_true", help="also save <name>.cutout.png: black turned into alpha, for BillboardGuis")
     args = parser.parse_args(argv)
 
     palette = (args.palette or PALETTES[args.effect]).split(",")
@@ -551,7 +713,21 @@ def main():
     mode, start, end = SCENES[args.effect](args, palette, random.Random(args.seed))
     if args.blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(vfx.OUTPUT_DIR, name + ".blend"))
-    print("SHEET", vfx.flipbook(name, grid=args.grid, mode=mode, start=start, end=end), flush=True)
+    path = vfx.flipbook(name, grid=args.grid, mode=mode, start=start, end=end)
+    print("SHEET", path, flush=True)
+    if args.cutout:
+        import numpy
+        sheet = bpy.data.images.load(str(path))
+        data = numpy.array(sheet.pixels[:], numpy.float32).reshape(-1, 4)
+        alpha = data[:, :3].max(1)
+        data[:, :3] /= numpy.maximum(alpha, 1e-3)[:, None]
+        data[:, 3] = alpha
+        cut = bpy.data.images.new("Cutout", *sheet.size, alpha=True)
+        cut.alpha_mode = "STRAIGHT"
+        cut.pixels = data.ravel()
+        cut.filepath_raw, cut.file_format = str(path).replace(".flipbook.png", ".cutout.png"), "PNG"
+        cut.save()
+        print("CUTOUT", cut.filepath_raw, flush=True)
 
 
 try:

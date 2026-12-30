@@ -1,8 +1,10 @@
--- Seer effect showcase. 1 explosion, 2 arcane charge, 3 slash combo, 4 slow motion.
+-- Seer effect showcase. 1 explosion, 2 arcane, 3 slash, 4 supernova, 5 slow motion, 6 camera.
 -- A LocalScript for StarterPlayerScripts. Set its "Textures" attribute to the folder that
 -- `vfxtex.py preview` prints (works on this computer only), or change tex() to uploaded ids.
 -- Textures: FireA/B, SmokeA/B (firepuff, smokepuff) and Slash from render_fx.py, the rest from
--- layer_textures.py. Big shapes are real meshes; only fire, smoke and sparks are sprites.
+-- layer_textures.py. Supernova: NebA/B and Remnant (nebula; Remnant with --grid 2
+-- --cutout), RemnantB the same in gold and teal, Sun (star --grid 2), Void* and Galaxy
+-- (render_sky.py), BlackHole (render_blackhole.py). Big shapes are real meshes; only fire, smoke and sparks are sprites.
 -- Set workspace attribute "SeerHold" to a time in seconds to freeze an effect there for a capture.
 local AssetService = game:GetService("AssetService")
 local ContentProvider = game:GetService("ContentProvider")
@@ -20,7 +22,8 @@ local rng = Random.new()
 local function tex(name) return BASE .. name .. ".png" end
 do
 	local images = {}
-	for _, name in { "FireA", "FireB", "SmokeA", "SmokeB", "Slash", "Glow", "Flash", "Spark", "Ring", "Dust", "Scorch", "Sigil" } do
+	for _, name in { "FireA", "FireB", "SmokeA", "SmokeB", "Slash", "Glow", "Flash", "Spark", "Ring", "Dust", "Scorch", "Sigil",
+		"NebA", "NebB", "Remnant", "RemnantB", "Sun", "BlackHole", "Galaxy", "VoidRt", "VoidLf", "VoidUp", "VoidDn", "VoidFt", "VoidBk" } do
 		local d = Instance.new("Decal")
 		d.Texture = tex(name)
 		table.insert(images, d)
@@ -638,7 +641,7 @@ local function gash(from, to, normal, width, delay, life, bare) -- bare: only wh
 	end
 	if floor and #rockShapes > 0 then
 		-- Broken ground pushed up along both lips.
-		for i = 1, math.floor(length * 1.6) do
+		for i = 1, math.min(math.floor(length * 1.6), 26) do
 			local rock = rockShapes[rng:NextInteger(1, #rockShapes)]:Clone()
 			rock.Size *= rng:NextNumber(0.25, 0.95) * Vector3.new(1, rng:NextNumber(0.6, 1.3), 1) * 0.6
 			rock.Material, rock.CastShadow = Enum.Material.Slate, true
@@ -876,17 +879,720 @@ function effects.slash()
 	end)
 end
 
+-- 4. Supernova --------------------------------------------------------------
+-- About 13 seconds. Stars gather, one ignites, a void swallows the map, a galaxy turns
+-- overhead, all of it falls into a black hole, a beat of nothing, then the supernova.
+-- Everything it changes (sky, light, floor, camera) is saved first and always put back.
+local overlay = Instance.new("ScreenGui")
+overlay.Name, overlay.IgnoreGuiInset, overlay.DisplayOrder, overlay.ResetOnSpawn = "SeerOverlay", true, -5, false
+local cover = Instance.new("Frame")
+cover.Size, cover.BorderSizePixel, cover.BackgroundTransparency = UDim2.fromScale(1, 1), 0, 1
+cover.Parent = overlay
+local dot = Instance.new("Frame") -- the one point of light left in the silence
+dot.AnchorPoint, dot.BackgroundColor3, dot.Visible = Vector2.one / 2, Color3.new(1, 1, 1), false
+Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+dot.Parent = overlay
+
+local voidSky = Instance.new("Sky")
+voidSky.Name, voidSky.CelestialBodiesShown, voidSky.StarCount = "SeerVoid", false, 0
+for _, face in { "Rt", "Lf", "Up", "Dn", "Ft", "Bk" } do (voidSky :: any)["Skybox" .. face] = tex("Void" .. face) end
+
+local saved -- what the world looked like, while it is changed
+local LIGHTING = { "ClockTime", "Brightness", "Ambient", "OutdoorAmbient", "ExposureCompensation", "FogEnd", "ColorShift_Top" }
+local function keep()
+	if saved then return end
+	saved = { props = {}, moved = {}, floor = {} }
+	for _, k in LIGHTING do saved.props[k] = (Lighting :: any)[k] end
+	for _, c in Lighting:GetChildren() do
+		if c:IsA("Sky") then
+			saved.moon = saved.moon or {}
+			saved.moon[c] = c.CelestialBodiesShown
+			c.CelestialBodiesShown = false
+		end
+		if c:IsA("Sky") or c:IsA("Atmosphere") then table.insert(saved.moved, c) end
+	end
+	-- Ground and other wide flat parts vanish in the void. They stay solid, so nobody falls.
+	for _, p in workspace:GetChildren() do
+		if p:IsA("BasePart") and not p:IsA("Terrain") and p.Transparency < 1 and p.Size.X > p.Size.Y * 3 and p.Size.Z > p.Size.Y * 3 then
+			table.insert(saved.floor, p)
+		end
+	end
+end
+local function normalWorld()
+	if not saved then return end
+	voidSky.Parent = nil
+	for _, c in saved.moved do c.Parent = Lighting end
+	for k, v in saved.props do (Lighting :: any)[k] = v end
+	for _, p in saved.floor do show(p, 0) end
+end
+local function voidWorld()
+	keep()
+	for _, c in saved.moved do c.Parent = nil end
+	voidSky.Parent = Lighting
+	Lighting.ClockTime, Lighting.FogEnd = 12, 1e6 -- a sky only shows at full strength at midday
+	Lighting.Brightness, Lighting.ExposureCompensation = 1.3, 0.25
+	Lighting.Ambient, Lighting.OutdoorAmbient = hex("#5a3c98"), hex("#6a48a8")
+	Lighting.ColorShift_Top = hex("#7060ff")
+	for _, p in saved.floor do show(p, 1) end
+end
+
+local function deepWorld()
+	voidWorld()
+	Lighting.ClockTime, Lighting.Brightness, Lighting.ExposureCompensation = 20.5, saved.props.Brightness, saved.props.ExposureCompensation
+	Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ColorShift_Top = saved.props.Ambient, saved.props.OutdoorAmbient, saved.props.ColorShift_Top
+end
+
+-- Camera shots: only the newest one runs. Off when the player picks the free camera.
+local cinematic, shot, shotStart, shotDur, home = true, nil, 0, 1, nil
+local function freeCamera()
+	if shot then
+		shot = nil
+		if home then workspace.CurrentCamera.CFrame = home end -- back to where the player left it
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+		workspace.CurrentCamera.FieldOfView = 70
+	end
+end
+RunService:BindToRenderStep("SeerShot", Enum.RenderPriority.Camera.Value, function()
+	if not shot then return end
+	local cam = workspace.CurrentCamera
+	cam.CameraType = Enum.CameraType.Scriptable
+	local cf, view = shot(math.clamp((now - shotStart) / shotDur, 0, 1))
+	cam.CFrame, cam.FieldOfView = cf, view
+end)
+local function film(delay, dur, fn)
+	at(delay, function()
+		if not cinematic then return end
+		if not shot then home = workspace.CurrentCamera.CFrame end
+		shot, shotStart, shotDur = fn, now, dur
+	end)
+end
+local function ease(t) return t * t * (3 - 2 * t) end
+
+local function clearNova()
+	freeCamera()
+	normalWorld()
+	for sky, shown in saved and saved.moon or {} do sky.CelestialBodiesShown = shown end
+	saved = nil
+	cover.BackgroundTransparency, dot.Visible = 1, false
+end
+
+-- A glowing picture in the world. flat = true lies on the part's top and bottom, else it faces the camera.
+local function board(cf, name, brightness, flat, frame)
+	local p = anchor(cf, Vector3.new(1, 0.05, 1))
+	local images = {}
+	for _, face in if flat then { Enum.NormalId.Top, Enum.NormalId.Bottom } else { false } do
+		local g = Instance.new(if flat then "SurfaceGui" else "BillboardGui") :: any
+		g.LightInfluence, g.Brightness, g.MaxDistance, g.ClipsDescendants = 0, brightness, 1e5, false
+		if flat then
+			g.Face, g.CanvasSize = face, Vector2.new(1024, 1024)
+		else
+			g.Size = UDim2.fromScale(1, 1)
+		end
+		local i = Instance.new("ImageLabel")
+		i.BackgroundTransparency, i.Size, i.Image, i.ImageTransparency = 1, UDim2.fromScale(1, 1), tex(name), 1
+		if frame then
+			i.ImageRectSize, i.ImageRectOffset = Vector2.new(512, 512), Vector2.new(frame % 2, frame // 2) * 512
+		end
+		i.Parent = g
+		g.Adornee = p
+		g.Parent = p
+		table.insert(images, i)
+	end
+	return {
+		part = p,
+		tint = function(colour)
+			for _, i in images do i.ImageColor3 = hex(colour) end
+		end,
+		bright = function(b)
+			for _, i in images do (i.Parent :: any).Brightness = b end
+		end,
+		set = function(size, clear, turn, where, wide)
+			size = math.max(size, 0.05)
+			if where then p.CFrame = where end
+			if flat then p.Size = Vector3.new(size, 0.05, size) else (images[1].Parent :: any).Size = UDim2.fromScale(size * (wide or 1), size) end
+			for _, i in images do
+				i.ImageTransparency = clear
+				if not flat then i.Rotation = turn or 0 end
+			end
+		end,
+	}
+end
+
+-- A mesh whose size, place and clearness follow fn(t), which returns scale, CFrame, transparency, colour.
+local function actor(name, colour, delay, dur, fn)
+	if not shapes[name] then return end
+	local p = shapes[name]:Clone()
+	local base, center = p.Size, p:GetAttribute("Center")
+	p.Material, p.Color, p.Transparency = Enum.Material.Neon, hex(colour), 1
+	p.Parent = holder
+	anim(delay, dur, function(t)
+		local scale, cf, clear, tint = fn(t)
+		scale = math.max(scale, 0.02)
+		p.Size = base * scale
+		p.CFrame = cf * CFrame.new(center * scale)
+		p.Transparency = clear
+		if tint then p.Color = tint end
+		if t >= 1 then p:Destroy() end
+	end)
+end
+
+task.spawn(function()
+	local function star(faces, at0, r)
+		local x, y, z = Vector3.xAxis * r, Vector3.yAxis * r, Vector3.zAxis * r
+		for _, s in { 1, -1 } do
+			for _, q in { { x, z }, { z, -x }, { -x, -z }, { -z, x } } do
+				local a, b = if s > 0 then q[2] else q[1], if s > 0 then q[1] else q[2]
+				table.insert(faces, { at0 + y * s, at0 + a, at0 + b })
+			end
+		end
+	end
+	local g = Random.new(7)
+	-- Shells of loose stars, all sizes, most of them tiny.
+	for i = 1, 3 do
+		local faces = {}
+		for _ = 1, 900 do
+			star(faces, g:NextUnitVector() * g:NextNumber(0.12, 1) ^ 0.4, 0.0005 + 0.0005 * g:NextNumber() ^ 4)
+		end
+		shapes["Stars" .. i] = meshFrom(faces)
+		task.wait()
+	end
+	-- The galaxy's stars: two winding arms with a fat middle, one mesh per colour. The arms
+	-- follow the same curve as the picture from render_sky.py --galaxy.
+	for name, set in { ArmBlue = { 1500, 0.2, 1, 0.16 }, ArmPink = { 420, 0.25, 0.95, 0.1 }, ArmGold = { 1100, 0, 0.3, 2 } } do
+		local faces = {}
+		for i = 1, set[1] do
+			local r = set[2] + (set[3] - set[2]) * g:NextNumber() ^ 1.35
+			local a = -2.7 * math.log(r + 0.05) + math.pi * (i % 2) + (g:NextNumber() + g:NextNumber() - 1) * math.pi * set[4]
+			local thick = 0.012 + 0.09 * math.exp(-(r / 0.16) ^ 2)
+			local where = Vector3.new(math.cos(a) * r, (g:NextNumber() + g:NextNumber() - 1) * thick, -math.sin(a) * r)
+			star(faces, where, 0.0009 + 0.0016 * g:NextNumber() ^ 4)
+		end
+		shapes[name] = meshFrom(faces)
+		task.wait()
+	end
+	-- An inside-out ball: only its far side draws, so around a solid ball it is a glowing rim.
+	local function ball(u, v)
+		local a, b = u * 2 * math.pi, v * math.pi
+		return Vector3.new(math.cos(a) * math.sin(b), math.cos(b), math.sin(a) * math.sin(b))
+	end
+	shapes.Rim = meshFrom(surface(120, 60, function(u, v) return ball(-u, v) end), true)
+	shapes.Halo = meshFrom(surface(120, 6, function(u, v)
+		local a, b = u * 2 * math.pi, v * 2 * math.pi
+		local r = 1 + 0.007 * math.cos(b)
+		return Vector3.new(math.cos(a) * r, 0.007 * math.sin(b), math.sin(a) * r)
+	end), true)
+	-- Spikes of light, thick near the middle and needle-thin at the tip.
+	local faces = {}
+	for _ = 1, 46 do
+		local d = g:NextUnitVector()
+		local side = d:Cross(Vector3.new(0.3, 1, 0.2)).Unit
+		local up, long, w = d:Cross(side), g:NextNumber(0.3, 1) , g:NextNumber(0.003, 0.009)
+		local ring = {}
+		for k = 0, 3 do ring[k] = d * 0.12 + (side * math.cos(k * math.pi / 2) + up * math.sin(k * math.pi / 2)) * w end
+		for k = 0, 3 do
+			table.insert(faces, { ring[k], ring[(k + 1) % 4], d * long })
+			table.insert(faces, { ring[(k + 1) % 4], ring[k], d * 0.02 })
+		end
+	end
+	shapes.Rays = meshFrom(faces)
+	print("Seer space shapes ready")
+end)
+
+-- Big standing things near the middle that the blast can break.
+local function targets()
+	local params = OverlapParams.new()
+	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { holder }
+	local list = {}
+	for _, p in workspace:GetPartBoundsInRadius(SPOT, 70, params) do
+		if p:IsA("Part") and p.Anchored and p.Size.Y > 7 and p.Size.Y < 80 and #list < 12 then table.insert(list, p) end
+	end
+	return list
+end
+
+function effects.supernova()
+	local C = SPOT + Vector3.new(0, 46, -20) -- where it all happens
+	local G = CFrame.new(SPOT + Vector3.new(0, 128, -170)) * CFrame.Angles(math.rad(38), 0, math.rad(-12)) -- the galaxy
+	local IGNITE, BURST, SPIN, FALL, SILENCE, BANG, DONE = 1.3, 2.8, 5.3, 7.3, 8.75, 9.2, 13.2
+	local middle = CFrame.new(C)
+	local core = anchor(middle)
+	local c = Instance.new("Attachment")
+	c.Parent = core
+	keep()
+
+	-- Where the player stands, and which way the show is from there.
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local P = if root then root.Position else SPOT + Vector3.new(0, 3, 45)
+	local flat = (SPOT - P) * Vector3.new(1, 0, 1)
+	local D = if flat.Magnitude > 2 then flat.Unit else -Vector3.zAxis
+	local R, Y = D:Cross(Vector3.yAxis), Vector3.yAxis
+
+	-- Shots
+	film(0, IGNITE, function(t)
+		return CFrame.lookAt(P - D * (13 - 3 * ease(t)) + R * 4 - Y * 1.6, P + D * 20 + Y * (13 + 9 * ease(t))), 74 - 6 * t
+	end)
+	film(IGNITE, BURST - IGNITE, function(t)
+		local a = math.rad(-38 + 30 * t)
+		return CFrame.lookAt(C - (D * math.cos(a) + R * math.sin(a)) * (66 - 20 * t) + Y * (13 - 8 * t), C - Y * 5), 58 - 10 * t ^ 3
+	end)
+	film(BURST, 0.95, function(t)
+		return CFrame.lookAt(P - D * 24 + R * 9 + Y * 2, C - Y * 10), 78 + 14 * ease(t)
+	end)
+	film(BURST + 0.95, SPIN - BURST - 0.95, function(t)
+		local k = ease(t)
+		local from = P - D * (9 + 62 * k) - R * (3 + 16 * k) + Y * (-1.4 + 17 * k)
+		return CFrame.lookAt(from, (P + D * 30 + Y * 22):Lerp(P + D * 90 + Y * 50, k)), 88 - 14 * k
+	end)
+	-- No cut from here to the black hole: one move that starts where the last shot ended.
+	film(SPIN, FALL - SPIN, function(t)
+		local k = ease(t)
+		local from = (P - D * 71 - R * 19 + Y * 15.6):Lerp(C - D * 128 + R * 26 + Y * 4, k)
+		return CFrame.lookAt(from, (P + D * 90 + Y * 50):Lerp(C, k)), 74 - 8 * k
+	end)
+	film(FALL, SILENCE - FALL, function(t)
+		return CFrame.lookAt(C - D * (128 - 74 * t ^ 2.2) + R * (26 - 20 * t) + Y * (4 - 10 * t), C), 66 + 16 * t ^ 3
+	end)
+	film(SILENCE, BANG + 2.5 - SILENCE, function(t)
+		local k = 1 - (1 - t) ^ 2.2
+		return CFrame.lookAt(P - D * (48 + 40 * k) + R * (22 + 12 * k) - Y * (1.9 - 0.9 * k), C + Y * (6 + 20 * k)), 84 - 6 * k -- low, so the floor line is thin
+	end)
+	anim(DONE - 0.4, 0.4, function(t) cover.BackgroundColor3, cover.BackgroundTransparency = Color3.new(0, 0, 0), 1 - t end)
+	film(BANG + 2.5, DONE - BANG - 2.5, function(t) -- what it did to the place
+		local k = ease(t)
+		return CFrame.lookAt(P - D * (21 + 7 * k) - R * (12 - 5 * k) + Y * (13 - 2 * k), SPOT + Y * (8 + 14 * k)), 76
+	end)
+	at(DONE, function() freeCamera() normalWorld() end)
+	anim(DONE + 0.03, 0.6, function(t) cover.BackgroundTransparency = ease(t) end)
+
+	-- 1. The sky goes dark and little stars come loose, winding inward faster and faster.
+	anim(0, 1.5, function(t)
+		grade.Brightness, grade.Saturation = -0.04 * t, 0.12 * t
+	end)
+	for i, colour in { "#ffffff", "#8ab8ff", "#ff9ae0" } do
+		for k = 0, 1 do
+			local tilt = middle * CFrame.Angles(i * 1.3 + k, k * 2, i * 0.7)
+			actor("Stars" .. i, colour, 0.12 * i + 0.75 * k, 2.35 - 0.2 * i, function(t)
+				return 105 * (1 - t ^ 2.6) + 3, tilt * CFrame.Angles(0, 6.5 * t ^ 2.6 + 0.4 * t, 0), math.clamp(1 - t * 6, 0, 1)
+			end)
+		end
+	end
+	burst(anchor(middle, Vector3.new(230, 90, 200)), { Texture = tex("Flash"), Count = 130, Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+		Lifetime = range(0.7, 2.2), Speed = range(0.5, 2), Brightness = 3, LightEmission = 1, Rotation = range(0, 0), Color = cs({ 0, "#a8c8ff" }, { 0.5, "#ffffff" }, { 1, "#ffb0e8" }),
+		Size = ns({ 0, 0 }, { 0.25, 1.9, 1.2 }, { 0.45, 0.9, 0.5 }, { 0.7, 2.1, 1.3 }, { 1, 0 }) })
+	light(SPOT + Y * 16, "#8a78ff", 2.6, 60, 0, IGNITE, function(t) return t end)
+	local shell = anchor(middle, Vector3.one * 110)
+	local pull = emitter(shell, { Texture = tex("Spark"), Rate = 230, Shape = Enum.ParticleEmitterShape.Sphere,
+		ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
+		Orientation = Enum.ParticleOrientation.VelocityParallel, Rotation = range(-90), Speed = range(52, 66), Lifetime = range(0.7, 0.8),
+		Size = ns({ 0, 0 }, { 0.5, 2.4, 1 }, { 1, 0.4 }), Brightness = 6, LightEmission = 1, Color = cs({ 0, "#7a58ff" }, { 0.6, "#8ad0ff" }, { 1, "#ffffff" }) })
+	pull.Enabled = true
+	at(1.9, function() pull.Enabled = false end)
+
+	-- Stones lift off the ground, hang in the void, and are the first things to fall in.
+	for i = 1, if #rockShapes > 0 then 46 else 0 do
+		local rock = rockShapes[rng:NextInteger(1, #rockShapes)]:Clone()
+		rock.Size *= 0.35 + 2.6 * rng:NextNumber() ^ 3
+		rock.Material, rock.CastShadow = Enum.Material.Slate, true
+		rock.Color = Color3.fromHSV(0.7, 0.12, rng:NextNumber(0.28, 0.5))
+		rock.Parent = holder
+		local a, out = rng:NextNumber(0, 2 * math.pi), rng:NextNumber(8, 62)
+		local start = Vector3.new(SPOT.X + math.cos(a) * out, -1.5, SPOT.Z + math.sin(a) * out)
+		local lift, axis, spin, wait = rng:NextNumber(5, 34), rng:NextUnitVector(), rng:NextNumber(0.4, 1.6), rng:NextNumber(0.3, 1.3)
+		local gone = FALL + 0.1 + out / 62 * 0.75
+		anim(wait, gone + 0.55 - wait, function(t)
+			local age = t * (gone + 0.55 - wait)
+			local up = lift * (1 - math.exp(-age * 0.75)) + 0.6 * math.sin(age * 1.2 + i)
+			local here = start + Y * up
+			local k = math.clamp((age + wait - gone) / 0.55, 0, 1) ^ 2
+			if k > 0 then
+				local arm = CFrame.Angles(0, k * 2.6, 0):VectorToWorldSpace(here - C) * (1 - k)
+				here = C + arm
+			end
+			rock.CFrame = CFrame.new(here) * CFrame.fromAxisAngle(axis, age * spin * (1 + k * 12))
+			if t >= 1 then rock:Destroy() end
+		end)
+	end
+
+	-- 2. One of them ignites. It breathes, swells, then is squeezed to a point.
+	local function sun(t) -- its radius
+		local grow = 1 - (1 - math.min(t / 0.3, 1)) ^ 3
+		return 9 * grow * (1 + 0.045 * math.sin(t * 34)) * (1 + 0.25 * t) * math.clamp((1 - t) / 0.17, 0, 1) ^ 0.6 + 0.5
+	end
+	local LIFE = BURST - IGNITE + 0.06
+	local faceA, faceB = board(middle, "Sun", 1.5, false, 0), board(middle, "Sun", 1.5, false, 1)
+	local orb = anchor(middle) -- solid middle, so nothing shows through
+	orb.Shape, orb.Material, orb.Color = Enum.PartType.Ball, Enum.Material.Neon, hex("#ff9a38")
+	anim(IGNITE, LIFE, function(t)
+		orb.Transparency = 0
+		orb.Size = Vector3.one * 1.8 * sun(t)
+		-- The picture sits just in front of the ball. Two moments of the same surface blend, so it boils.
+		local front = CFrame.new(C + (workspace.CurrentCamera.CFrame.Position - C).Unit * sun(t))
+		faceA.set(sun(t) * 2.15, 0, 0, front)
+		faceB.set(sun(t) * 2.16, 0.5 + 0.5 * math.cos(t * 11), 0, front)
+		if t >= 1 then orb:Destroy() faceA.part:Destroy() faceB.part:Destroy() end
+	end)
+	local corona = board(middle, "Glow", 1.8, false)
+	corona.tint("#ff9a40")
+	anim(IGNITE, LIFE, function(t)
+		corona.set(sun(t) * 8, 0.05, t * 40)
+		if t >= 1 then corona.part:Destroy() end
+	end)
+	at(IGNITE, function()
+		burst(c, { Texture = tex("Flash"), Lifetime = range(0.2), Brightness = 4, LightEmission = 1, ZOffset = 12, Rotation = range(0, 360),
+			Color = cs({ 0, "#ffd890" }, { 1, "#ff7a20" }), Size = ns({ 0, 20 }, { 0.3, 62 }, { 1, 30 }), Transparency = ns({ 0, 0 }, { 0.4, 0.3 }, { 1, 1 }) })
+		sparks(c, 80, cs({ 0, "#fffbe0" }, { 0.4, "#ffb040" }, { 1, "#ff3a60" }), 150, { SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.zero })
+		puffs({ "NebB" }, C, 12, 4, { LightEmission = 1, Brightness = 0.22, Lifetime = range(1.1, 1.4), Speed = range(1, 5), RotSpeed = range(-40, 40),
+			Color = cs({ 0, "#ffd8a0" }, { 1, "#ff8048" }), Size = ns({ 0, 18 }, { 0.4, 34, 5 }, { 1, 8 }), Transparency = ns({ 0, 0.3 }, { 0.8, 0.4 }, { 1, 1 }) })
+		punch(0, 2.6, 0.5)
+		anim(0, 0.3, function(t) cover.BackgroundColor3, cover.BackgroundTransparency = hex("#ff8a30"), 0.6 + 0.4 * t end)
+	end)
+	-- The star lights the arena from above.
+	for i = 1, 3 do
+		light(SPOT + Vector3.new(math.cos(i * 2.1) * 20, 18, math.sin(i * 2.1) * 20), "#ffb868", 7, 58, IGNITE, LIFE, function(t) return sun(t) / 11 end)
+	end
+	anim(IGNITE + 0.5, LIFE - 0.5, function(t) shake = 0.9 * t * t end)
+
+	-- 3. The void rushes out: a ball of night with a burning rim, past the camera and gone.
+	local swallowed = false
+	local night = anchor(middle)
+	night.Shape, night.Material, night.Color, night.Size = Enum.PartType.Ball, Enum.Material.Neon, hex("#07021a"), Vector3.one * 0.05
+	local function edge(t) return 10 + 330 * t ^ 1.7 end
+	anim(BURST, 0.75, function(t)
+		local r = edge(t)
+		night.Transparency = if swallowed then 1 else 0
+		night.Size = Vector3.one * math.min(r * 2, 2000)
+		if not swallowed and r > (workspace.CurrentCamera.CFrame.Position - C).Magnitude * 0.86 - 4 then
+			swallowed = true
+			voidWorld()
+			grade.Brightness, grade.Saturation, grade.TintColor = 0, 0.1, Color3.new(1, 1, 1)
+			anim(0, 0.45, function(k)
+				cover.BackgroundColor3, cover.BackgroundTransparency = hex("#fff0e0"):Lerp(hex("#5a18b0"), math.min(k * 3, 1)), math.clamp((k - 0.25) / 0.75, 0, 1) -- solid at first: a new sky takes a few frames to appear
+				blur.Size = 16 * die(k)
+			end)
+			punch(0, 5, 0.8)
+		end
+		if t >= 1 then night:Destroy() end
+	end)
+	for i, rim in { { "#ffffff", 1.012 }, { "#ff60d0", 1.024 }, { "#7a40ff", 1.045 } } do
+		actor("Rim", rim[1], BURST, 0.75, function(t) return edge(t) * rim[2], middle, if swallowed then 1 else ({ 0, 0.25, 0.5 })[i] end)
+	end
+	local inside = board(middle, "Galaxy", 4, false)
+	for i, torn in { { "Remnant", 3.1, "#ff9a50", 3 }, { "RemnantB", 3.5, "#ff50c8", 2.4 } } do -- the edge burns and tears as it runs
+		local fire = board(middle, torn[1], torn[4], false, i)
+		fire.tint(torn[3])
+		anim(BURST, 0.75, function(t)
+			fire.set(edge(t) * torn[2], if swallowed then 1 else 0, i * 90 + t * 60)
+			if t >= 1 then fire.part:Destroy() end
+		end)
+	end
+	at(BURST, function()
+		sparks(c, 150, cs({ 0, "#ffffff" }, { 0.5, "#a0d0ff" }, { 1, "#ff70d8" }), 420, { SpreadAngle = Vector2.new(180, 180), Lifetime = range(0.5, 1.1), Acceleration = Vector3.zero,
+			Size = ns({ 0, 3 }, { 0.4, 8, 3 }, { 1, 0 }) })
+	end)
+	anim(BURST, 0.75, function(t)
+		local r, eye = edge(t), workspace.CurrentCamera.CFrame.Position
+		inside.set(r * 1.95, if swallowed then 1 else 0, 30 + t * 50, CFrame.new(C + (eye - C).Unit * r * 1.15))
+		if t >= 1 then inside.part:Destroy() end
+	end)
+	for i = 1, 3 do -- stars carried on its skin
+		actor("Stars" .. i, "#ffffff", BURST, 0.75, function(t) return edge(t) * 1.04, middle * CFrame.Angles(i, i, 0), if swallowed then 1 else 0 end)
+	end
+
+	-- 4. The void: a galaxy turning over the player's head, everything drifting.
+	local OPEN = BURST + 0.45
+	local HANG = SILENCE - 0.15 - OPEN
+	local fallAt = (FALL - OPEN) / HANG
+	local spinAt = (SPIN - OPEN) / HANG
+	-- Size, place, turn, and how far each stage is. It hangs, spins faster and faster while it
+	-- squeezes into a white-hot disk (s), and that disk is what the black hole is born from (k).
+	local function galaxy(t)
+		local s = math.clamp((t - spinAt) / (fallAt - spinAt), 0, 1)
+		local k = math.clamp((t - fallAt) / (1 - fallAt), 0, 1)
+		local bloomIn = 1 - (1 - math.min(t / 0.3, 1)) ^ 4
+		return (0.35 + 0.65 * bloomIn) * (1 - 0.74 * s ^ 2.2) * (1 - k ^ 1.4), G:Lerp(middle * G.Rotation, ease(s)), t * 1.7 + 13 * s ^ 3 + 24 * k, s, k
+	end
+	local ember = board(middle, "Glow", 3, false) -- the core heating up, then swallowed by the hole
+	ember.tint("#ffd8b0")
+	anim(SPIN, FALL + 0.35 - SPIN, function(t)
+		local heat2 = math.min(t / 0.85, 1) ^ 3
+		local _, where = galaxy((SPIN + t * (FALL + 0.35 - SPIN) - OPEN) / HANG)
+		ember.set((20 + 150 * heat2) * (1 - math.clamp((t - 0.85) / 0.15, 0, 1) ^ 2), 1 - 0.85 * heat2, 0, where)
+		shake = 1.1 * heat2
+		if t >= 1 then ember.part:Destroy() end
+	end)
+	at(SPIN + 0.5, function() -- light dragged off the rim, tighter and faster toward the end
+		local wheel = anchor(middle * G.Rotation, Vector3.new(230, 4, 230))
+		local drag = emitter(wheel, { Texture = tex("Spark"), Rate = 150, Shape = Enum.ParticleEmitterShape.Cylinder, ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward,
+			ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, Orientation = Enum.ParticleOrientation.VelocityParallel, Rotation = range(-90), Speed = range(95, 170), Lifetime = range(0.45, 0.65),
+			Size = ns({ 0, 0 }, { 0.5, 5, 3 }, { 1, 0.5 }), Brightness = 5, LightEmission = 1, Color = cs({ 0, "#5a70ff" }, { 0.6, "#ff90dc" }, { 1, "#fff0d0" }) })
+		drag.Enabled = true
+		at(FALL - SPIN - 0.7, function() drag.Enabled = false end)
+		at(FALL - SPIN + 0.6, function() wheel:Destroy() end)
+	end)
+	for i, layer in { { "Galaxy", 470, 0, 0.05, 2.1 }, { "Galaxy", 440, 7, 0.6, 1.6 }, { "Galaxy", 440, -7, 0.6, 1.6 } } do
+		local disk = board(G, layer[1], layer[5], true)
+		anim(OPEN, HANG, function(t)
+			local scale, where, turn, s = galaxy(t)
+			disk.bright(layer[5] * (1 + 1.6 * s ^ 3))
+			disk.set(layer[2] * scale, 1 - (1 - layer[4]) * math.min(t * 7, 1), 0, where * CFrame.Angles(0, turn, 0) * CFrame.new(0, layer[3] * scale, 0))
+			if t >= 1 then disk.part:Destroy() end
+		end)
+	end
+	for name, colour in { ArmBlue = "#b8d4ff", ArmPink = "#ff6ab8", ArmGold = "#ffe0a0" } do
+		actor(name, colour, OPEN, HANG, function(t)
+			local scale, where, turn = galaxy(t)
+			return 235 * scale, where * CFrame.Angles(0, turn, 0), 1 - math.min(t * 7, 1)
+		end)
+	end
+	-- Stars at every depth around the player, so moving the camera moves them past each other.
+	for i, colour in { "#ffffff", "#a8c8ff", "#ffc0e8" } do
+		actor("Stars" .. i, colour, OPEN, HANG, function(t)
+			local _, _, _, s, k = galaxy(t)
+			return 190 * (1 - k ^ 2.2), CFrame.new((P + Y * 20):Lerp(C, k)) * CFrame.Angles(0.3 * i, 0.12 * t + 1.6 * s ^ 3 + 5 * k, 0), 0 -- the whole sky starts turning with it
+		end)
+	end
+	for i, colour in { "#6a9cff", "#ff80d8", "#8a70ff" } do
+		light(if i == 1 then P + Y * 12 - D * 8 else SPOT + R * (if i == 2 then -30 else 30) + Y * 22 + D * -14, colour, 3.2, 60, OPEN, SILENCE - OPEN, function(t) return math.min(t * 6, 1) end)
+	end
+	at(OPEN, function()
+		local wide = anchor(CFrame.new(P + D * 60 + Y * 50), Vector3.new(320, 90, 160))
+		local streaks = emitter(wide, { Texture = tex("Spark"), Rate = 5, Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+			EmissionDirection = Enum.NormalId.Bottom, Orientation = Enum.ParticleOrientation.VelocityParallel, Rotation = range(-90), Speed = range(130, 210), Lifetime = range(0.5, 0.9),
+			Acceleration = Vector3.new(160, 0, 0), Squash = ns({ 0, 1.2 }, { 1, 1.2 }), Size = ns({ 0, 0 }, { 0.3, 11 }, { 1, 0 }), Brightness = 7, LightEmission = 1,
+			Color = cs({ 0, "#ffffff" }, { 0.5, "#a8d8ff" }, { 1, "#ff80e0" }) })
+		streaks.Enabled = true
+		at(FALL - OPEN - 0.3, function() streaks.Enabled = false end)
+		at(FALL - OPEN + 1.5, function() wide:Destroy() end)
+		-- Gas hanging far out on both sides.
+		for i, side in { -1, 1, -1, 1 } do
+			puffs({ if i % 2 == 0 then "NebA" else "NebB" }, P + D * (80 + 40 * i) + R * side * (110 + 22 * i) + Y * (i * 16 - 34), Vector3.new(190, 60, 150), 6, {
+				Rotation = range(-20, 20), Squash = ns({ 0, -0.9, 0.5 }, { 1, -1.1, 0.5 }),
+				LightEmission = 1, Brightness = 0.15, Lifetime = range(FALL - OPEN + 1), Own = 0.85, RotSpeed = range(-4, 4), Speed = range(0.5, 2),
+				Color = cs({ 0, "#a088ff" }, { 1, "#ff80c8" }), Size = ns({ 0, 50, 10 }, { 1, 74, 10 }), Transparency = ns({ 0, 1 }, { 0.12, 0.6 }, { 0.85, 0.65 }, { 1, 1 }) })
+		end
+	end)
+	-- Rings of light spread over the nothing they are standing on.
+	for i = 0, 1 do
+		actor("Halo", "#9a78ff", OPEN + 0.2 + i * 1.05, 1.9, function(t)
+			return 2 + 44 * (1 - (1 - t) ^ 2), CFrame.new(P - Y * 2.9), 0.25 + 0.75 * t
+		end)
+	end
+
+	-- 5. A black hole opens in the middle and everything winds into it.
+	local hole = board(middle, "BlackHole", 1.7, false)
+	anim(FALL - 0.25, SILENCE - FALL + 0.25, function(t)
+		local grow = 1 - (1 - math.min(t / 0.45, 1)) ^ 3
+		local shut = 1 - math.clamp((t - 0.86) / 0.14, 0, 1) ^ 2
+		hole.set(165 * grow * (1 + 0.35 * t) * shut, 0, -14 + 5 * t)
+		if t >= 1 then hole.part:Destroy() end
+	end)
+	at(FALL, function()
+		local far2 = anchor(middle, Vector3.one * 170)
+		local rush = emitter(far2, { Texture = tex("Spark"), Rate = 170, Shape = Enum.ParticleEmitterShape.Sphere, ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward,
+			ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, Orientation = Enum.ParticleOrientation.VelocityParallel, Rotation = range(-90), Speed = range(150, 210),
+			Lifetime = range(0.38, 0.45), Size = ns({ 0, 0 }, { 0.5, 7, 2 }, { 1, 1 }), Brightness = 6, LightEmission = 1, Color = cs({ 0, "#8a58ff" }, { 0.6, "#ff88d0" }, { 1, "#ffffff" }) })
+		rush.Enabled = true
+		at(SILENCE - FALL - 0.35, function() rush.Enabled = false end)
+		at(2, function() far2:Destroy() end)
+	end)
+	anim(FALL, SILENCE - FALL, function(t)
+		shake = 1.8 * t ^ 2
+		Lighting.ExposureCompensation = 0.25 - 1.5 * t ^ 3
+	end)
+
+	-- 6. Nothing. One point of light, for just under half a second.
+	at(SILENCE, function()
+		shake = 0
+		cover.BackgroundColor3, cover.BackgroundTransparency = Color3.new(0, 0, 0), 0
+		dot.Visible = true
+		deepWorld()
+	end)
+	anim(SILENCE, BANG - SILENCE, function(t)
+		local where = workspace.CurrentCamera:WorldToViewportPoint(C)
+		dot.Position = UDim2.fromOffset(where.X, where.Y)
+		dot.Size = UDim2.fromOffset(3 + 3 * t + 26 * t ^ 14, 3 + 3 * t + 26 * t ^ 14)
+	end)
+
+	-- Break the arena in the quiet part, so the pieces are ready when the light comes.
+	local broken = {}
+	at(OPEN + 0.3, function()
+		for _, part in targets() do
+			local cf = CFrame.new(part.Position + part.CFrame.YVector * part.Size.Y * rng:NextNumber(0.02, 0.26)) * CFrame.Angles(rng:NextNumber(-0.5, 0.5), rng:NextNumber(0, 6), rng:NextNumber(-0.5, 0.5))
+			broken[part] = cf
+			task.spawn(carve, cf, part)
+		end
+	end)
+
+	-- 7. The supernova.
+	at(BANG, function()
+		dot.Visible = false
+		grade.Brightness, grade.Saturation, grade.TintColor = 0, 0.22, Color3.new(1, 1, 1)
+		anim(0, 0.24, function(t) cover.BackgroundColor3, cover.BackgroundTransparency = if t < 0.4 then hex("#ffffff") else hex("#0a0218"), if t < 0.4 then 0 else 0.45 + 0.55 * (t - 0.4) / 0.6 end)
+		anim(0.1, 4.6, function(t) grade.Contrast, grade.Saturation = 0.2 * (1 - t), 0.4 * (1 - t) end)
+		anim(0, 0.5, function(t) blur.Size = 14 * die(t) end)
+		punch(0, 8, 2.4)
+		-- White-hot heart that cools through gold and rose.
+		local heart = anchor(middle)
+		heart.Shape, heart.Material = Enum.PartType.Ball, Enum.Material.Neon
+		anim(0, 0.32, function(t)
+			heart.Transparency, heart.Color = t ^ 1.5, hex("#ffffff"):Lerp(hex("#ffb870"), t)
+			heart.Size = Vector3.one * (10 + 34 * (1 - (1 - t) ^ 4)) * (1 - 0.6 * t ^ 2)
+			if t >= 1 then heart:Destroy() end
+		end)
+		local glow = board(middle, "Glow", 1.6, false)
+		glow.tint("#ffb050")
+		anim(0, 1.1, function(t)
+			glow.set(110 + 110 * (1 - (1 - t) ^ 3), 0.1 + 0.9 * math.min(t * 7, 1) ^ 0.5 * (0.85 + 0.15 * t), 0)
+			if t >= 1 then glow.part:Destroy() end
+		end)
+		-- Spikes of light, two sets turning against each other.
+		for i, colour in { "#fff4e0", "#ff7ad0", "#70c8ff" } do
+			actor("Rays", colour, 0.02 * i, 0.2 + 0.07 * i, function(t)
+				return 50 + 120 * (1 - (1 - t) ^ 4), middle * CFrame.Angles(i, i * 2 + 0.3 * t, i), 0.05 + 0.95 * t ^ 1.6
+			end)
+		end
+		-- Shock fronts: soft and torn, tilted different ways, gone almost at once.
+		for i, ring in { { 520, 0.42, 0.14, 0, 2.2, "#8fe0ff" }, { 420, 0.4, -0.6, 0.9, 1.8, "#ff70d8" } } do
+			local front = board(middle, "Ring", ring[5], true)
+			front.tint(ring[6])
+			anim(0.05 * i, ring[2], function(t)
+				front.set(20 + ring[1] * (1 - (1 - t) ^ 2.4), 0.6 + 0.4 * t, 0, middle * CFrame.Angles(ring[3], t, ring[4]))
+				if t >= 1 then front.part:Destroy() end
+			end)
+		end
+		-- The remnant: nested shells of glowing threads.
+		for i, s in { { 1, 240, 1, 0, "RemnantB", 1.2 }, { 1, 430, 1.2, 70, "Remnant", 1.35 }, { 2, 340, 1, 200, "RemnantB", 1.5 }, { 2, 560, 1.2, 160, "Remnant", 1.5 }, { 1, 620, 0.9, 20, "RemnantB", 1.6 } } do
+			local shellPic = board(middle, s[5], s[3], false, s[1])
+			shellPic.tint(({ "#ffe89a", "#ffc8a0", "#ffa8f0", "#c8f0ff", "#ffc0e0" })[i]) -- a light wash: a strong one kills every other colour
+			anim(0.03 * i, 3.7 + 0.35 * i, function(t)
+				local size = s[2] * (0.12 + 0.88 * (1 - (1 - t) ^ 8)) * (1 + 0.16 * t)
+				-- Drift back behind the arena (growing to match), so the ruins stand in front of the gas.
+				local back = ease(math.clamp((t - 0.06) / 0.4, 0, 1))
+				size *= 1 + 1.15 * back
+				shellPic.bright(s[3] + 0.35 + 1.6 * (1 - t) ^ 50) -- white-hot first, then its own colours
+				-- It climbs as it grows, so the floor never slices through its middle.
+				shellPic.set(size, 0.08 + 0.92 * t ^ 2.1, s[4] + 9 * t, middle * CFrame.new((i - 2) * 5, size * 0.12 + (i % 2) * 8 - 4, 0) + D * (170 * back + 9 * i), s[6]) -- always small in front of large, or a layer pops through
+				if t >= 1 then shellPic.part:Destroy() end
+			end)
+		end
+		for _, cloud in {
+			{ "NebA", "#ff9ae0", "#7a50ff", 20, 150 }, { "NebB", "#ffe0a8", "#ff5a50", 10, 130 },
+			{ "NebA", "#80d8ff", "#3060ff", 18, 190 }, { "NebB", "#a8ffe8", "#20a8c8", 10, 215 },
+		} do
+			puffs({ cloud[1] }, C, 16, cloud[4] // 4, { ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, -- a hollow shell: piled up in the middle they only make white
+				 ShapePartial = 0.62, LightEmission = 1, Brightness = 0.2, Lifetime = range(2, 3.4), Speed = range(cloud[5] * 0.75, cloud[5] * 1.15), Drag = 1.9,
+				Rotation = range(0, 360), Squash = ns({ 0, 0, 1 }, { 1, 0.2, 1.2 }), RotSpeed = range(-14, 14), Color = cs({ 0, "#ffffff" }, { 0.05, cloud[2] }, { 1, cloud[3] }),
+				Size = ns({ 0, 14 }, { 0.18, 50, 14 }, { 1, 84, 20 }), Acceleration = Vector3.new(0, 12, 0), Transparency = ns({ 0, 0.1 }, { 0.3, 0.45 }, { 0.7, 0.65 }, { 1, 1 }) })
+		end
+		-- Stars thrown out in every direction, in every colour.
+		for i, colour in { "#ffffff", "#ff8ad8", "#80d0ff" } do
+			for k = 0, 1 do
+				actor("Stars" .. i, if k == 0 then colour else ({ "#ffd080", "#b080ff", "#ffffff" })[i], 0.04 * i, 3 + k * 1.6, function(t)
+					return 8 + (150 + 75 * k) * (1 - (1 - t) ^ 3.5), middle * CFrame.Angles(i + k, 0.35 * t + i, k), t ^ 2.5
+				end)
+			end
+		end
+		sparks(c, 230, cs({ 0, "#ffffff" }, { 0.25, "#ffd890" }, { 0.55, "#ff5ac0" }, { 1, "#5030ff" }), 330, { SpreadAngle = Vector2.new(180, 180), Lifetime = range(0.7, 2.4), Drag = 2.6,
+			Acceleration = Vector3.new(0, -16, 0), Size = ns({ 0, 9, 4 }, { 0.5, 4.5, 2 }, { 1, 0 }) })
+		-- Its light washes over the whole map and changes colour as it cools.
+		local before = { Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation }
+		anim(0, 4.4, function(t)
+			local hue = if t < 0.12 then hex("#ffffff"):Lerp(hex("#ff9ad8"), t / 0.12) elseif t < 0.45 then hex("#ff9ad8"):Lerp(hex("#8a60ff"), (t - 0.12) / 0.33) else hex("#8a60ff")
+			local left = (1 - t) ^ 1.2
+			Lighting.Ambient = before[1]:Lerp(hue, left)
+			Lighting.OutdoorAmbient = before[2]:Lerp(hue, left)
+			Lighting.ExposureCompensation = before[3] + 0.45 * left
+		end)
+		for i, colour in { "#ffb0e8", "#80c0ff", "#ffc080", "#b070ff" } do
+			local a = i * math.pi / 2 + 0.6
+			light(SPOT + Vector3.new(math.cos(a) * 24, 15, math.sin(a) * 24), colour, 5, 60, 0.03, 3.4, die)
+		end
+		for i, colour in { "#ff90d0", "#ffb070", "#90a0ff" } do -- the glowing sky still lights the ruins in the last shot
+			light(SPOT + Vector3.new(math.cos(i * 2.1) * 26, 20, math.sin(i * 2.1) * 26), colour, 4, 60, 2.2, 2.4, function(t) return math.min(t * 8, 1) * (1 - t) ^ 0.7 end)
+		end
+		-- And its force reaches the ground.
+		for part, cf in broken do -- pillars split at once
+			local ready = carved[part]
+			if ready and ready.piece and ready.key == `{cf} {part.CFrame} {part.Size}` then
+				at(0.1, function() split(part, ready, 6) end)
+			end
+		end
+		for _, p in saved.floor do show(p, 0) end -- under the white frame, so nobody sees it return
+		for i, wash in { { "RemnantB", 460, "#ff90e0", 1.3 } } do -- the sky's colours lying on the ground
+			local pool = board(CFrame.new(SPOT.X, 0.12 + 0.06 * i, SPOT.Z) * CFrame.Angles(0, wash[4], 0), wash[1], 0.9, true, i)
+			pool.tint(wash[3])
+			anim(0, 2.6, function(t)
+				pool.set(wash[2] * (0.1 + 0.9 * (1 - (1 - t) ^ 6)), 0.5 + 0.5 * t ^ 1.6)
+				if t >= 1 then pool.part:Destroy() end
+			end)
+		end
+		-- A wall of dust races out along the ground, lit by the blast behind it.
+		for i = 1, 12 do
+			local a = i / 12 * 2 * math.pi
+			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+			burst(anchor(CFrame.lookAlong(SPOT + dir * 16 + Y * 5, dir), Vector3.new(16, 5, 4)), with(sheet(if i % 2 == 0 then "SmokeA" else "SmokeB"), {
+				Count = 9, Shape = Enum.ParticleEmitterShape.Box, EmissionDirection = Enum.NormalId.Front, SpreadAngle = Vector2.new(5, 16), Speed = range(38, 92), Drag = 1.1,
+				Lifetime = range(2.6, 4), Acceleration = Vector3.new(0, 1.5, 0), Rotation = range(-24, 24), RotSpeed = range(-9, 9), ZOffset = 10, LightInfluence = 0.25, LightEmission = 0.12, Brightness = 1.3,
+				Color = cs({ 0, "#ffe0d0" }, { 0.12, "#ff90c0" }, { 0.45, "#a058c8" }, { 1, "#3a2470" }), Size = ns({ 0, 6 }, { 0.2, 20, 5 }, { 1, 40, 8 }),
+				Transparency = ns({ 0, 0.2 }, { 0.35, 0.4 }, { 0.7, 0.65 }, { 1, 1 }) }))
+		end
+		-- Glowing haze over the horizon, pulled toward the camera so the floor cannot slice it.
+		for i, colour in { "#ff70c8", "#7a60ff" } do
+			burst(anchor(CFrame.lookAlong(P + D * (270 + 30 * i) + Y * 3, D), Vector3.new(760, 6, 20)), { Texture = tex("Glow"), Count = 26, Shape = Enum.ParticleEmitterShape.Box,
+				ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Lifetime = range(3.6, 4.2), Speed = range(0, 3), ZOffset = 120, Brightness = 0.6, LightEmission = 0.8, Rotation = range(0),
+				Color = cs({ 0, colour }, { 1, colour }), Squash = ns({ 0, -1 }, { 1, -1 }), Size = ns({ 0, 40 }, { 0.2, 80, 15 }, { 1, 95, 15 }),
+				Transparency = ns({ 0, 1 }, { 0.12, 0.72 }, { 0.7, 0.78 }, { 1, 1 }) })
+		end
+		at(0.4, function()
+			rocks(SPOT, 54, 62, hex("#ff9ae8"), 4)
+			local floor = anchor(CFrame.new(SPOT + Vector3.new(0, 0.15, 0)))
+			local f = Instance.new("Attachment")
+			f.Parent = floor
+			punch(0, 3, 0.7)
+			ground(f, "Glow", ns({ 0, 60 }, { 0.3, 330 }, { 1, 400 }), 3.2, cs({ 0, "#ffd0f0" }, { 0.3, "#ff70d0" }, { 1, "#5048ff" }),
+				{ Brightness = 0.7, LightEmission = 1, Transparency = ns({ 0, 1 }, { 0.15, 0.3 }, { 0.5, 0.6 }, { 1, 1 }) })
+			ground(f, "Scorch", ns({ 0, 92 }, { 1, 92 }), 5, cs({ 0, "#000000" }, { 1, "#000000" }),
+				{ ZOffset = 0.2, Transparency = ns({ 0, 1 }, { 0.1, 0.45 }, { 0.7, 0.55 }, { 1, 1 }) })
+			for i = 1, 7 do
+				local a = i / 7 * 2 * math.pi + rng:NextNumber(-0.25, 0.25)
+				local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+				local from = SPOT * Vector3.new(1, 0, 1) + dir * rng:NextNumber(3, 7)
+				-- Jagged: three legs that change direction and get thinner outward.
+				for leg = 1, 3 do
+					local turn = CFrame.Angles(0, rng:NextNumber(0.2, 0.55) * (if (leg + i) % 2 == 0 then 1 else -1), 0)
+					local to = from + turn:VectorToWorldSpace(dir) * rng:NextNumber(8, 16)
+					gash(from - (to - from).Unit * 0.7, to, Y, 3.6 / leg ^ 0.7, 0.02 * i + 0.05 * leg, 7.5)
+					from = to
+				end
+			end
+		end)
+		-- What is left: warm dust sinking slowly through the air.
+		at(0.9, function()
+			burst(anchor(CFrame.new(SPOT + Vector3.new(0, 42, 0)), Vector3.new(170, 60, 150)), { Texture = tex("Glow"), Count = 220, Shape = Enum.ParticleEmitterShape.Box,
+				ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Lifetime = range(2.5, 4.4), Speed = range(1, 4), Acceleration = Vector3.new(0.6, -4, 0), Brightness = 4, LightEmission = 1,
+				Color = cs({ 0, "#ffe0b0" }, { 0.5, "#ff90dc" }, { 1, "#7088ff" }), Size = ns({ 0, 0 }, { 0.15, 0.55, 0.35 }, { 0.8, 0.4, 0.25 }, { 1, 0 }) })
+		end)
+	end)
+	at(DONE + 0.7, clearNova)
+	at(DONE + 5, function() holder:ClearAllChildren() end)
+end
+
 -- Playing and controls ------------------------------------------------------
 local wanted = 1
-local function play(name)
+local function stop()
 	table.clear(jobs)
 	table.clear(sims)
+	clearNova()
 	for part in table.clone(hidden) do show(part, 0) end
 	holder:ClearAllChildren()
 	shake, blur.Size = 0, 0
 	grade.Brightness, grade.Contrast, grade.Saturation, grade.TintColor = 0, 0, 0, Color3.new(1, 1, 1)
 	workspace.CurrentCamera.FieldOfView = 70
 	setSpeed(wanted)
+	run = 0
+end
+local function play(name)
+	stop()
 	run = now
 	effects[name]()
 end
@@ -926,11 +1632,27 @@ end
 control(1, Enum.KeyCode.One, "Explosion", "#ffa850", function() play("explosion") end)
 control(2, Enum.KeyCode.Two, "Arcane", "#7ab4ff", function() play("arcane") end)
 control(3, Enum.KeyCode.Three, "Slash", "#cc90ff", function() play("slash") end)
-control(4, Enum.KeyCode.Four, "Slow-mo: off", "#d8dce8", function(b)
+control(4, Enum.KeyCode.Four, "Supernova", "#ff8ad8", function() play("supernova") end)
+control(5, Enum.KeyCode.Five, "Slow-mo: off", "#d8dce8", function(b)
 	wanted = if wanted == 1 then SLOW else 1
-	b.Text = if wanted == 1 then "4  Slow-mo: off" else "4  Slow-mo: on"
+	b.Text = if wanted == 1 then "5  Slow-mo: off" else "5  Slow-mo: on"
 	setSpeed(wanted)
 end)
+control(6, Enum.KeyCode.Six, "Camera: film", "#d8dce8", function(b)
+	cinematic = not cinematic
+	b.Text = if cinematic then "6  Camera: film" else "6  Camera: free"
+	if not cinematic then freeCamera() end
+end)
+-- While a film plays the buttons make way for one: Skip.
+local skip = Instance.new("TextButton")
+skip.AnchorPoint, skip.Position, skip.Size = Vector2.new(1, 1), UDim2.new(1, -24, 1, -24), UDim2.fromOffset(110, 44)
+skip.BackgroundColor3, skip.BackgroundTransparency = Color3.fromRGB(18, 20, 30), 0.45
+skip.Font, skip.TextSize, skip.TextColor3, skip.Text, skip.Visible = Enum.Font.GothamBold, 17, hex("#ffffff"), "Skip", false
+Instance.new("UICorner", skip).CornerRadius = UDim.new(0, 10)
+skip.Parent = gui
+skip.Activated:Connect(stop)
+RunService.RenderStepped:Connect(function() bar.Visible, skip.Visible = shot == nil, shot ~= nil end)
 context.Parent = ReplicatedStorage
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+overlay.Parent = gui.Parent
 print("Seer showcase ready")

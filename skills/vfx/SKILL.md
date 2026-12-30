@@ -12,11 +12,13 @@ style, and how to pick a target. `SK` is this folder.
 
 1. **Know the game, then the scale** (`art-direction`): its genre and mood, how grand this
    moment should feel in it, and where the player sees it from. That sets size, palette and timing.
+   Then name the feeling it should give the player and the people around them.
 2. **Pick the target.** Given a clip: `python SK/scripts/clip_frames.py`, then
    `references/vfx-reference.md`.
 3. **Plan the layers** before building, starting from the one frame people would
    screenshot: build-up, flash, body, secondary,
-   smoke or residue. Mark what is dark, not only what glows.
+   smoke or residue. Mark what is dark, not only what glows. Then list the **extras** nobody
+   asked for (`art-direction`): rising wisps, stray strokes, floor light, drifting sparks.
 4. **Plan how it touches the world** (next section). Do this before textures: it often
    decides where the effect happens and what the best frame is.
 5. **Make the textures.** Render the body layers in Blender (below). Draw simple
@@ -54,6 +56,31 @@ top of the game. Answer each row before building, even if the answer is "nothing
 - **Go all the way through.** A blade that passes through a pillar cuts every side of it,
   with real depth. A mark on part of one face looks like a sticker.
 - **Clean up.** Marks have no collision and a limit on how many exist at once.
+
+### Should this be distorting anything you see? Yes or no.
+
+Ask it for every effect and write the answer down. If no, move on. If yes:
+
+| Cause | What the view does |
+|---|---|
+| **Heat** | the air above and behind it wobbles and rises |
+| **A cut through space** | the view splits, shifts or changes colour along the slash line, then snaps shut |
+| **Speed** | things around the mover stretch and smear along the path |
+| **Gravity** | light and objects curve toward the middle, as around the black hole |
+| **Shockwave** | a thin ring bends the view as it passes, for a moment |
+
+Roblox has no custom shaders, so nothing there truly bends the screen. What to use instead:
+
+- **A window, not a warp:** fill the cut with a dark or recoloured picture that has a hard, thin
+  bright edge. The clip in `vfx-style-ink-and-light.md` sells its cuts this way.
+- **Bake it:** bend the picture itself before it goes in, as `render_blackhole.py` does.
+- **Move the real things:** stretch, shift or bend nearby stones, stars and sparks along the pull.
+- **Use the camera:** a quick field-of-view kick, short blur and speed lines for speed.
+- **Glass parts did not work** when tested: no visible bending, and every particle behind the
+  glass disappeared.
+
+Unity and Unreal can bend the view live with a distortion shader. Keep it brief everywhere, and
+never over something the player must aim at.
 
 ### Is it destructive to the map?
 
@@ -95,6 +122,18 @@ blender -b --factory-startup -P SK/scripts/render_fx.py -- <effect> --out <folde
 | `slash` | a crescent that sweeps and tears | swings, claws, wind cuts |
 | `firepuff` | one rolling fire billow | explosions built from 20-40 small puffs |
 | `smokepuff` | one lit smoke billow | smoke, dust, aftermath |
+| `nebula` | layered shells of glowing threads | supernovas, magic gas, space clouds |
+| `star` | the boiling face of a sun (`--grid 2`) | suns, plasma orbs |
+
+Two more scripts draw whole scenes:
+
+| Script | Makes |
+|---|---|
+| `render_sky.py` (run in Blender) | six seamless space sky faces; `--galaxy` makes a spiral galaxy picture instead |
+| `render_blackhole.py` (plain Python) | a black hole with truly bent light |
+
+`--cutout` on `render_fx.py` also saves a version with real transparency. BillboardGuis and
+SurfaceGuis need it: an additive sheet shows there as a black square.
 
 - `--palette "#dark,#middle,#hot"`, `--seed N`, `--grid 2|4|8`, `--name`, `--blend`
   (also saves the .blend). For the explosion, `--resolution 64 --samples 24` is a
@@ -108,13 +147,30 @@ blender -b --factory-startup -P SK/scripts/render_fx.py -- <effect> --out <folde
 
 ## A worked example to start from
 
-`templates/Showcase.client.luau` plays three complete effects with keys and slow
+`templates/Showcase.client.luau` plays four complete effects with keys and slow
 motion: build-up, impact frames, lights with shadows, debris, shake and aftermath,
 all on one clock. Read it before building a big effect, and use it as the user's test
 range. It also builds jagged
 rocks, twisting ribbons and a blade as meshes while the game loads, with no uploads.
 `scripts/layer_textures.py` draws its glow, flash, spark, ring, dust, scorch
 and magic circle.
+
+### Cinematic moves
+
+`effects.supernova` in the showcase is the pattern to copy for a domain expansion, an ultimate
+or any move that takes over the world. About 13 seconds: gather, ignite, void, black hole,
+silence, blast, ruins.
+
+- **One shot per beat** (`film`), each with one subject. Give a Skip button and a free camera.
+- **Save the world first, always put it back** (`keep`, `normalWorld`, `clearNova`): sky, light,
+  floor, camera. Test by starting another effect halfway and by skipping.
+- **Every stage grows out of the last one.** Something from the old stage must turn into the new
+  one: the galaxy spins faster, squeezes to a white-hot core, and the black hole opens inside
+  that core, in one camera move. If one thing fades out while another fades in, it is not a
+  transition. `galaxy()` in the showcase drives both sides from one clock.
+- **Hide a sky swap** behind a flash, a cut to black, or something passing the camera.
+- **Silence before the biggest hit.** Under half a second of black with one point of light.
+- **The finale must beat the middle.** Put the two frames side by side before calling it done.
 
 ## References
 
@@ -129,6 +185,7 @@ and magic circle.
 | `references/vfx-mesh-shapes.md` | crescents, shockwaves, domes as meshes |
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
 | `references/vfx-reference.md` | matching a reference clip |
+| `references/vfx-style-ink-and-light.md` | slashes, flurries, sword skills, or anything that feels plain: black shapes against white-hot light, freeze frames, unlike strokes |
 
 ## Rules
 

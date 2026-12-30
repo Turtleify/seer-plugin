@@ -104,3 +104,66 @@ The user wanted deep, temporary cuts through all of it, without the pillar falli
 **How to apply:** carve the real shape for a few seconds (`carve` in the showcase): a slit
 through every side, broken edges, a burning core that holds it up, and light spilling out.
 Then heal it. Decide how destructive the move is to the map before building it.
+
+## Watch the whole thing at full speed, and let someone else judge it
+
+**Why:** on the supernova every still looked good, but the video showed an empty opening and
+two seconds of plain white. A fresh reviewer then failed it: the finale was weaker than the
+middle. Moving the blast into the void was the biggest improvement of the whole effect.
+
+**How to apply:** record it, cut a sheet at 4 frames a second, then give only the frames and
+the brief to a new subagent. Fix its top flaws and send it back to a new one.
+
+## Additive layers pile up to white
+
+**Why:** 70 glowing puffs from one point made a white blob that hid every colour.
+
+**How to apply:** spawn them on the surface of a shell, use few, keep Brightness near 0.2, and
+let one or two alpha-blended pictures carry the colour. Fix which layer is in front, or the
+colours change from one run to the next.
+
+## Big camera-facing sprites are sliced by the floor
+
+**Why:** each gas cloud ended in a hard line, which together looked like broken blocks.
+
+**How to apply:** hide the floor while they are thick, drift them behind the scene, or keep
+the camera close to the ground. Do not cover the cut with more sprites.
+
+## A Roblox sky: how the faces and brightness really work
+
+**Why:** measured with labelled faces. `SkyboxRt` is toward -X and `SkyboxLf` toward +X. The
+top of Up points to +X and the top of Dn to -X. A sky dims at night and Atmosphere hides its
+lower half.
+
+**How to apply:** `render_sky.py` already does the faces. For full strength set ClockTime 12 and
+take Atmosphere out; use a night time on purpose for a dim starry backdrop.
+
+## Uniform bright lines look like plastic hoops or lasers
+
+**Why:** neon rings, orbit lines and straight ground cracks all read as computer drawings.
+
+**How to apply:** use soft pictures for shock fronts and end them within half a second. Break
+cracks into legs that turn and get thinner.
+
+## A finale needs ground under it, lit by it
+
+**Why:** the supernova over a floor that stayed black, then faded in late, looked like
+wallpaper behind a slab.
+
+**How to apply:** bring the floor back under the white frame. Lay a faint copy of the blast's
+own picture flat on it, put soft haze over the horizon, and light the ruins in the last shot.
+
+## Tint a colourful picture lightly
+
+**Why:** strong tints on a rainbow picture multiplied its other colours to black, and the
+"very colorful" blast turned blue.
+
+**How to apply:** tint with pale colours only, and put layers in a fixed order from small in
+front to large behind, or one pops through another partway.
+
+## A new sky takes a few frames to appear
+
+**Why:** for one frame the game showed a plain blue daytime sky in the middle of the void.
+
+**How to apply:** hold a solid cover for about a tenth of a second when swapping skies. Check
+transitions at 30 frames a second, since a sheet at 4 a second skips right past this.

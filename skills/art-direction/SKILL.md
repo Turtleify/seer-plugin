@@ -60,6 +60,33 @@ Small is not low effort: a small effect gets the same care in less time and spac
 If the scale is unclear and the answer changes the work, ask. The quality bar in the
 user's lessons is the **minimum** at every scale.
 
+## How should it make people feel?
+
+Decide this before any shape or colour, in one sentence for each:
+
+- **The player using it:** powerful, precise, untouchable, lucky, calm?
+- **The player it happens to:** dread, shock, "I have to dodge that"?
+- **Everyone watching:** awe, envy, laughter?
+
+Then let it steer choices. Dread wants darkness, slowness and silence; power wants weight and a
+hit that changes the screen; speed wants many different sharp shapes and no lingering.
+If a layer does not serve the feeling, change it or cut it.
+
+## The request is the starting point, not the finish line
+
+What the user describes is the meat and potatoes. Always bring sides and dessert too: things
+they did not ask for that make it feel alive. Building exactly the words, and nothing else,
+counts as unfinished.
+
+- **Keep every guideline they gave.** Extras support the main idea and never replace it, hide it
+  or change how the game plays.
+- **Add at least three extras** for a medium effect or bigger, and one for a small one: a secondary
+  motion, a contrast (dark shapes among the light), something left drifting after it ends.
+- **Make variety real.** Three slashes are three different drawings, not one copied three times.
+- **Never cheap out on a texture.** No default particle, no stretched low-resolution picture, no
+  placeholder left in. If one layer is weaker than the rest, redo that layer.
+- **Say what you added**, in a line, so the user can keep it or drop it.
+
 ## Before making anything
 
 1. **Read the lessons.** `~/.seer/lessons.md` if it exists: what this user has

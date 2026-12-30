@@ -30,7 +30,17 @@ Answer each with something visible in the frame, never a plain yes.
    - Is it **as destructive as this move should be** (the levels in the `vfx` skill)?
    - Does everything still stand, collide and play the same, and heal without a pop?
      Interrupt it and replay it: is the map whole again?
-9. **What is the one frame people would screenshot?** Find it. If there is none,
+9. **What does it make the player feel?** Name it, for the user of the move and for the one it hits.
+   Does the picture give that feeling with nothing explained?
+10. **What is extra?** Point to at least three things beyond the literal request. Hide the main
+    shape: is anything still worth looking at? Are repeated strokes different drawings?
+11. **Does each part flow into the next?** Capture every change of stage at 30 frames a second.
+    For each, say what from the old stage becomes the new one. A plain cross-fade, a pop, or a
+    cut that hides nothing fails.
+12. **Should this be distorting anything you see? Yes or no.** Heat, a cut through space, speed,
+    gravity and shockwaves usually say yes. If yes, point to where it shows. If it does not, that
+    is a flaw to fix.
+13. **What is the one frame people would screenshot?** Find it. If there is none,
    design one and build the timing around it.
 
 ## Where the lift comes from
@@ -73,6 +83,8 @@ Add these to the table in `SKILL.md`:
 | Light | Does it light its surroundings and cast or deepen shadow? | |
 | Surface | Do the layers flow, tear or burn, rather than just fade? | |
 | World | Does it damage what it touches, fully and with depth, at the right level, then heal? | |
+| Flow | Does every stage grow out of the one before it, with no pop or gap? | |
+| Extras | Is there life beyond the main shape, with real variety and no cheap texture? | |
 | Cinema | Build-up, hold, hit and aftermath, with one frame worth a screenshot? | |
 
 **An ultimate or showcase effect passes** with nothing below 4 and a 5 in Appeal or
