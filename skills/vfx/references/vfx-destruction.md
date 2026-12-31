@@ -99,3 +99,30 @@ This shows the thinking. Do not reuse the result.
   as big as houses, pillars melted to a slope. No other effect leaves any of those.
 - **What only showed up in the game:** the walls faced the wrong way, the ring floated 45 studs
   up, and the last shot was too dark. A picture from the player's height caught all three.
+
+## Levels: is it destructive to the map?
+
+**Damage must make sense for its cause, match the effect's size, and belong to this effect only.**
+
+Decide the level on purpose, and say it to the user in one line. Take it from the move's scale
+and what the game needs, and ask when it would change how the game plays.
+
+| Level | What happens | Use for |
+|---|---|---|
+| **0 None** | light, dust, wind only | small hits, pickups, anything seen constantly |
+| **1 Surface** | scorch, scratch, crack, ball mark | medium hits |
+| **2 Deep, temporary** | real cuts, craters and missing chunks that heal in 4-8 s | big moves (the usual choice) |
+| **3 Broken, temporary** | pieces fall, then rebuild | cinematic moves, only if the user wants it |
+| **4 Permanent** | the map stays broken for the round | only when the game is designed around it |
+
+- **Levels 0-3 are drawn on each client.** The real part keeps its collision, so players
+  never fall through a hole or lose cover. Level 4 is a gameplay system: the server owns it.
+- **Keep it standing** unless the user asked for collapse: leave a core inside a deep cut.
+- **Material decides the damage.** Stone chips and chars, wood splinters, metal glows and
+  bends, glass shatters, grass and dirt throw up clods.
+- **Say what cannot be damaged:** spawns, goals, court lines, UI signs, other players.
+- **Plan the repair too.** It heals visibly (fades or grows back), never pops, and goes back
+  to normal if the effect is interrupted or played again.
+- **In Roblox,** `GeometryService:SubtractAsync` on the client can remove any shape you design
+  from a real part, prepared during the wind-up. Nine pillars took under 0.2 s on a PC. It
+  handles anchored Parts up to 80 studs; anything else falls back to a surface mark.

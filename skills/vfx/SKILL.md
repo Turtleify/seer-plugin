@@ -137,61 +137,11 @@ top of the game. Answer each row before building, even if the answer is "nothing
   with real depth. A mark on part of one face looks like a sticker.
 - **Clean up.** Marks have no collision and a limit on how many exist at once.
 
-### Should this be distorting anything you see? Yes or no.
+### Two questions, a yes or no each, for every effect
 
-Ask it for every effect and write the answer down. If no, move on. If yes:
-
-| Cause | What the view does |
-|---|---|
-| **Heat** | the air above and behind it wobbles and rises |
-| **A cut through space** | the view splits, shifts or changes colour along the slash line, then snaps shut |
-| **Speed** | things around the mover stretch and smear along the path |
-| **Gravity** | light and objects curve toward the middle, as around the black hole |
-| **A tear or impact frame** | colours inside the shape flip to their opposites: blue to yellow, white to black |
-| **Shockwave** | a thin ring bends the view as it passes, for a moment |
-
-Roblox has no custom shaders, so nothing there truly bends the screen. What to use instead:
-
-- **A window, not a warp:** fill the cut with a dark or recoloured picture that has a hard, thin
-  bright edge. The clip in `vfx-style-ink-and-light.md` sells its cuts this way.
-- **Flip the colours:** `ColorCorrectionEffect.Contrast = -2` inverts the whole screen for a frame or two.
-  For one shape only, see `vfx-style-ink-and-light.md`.
-- **Bake it:** bend the picture itself before it goes in, as `render_blackhole.py` does.
-- **Move the real things:** stretch, shift or bend nearby stones, stars and sparks along the pull.
-- **Use the camera:** a quick field-of-view kick, short blur and speed lines for speed.
-- **Glass parts did not work** when tested: no visible bending, and every particle behind the
-  glass disappeared.
-
-Unity and Unreal can bend the view live with a distortion shader. Keep it brief everywhere, and
-never over something the player must aim at.
-
-### Is it destructive to the map?
-
-**Damage must make sense for its cause, match the effect's size, and belong to this effect only.**
-`references/vfx-destruction.md` is how to design it.
-
-Decide the level on purpose, and say it to the user in one line. Take it from the move's scale
-and what the game needs, and ask when it would change how the game plays.
-
-| Level | What happens | Use for |
-|---|---|---|
-| **0 None** | light, dust, wind only | small hits, pickups, anything seen constantly |
-| **1 Surface** | scorch, scratch, crack, ball mark | medium hits |
-| **2 Deep, temporary** | real cuts, craters and missing chunks that heal in 4-8 s | big moves (the usual choice) |
-| **3 Broken, temporary** | pieces fall, then rebuild | cinematic moves, only if the user wants it |
-| **4 Permanent** | the map stays broken for the round | only when the game is designed around it |
-
-- **Levels 0-3 are drawn on each client.** The real part keeps its collision, so players
-  never fall through a hole or lose cover. Level 4 is a gameplay system: the server owns it.
-- **Keep it standing** unless the user asked for collapse: leave a core inside a deep cut.
-- **Material decides the damage.** Stone chips and chars, wood splinters, metal glows and
-  bends, glass shatters, grass and dirt throw up clods.
-- **Say what cannot be damaged:** spawns, goals, court lines, UI signs, other players.
-- **Plan the repair too.** It heals visibly (fades or grows back), never pops, and goes back
-  to normal if the effect is interrupted or played again.
-- **In Roblox,** `GeometryService:SubtractAsync` on the client can remove any shape you design
-  from a real part, prepared during the wind-up. Nine pillars took under 0.2 s on a PC. It
-  handles anchored Parts up to 80 studs; anything else falls back to a surface mark.
+- **Does it bend what you see?** Heat, a cut through space, great speed, gravity, a shockwave. If yes: `references/vfx-distortion.md`.
+- **Does it damage the map?** Say the level to the user: 0 none (light, dust), 1 marks on the surface, 2 deep cuts that heal in 4-8 s (big moves), 3 pieces fall and
+  rebuild, 4 stays broken (a gameplay system). From level 1 on: `references/vfx-destruction.md`.
 
 ## Rendering in Blender
 
@@ -238,37 +188,20 @@ do not hand the user one of these effects, or a recoloured one, as their effect.
 
 `templates/Showcase.client.luau` plays four complete effects with keys and slow
 motion: build-up, impact frames, lights with shadows, debris, shake and aftermath,
-all on one clock. Read it before building a big effect, and use it as the user's test
-range. It also builds jagged
+all on one clock. **It is 27,000 tokens long: never read it whole.** `map.py show` (`budget` skill)
+lists its functions and prints the one you need. Use it as the user's test range. It also builds jagged
 rocks, twisting ribbons and a blade as meshes while the game loads, with no uploads.
 `scripts/luau_globals.sh` names every helper a Luau file calls that does not exist. Run it before each test: the compiler lets them pass and the effect dies halfway.
 `scripts/check_film.py` checks a film for pops, flashes, dead moments and sound faults, and cuts a strip of every impact.
 `scripts/layer_textures.py` draws its glow, flash, spark, ring, dust, scorch
 and magic circle.
 
-### Cinematic moves
-
-For an ultimate or any move that takes over the world. `effects.supernova` in the showcase is one
-example of how the beats connect: gather, ignite, void, black hole, silence, blast, ruins.
-Write your own beats from your move's idea.
-
-- **One shot per beat** (`film`), each with one subject. Give a Skip button and a free camera.
-- **Save the world first, always put it back** (`keep`, `normalWorld`, `clearNova`): sky, light,
-  floor, camera. Test by starting another effect halfway and by skipping.
-- **Every stage grows out of the last one.** Something from the old stage must turn into the new
-  one: the galaxy spins faster, squeezes to a white-hot core, and the black hole opens inside
-  that core, in one camera move. If one thing fades out while another fades in, it is not a
-  transition. `galaxy()` in the showcase drives both sides from one clock.
-- **Hide a sky swap** behind a flash, a cut to black, or something passing the camera.
-- **Silence before the biggest hit.** Under half a second of black with one point of light.
-- **The finale must beat the middle.** Put the two frames side by side before calling it done.
-
 ## References
 
 | File | Load when |
 |---|---|
 | `BUILD.md` | always, first |
-| `LESSONS.md` | always |
+| `LESSONS.md` | always the headings (`grep '^## '`, each is a rule), then open the ones that touch this effect |
 | `styles/torn-light/README.md` | always, unless another style was asked for: the default look, with stills, layers, colours and mistakes |
 | `references/vfx-design.md` | medium and showcase effects: palette, dark layers, brightness, timing |
 | `references/vfx-craft.md` | building in Roblox: runtime, properties, layer skeletons, checking |
@@ -280,6 +213,8 @@ Write your own beats from your move's idea.
 | `references/vfx-real-water-fire.md` | realistic, not painted, water, fire, smoke or explosions: simulating them in Blender, the fire rules, what failed |
 | `references/craft-fire-water-ultimates.md` | fire, water, smoke, big bursts, or any long showpiece moment |
 | `references/vfx-destruction.md` | anything that marks, breaks, melts or moves the world |
+| `references/vfx-cinematic.md` | an ultimate or anything that takes over the world |
+| `references/vfx-distortion.md` | heat, cuts through space, gravity, shockwaves |
 | `references/vfx-camera-world.md` | shake, impact frames, lights, craters |
 | `references/vfx-reference.md` | matching a reference clip |
 | `references/vfx-openings.md` | portals, rifts, cuts in space, mirrors, shattering glass, time that rewinds |

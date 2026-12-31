@@ -29,3 +29,5 @@ one patch of ground from 8 studs; the farthest view.
 18. **Rocks:** same stone as the ground, sunk into it, no two walls that look like stacked crates?
 19. **Where waters meet:** lake to river, river to sea, foot of a fall. Any line, edge or doubled sheet?
 20. **Is the main place in the sun?** Sand in shade looks like cement. Look at every place the player stops.
+21. **Does the land fit how the player moves?** Cross it the way they do, at full speed. Is it fun, is the next jump, turn or danger seen in time, and does
+    each main feature have a job? Beautiful land that plays badly fails.

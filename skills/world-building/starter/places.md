@@ -35,3 +35,31 @@ Nature nearly always puts something in between. Build that strip, 40 to 120 stud
 | Impossible pair, by magic | a clear border with its own effect, things from one side changing as they cross, a cause you can find |
 
 Check each pair for: ground colour blending in patches (never a straight line), plants thinning from both sides, water changing colour, wind and sound crossing over, light tinted by the stronger one.
+
+## Two worked examples of a new place
+
+Planned, not built: test every line against references and in play.
+
+**"Build huge deserts", nothing else said.** What for? Racing wants long open dunes, survival wants shade and water worth searching for, adventure wants ruins on the horizon.
+
+- Goes wrong: boring after a minute, flat at noon. Cure: several deserts in one (dunes, cracked flats, red canyons, stony ground, salt, an oasis) with strips between them;
+  always something on the horizon, small finds on the way; a low sun, so every dune has a bright and a dark side.
+- One wind shapes everything: gentle slope toward it, steep slope behind, ripples across it, sand streaming off the crests the same way.
+- The ground answers: prints that fade, soft hiss, dust devils, a storm seen long before it arrives.
+- Cost: little grows here, but you see very far. Real detail near the player only, simple dunes beyond, haze over the change.
+
+**"A glacier, the game is snow surfing."** Speed decides: wide lines, long sight, a rhythm of speed up, carve, jump, land, breathe.
+
+| Feature | Its job |
+|---|---|
+| wind-carved ridges | small jumps |
+| crevasse | a big gap to clear |
+| ice cave | fast tunnel, blue light at the end |
+| bare blue ice | faster, hard to turn |
+| deep powder | slower, big spray |
+| ice wall breaking off | the one great moment of the run |
+
+- Goes wrong: white on white, nobody sees the jump. Cure: low sun, blue shade, dark rock or ice beside the line, every gap announced early.
+- The ground answers: spray when carving, a track that stays, a burst on landing, powder hisses and ice scrapes, wind grows with speed.
+- Cost: measured at top speed. New land must be ready before the player is; detail along the line, simple mountains far off.
+- Last check: is it fun to ride down twice?

@@ -23,6 +23,7 @@ itself and in place, and check it against the style the user asked for. The over
 **Has it got sound?** Read `sfx.md` too: every visible event heard, and heard at the right moment.
 **A model?** Read `modeling.md`. **Something that moves its body?** Read `animation.md`.
 **Light, a place or its mood?** Read `lighting.md`. **Terrain, water or a whole map?** Read `world.md`.
+**A menu, icons or anything on screen, or how an action feels?** Read `ui.md`.
 **A loop, tutorial, price or reward?** Use the gate at the end of `game-design`, and run its simulator.
 
 ## 1. Get real evidence

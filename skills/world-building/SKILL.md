@@ -38,6 +38,18 @@ Put the new piece beside an old one and take a picture. If a stranger can point 
 - Sky, haze and light change first, then it starts; it fades out the same way. None of it falls under a roof: cast a ray up from the camera.
 - It stays around the camera, not over the whole map, and has its own sound.
 
+**A kind of place never built before** goes in this order. Do not start at the scenery.
+
+1. **What does the player do there, and how fast?** Read it from the game: speed, turning, jump height, camera distance, how many at once. Not there yet? Agree on rough
+   numbers. This shapes the land; the real place only dresses it. A true glacier is nearly flat, and useless for surfing.
+2. **What is the real place like?** References of the place *and* of games with the same movement (section 1). List 5 or more features that belong only there.
+3. **Give every feature a job in the game.** A table with two columns: feature, what it does for the player. No job? Then it is background, and gets background detail.
+4. **Name what will go wrong with this place,** and plan the cure: a desert is boring and flat at noon, snow hides its own bumps, a cave has no landmarks, a jungle hides the way.
+5. **Grey shapes first, and play them.** Move through at full speed. Fun and readable in grey? Then dress one small area completely, show it, and only then spread it.
+6. **What does the ground answer?** Sand, snow, mud, ash, metal: what flies up, what mark stays, what it sounds like. Players see that more than any mountain.
+
+`starter/places.md` has two worked examples: the same method giving a huge desert and a glacier for snow surfing. They are thinking to follow, not maps to copy.
+
 **Start from what is already worked out.** `starter/README.md` holds ready textures, a finished island plan, the script that puts a whole place together, and notes on
 many kinds of places. It saves the first hours. Then change it until it belongs to this game: nobody should be able to tell two Seer games apart by their rocks.
 

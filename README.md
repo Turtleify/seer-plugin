@@ -33,10 +33,16 @@ game. The showcase is one worked example of the method.
 - **world-building**: looks up references, plans a place, turns the plan into checked terrain, then adds own textures, plants, rocks, distance
   layers, sound tied to the map, one wind that moves leaves and grass, footsteps, and ponds, rivers and seas that each behave their own way.
   Comes with starter textures, a finished example island and notes on many kinds of places, so nobody has to work those out again.
+- **ui**: menus and on-screen displays made from the game's own world, every state included, that fit PC, phone and controller. Comes with the
+  invisible plumbing and one worked example.
+- **game-feel**: makes any repeated action feel good, from pulling a carrot to landing a hit: quick answers, forgiving controls, weight, and
+  shake or freezes in proportion.
+- **budget**: the same quality for far fewer tokens. Keeps a map of the project (where everything is, and a short history) so Claude goes
+  straight to the right line, and has a lean way of working for small plans.
 - **shaders**: cinematic light: sunrise, daylight, sunset and moonlight with soft shadows, rays through real gaps,
   and a check of how light falls on the player and each material, also while fighting.
 
-**Planned:** UI, image and 3D generators, Unity and Unreal.
+**Planned:** image and 3D generators, Unity and Unreal.
 
 ## Install
 
@@ -55,9 +61,10 @@ needed for checking sound and matching reference clips.
 
 - `~/.seer/lessons.md`: what you have taught it, used on every project.
 - `.seer/style.md` in a game's folder: that game's look.
+- `.seer/map.md`, `.seer/history.md` and `.seer/now.md`: where everything is, what changed, and where to go on.
 
 ## Credits
 
 The VFX references, Luau runtime and texture tools are adapted from RoClicks'
 `roblox-vfx` skill and TabooHarmony's Roqer skills, both MIT. Their licenses are in
-`skills/vfx/`.
+`skills/vfx/`. Some of the sizes and checks in `ui` were learned from RoClicks' `roblox-ui-maker` (MIT).
