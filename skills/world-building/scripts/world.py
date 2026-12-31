@@ -1,11 +1,11 @@
 """Turn a written plan of a place into terrain: preview it, check it, and pack it for Roblox Studio.
 
-    py world.py PLAN.json [-o OUTDIR] [--fast]      preview pictures + report (seconds, no Studio needed)
-    py world.py PLAN.json -o OUTDIR --pack          also writes NAME.rbxmx (World.luau reads it) and prints how to load it
-    py world.py --example                           prints a small plan to start from
+    python world.py PLAN.json [-o OUTDIR] [--fast]      preview pictures + report (seconds, no Studio needed)
+    python world.py PLAN.json -o OUTDIR --pack          also writes NAME.rbxmx (World.luau reads it) and prints how to load it
+    python world.py --example                           prints a small plan to start from
 
 Studs everywhere, x and z on the ground, y up. One terrain cell is 4 studs, so nothing thinner than about 8 studs survives.
-Needs Python 3.14 (its built-in zstd), numpy and Pillow. A failed check exits with 1.
+Needs numpy and Pillow; --pack also needs zstd: built into Python 3.14, on older ones `python -m pip install zstandard`. --studio (with --pack) copies the pack to Studio on this computer. A failed check exits with 1.
 """
 import base64, heapq, json, math, os, sys, time
 import numpy as np
@@ -27,7 +27,7 @@ EXAMPLE = {
     "points": {"spawn": [-60, 30], "goals": {"top": [60, -40]}, "landmark": [60, 95, -60]},
     "palette": {"grass": [92, 132, 62], "grass_dry": [142, 146, 74], "grass_deep": [58, 100, 58], "path": [150, 122, 84], "sand": [216, 196, 150],
                 "sand_wet": [160, 140, 104], "rock": [122, 116, 112], "rock_dark": [82, 78, 82], "scree": [134, 126, 112]},
-    "props": [{"name": "Tree", "count": 120, "on": ["grass", "grass_deep"], "slope": [0, 28], "height": [8, 200], "spacing": 14, "cluster": 0.7, "scale": [0.8, 1.35]}],
+    "props": [{"name": "Tree", "count": 30, "on": ["grass", "grass_deep"], "slope": [0, 28], "height": [8, 200], "spacing": 14, "cluster": 0.7, "scale": [0.8, 1.35]}],
 }
 BASE = {"grass": "Grass", "grass_dry": "Grass", "grass_deep": "LeafyGrass", "path": "Ground", "sand": "Sand", "sand_wet": "Sand", "rock": "Rock",
         "rock_dark": "Slate", "scree": "Limestone", "snow": "Snow", "mud": "Mud", "ice": "Glacier", "lava": "CrackedLava", "basalt": "Basalt"}
@@ -376,31 +376,43 @@ class World:
 
     # ------------------------------------------------------------ for Studio
     def pack(self, out):
-        from compression import zstd
+        squeeze = zstd()
         from xml.sax.saxutils import escape
         O = np.round(self.O * 255).astype(np.uint8); R = np.clip((self.river[:, None, :] - self.y[None, :, None]) / CELL + 0.5, 0, 1); R[:, :, :] *= (self.river > -1e8)[:, None, :] * bool(self.plan.get("river_water", False)); S = np.broadcast_to(np.clip((self.sea - self.plan.get("sea_drop", 0) - self.y[None, :, None]) / CELL + 0.5, 0, 1), O.shape); W = np.round(np.maximum(R, S if self.plan.get("sea_water", True) else 0) * 255).astype(np.uint8); W[O == 255] = 0
         depth = np.clip(np.round((self.sea - self.G) * 3 + 128), 0, 255).astype(np.uint8)       # for the ocean: 128 is the water line, 3 steps a stud
         blobs = {"Solid": O, "Paint": self.V, "Water": W, "Depth": depth, "Shore": self.arrival().astype("<f4")}; kinds = sorted({q[0] for q in self.props}); P = np.array([[kinds.index(q[0]), *q[1:]] for q in self.props], "<f4") if self.props else np.zeros((0, 8), "<f4"); blobs["Props"] = P; items = []; ref = iter(range(10**6))
         val = lambda name, text: f'<Item class="StringValue" referent="R{next(ref)}"><Properties><string name="Name">{name}</string><string name="Value">{text}</string></Properties></Item>'
         for name, a in blobs.items():
-            raw = np.ascontiguousarray(a).tobytes(); b = base64.b64encode(zstd.compress(raw, 12)).decode(); items.append(f'<Item class="Folder" referent="R{next(ref)}"><Properties><string name="Name">{name}</string></Properties>' + "".join(val(i + 1, b[k:k + 180000]) for i, k in enumerate(range(0, len(b), 180000))) + "</Item>")
+            raw = np.ascontiguousarray(a).tobytes(); b = base64.b64encode(squeeze(raw)).decode(); items.append(f'<Item class="Folder" referent="R{next(ref)}"><Properties><string name="Name">{name}</string></Properties>' + "".join(val(i + 1, b[k:k + 180000]) for i, k in enumerate(range(0, len(b), 180000))) + "</Item>")
         info = {"size": [self.n, len(self.y), self.n], "floor": self.floor, "sea": self.sea, "half": self.plan["size"] / 2, "kinds": kinds, "props": len(P), "lakes": self.lakes, "rivers": self.rivers, "points": self.plan.get("points", {}), "paint": [{"name": k, "base": self.plan.get("base_material", {}).get(k, BASE.get(k, "Rock")), "color": self.plan["palette"][k]} for k in self.names]}
         code = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "World.luau"), encoding="utf8").read(); mod = f'<Item class="ModuleScript" referent="R{next(ref)}"><Properties><string name="Name">Build</string><ProtectedString name="Source">{escape(code)}</ProtectedString></Properties></Item>'
         doc = f'<roblox version="4"><Item class="Folder" referent="W"><Properties><string name="Name">{self.name}</string></Properties>{val("Info", escape(json.dumps(info)))}{mod}{"".join(items)}</Item></roblox>'; path = os.path.join(out, self.name + ".rbxmx"); open(path, "w", encoding="utf8").write(doc); return path
+
+
+def zstd():  # whichever zstd this Python has
+    try: from compression import zstd as z; return lambda raw: z.compress(raw, 12)
+    except ImportError: pass
+    try: from backports import zstd as z; return lambda raw: z.compress(raw, 12)
+    except ImportError: pass
+    try: import zstandard as z; return z.ZstdCompressor(level=12).compress
+    except ImportError: sys.exit("--pack needs zstd. Run: python -m pip install zstandard   (or use Python 3.14)")
 
 
 def main():
     a = sys.argv[1:]
     if "--example" in a: print(json.dumps(EXAMPLE, indent=1)); return
     if not a: raise SystemExit(__doc__)
+    if "--pack" in a: zstd()  # say it now, not after the work
     t = time.time(); plan = json.load(open(a[0], encoding="utf8")); out = a[a.index("-o") + 1] if "-o" in a else os.path.dirname(os.path.abspath(a[0])); w = World(plan)
     print("picture:", w.pictures(out)); bad = 0
     for name, good, text in w.check(): print(("ok   " if good else "FAIL ") + f"{name}: {text}"); bad += not good
     if "--pack" in a:
         p = w.pack(out); print("pack:", p, f"{os.path.getsize(p) / 1e6:.1f} MB")
-        if os.name == "nt" and "--studio" in a:
-            import glob, shutil
-            new = max(glob.glob(os.path.expanduser("~/AppData/Local/Roblox/Versions/*/RobloxStudioBeta.exe")), key=os.path.getmtime); d = os.path.join(os.path.dirname(new), "content", "textures", "vfxpreview"); os.makedirs(d, exist_ok=True); shutil.copy(p, d); print(f"load in Studio: game:GetObjects('rbxasset://textures/vfxpreview/{os.path.basename(p)}')[1]")
+        if "--studio" in a:
+            from ground_textures import to_studio
+            if to_studio([p]): print(f"load in Studio: game:GetObjects('rbxasset://textures/vfxpreview/{os.path.basename(p)}')[1]")
+            else: bad += 1
+    elif "--studio" in a: print("--studio only works together with --pack")
     print(f"{time.time() - t:.0f} s"); sys.exit(1 if bad else 0)
 
 

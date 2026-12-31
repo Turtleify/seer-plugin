@@ -87,7 +87,8 @@ For a blaze at a point: 25 to 30 single flames in a ring, each with its own foot
 Deep and tall behind, white and short in the middle, low ones in front so nobody sees where it meets the ground. A few have their blurred twin behind.
 Then the scraps, needles, crumbs, ground marks, and one short real light in its colour. `LightInfluence` is 0 everywhere.
 
-Bloom: threshold about 1.3, intensity 0.8, size 34. It softens the heart; it does not replace the staircase.
+Bloom: threshold about 1.3, intensity 0.8, size 34 when the light is mostly pictures. When most of it is hard Neon meshes: about 0.2 and size 10, or it lays fog over the edges.
+Put the place's own values back afterwards. It softens the heart; it does not replace the staircase.
 
 ## Time
 
@@ -107,7 +108,7 @@ Fast out, heavy drag: pieces cover most of their distance in the first fifth of 
 ## The same style in any game
 
 Keep the seven traits. Change force, colour, amount and speed to the moment. In a warm or cosy game "torn" means a leaf's edge, not a blade's:
-wide, round tongues with small nicks, bouncy movement, few sharp points. Judge size by the moment: one crop is small, a whole field or a rare one is medium.
+wide, round tongues with small nicks, bouncy movement, few sharp points. Sizes: `art-direction`.
 
 | Moment | The source | Body and scraps | Dark | Mood |
 |---|---|---|---|---|

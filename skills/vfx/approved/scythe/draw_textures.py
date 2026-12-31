@@ -1,4 +1,4 @@
-# Pictures of the rift effects, drawn by numbers (numpy). py -3.14 -X utf8 _draw.py [names]
+# Pictures of the rift effects, drawn by numbers (numpy). python draw_textures.py [names]
 import numpy as np,sys,os,math
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__))); W=sys.argv[1:]

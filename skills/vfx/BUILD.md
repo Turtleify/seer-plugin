@@ -15,11 +15,13 @@ fixes. The idea and the known faults were clear from the start, which a new effe
 **Quality decides when it is finished, never the clock.** A hard limit was tried, and it made the models and effects worse. The times
 below are only a feeling for what is reasonable. Do not announce them as a limit, and do not hand over something thin because one has passed.
 
-| Size | Example | Usual time | Judges |
-|---|---|---|---|
-| Small | pickup, footstep, one basic hit | about 10 min | none: the maker's own check |
-| Medium | one ability, a harvest, a portal | about 25 min | one |
-| Showcase | full weapon, ultimate, cutscene | an hour or more | one or two, see `qa` |
+Sizes are those of `art-direction`; how many judges is in `qa`.
+
+| Size | Usual time |
+|---|---|
+| Small | about 10 min |
+| Medium | about 25 min |
+| Showcase (Big, Cinematic) | an hour or more |
 
 Order of work:
 
@@ -28,7 +30,7 @@ Order of work:
 2. **One moment, finished:** the first hit or the main beat, with its light, second wave, mark and sound. Film it, compare it with
    the target and with `approved/`, send the user the picture. Keep building; change course if they answer.
 3. The rest, using what that moment proved. Every part still gets its own shapes and timing.
-4. One full film, `check_film.py`, a judge where the table says so. Every fix in one batch, then film again.
+4. Settle the timing of the picture, then the final sound (the first moment had a draft of it). One full film, `check_film.py`, then `qa`, with a judge where its table says so. Every fix in one batch, then film again.
 5. **Look at your own film as a harsh stranger.** Name the weakest thing in it. If you can name one that a player would notice, build it again.
 
 - **Save time on the way, not on the result:** batch fixes, run slow work side by side, do not polish what nobody sees.
@@ -128,7 +130,7 @@ Most of the time goes into the number of times you stop, think and look again, n
 - **Slow separate work runs beside yours:** one helper each for body animation and for sound, started right after the card,
   when the computer can take it.
 - **Do not sleep while waiting.** Build the next part.
-- **Reuse the plumbing** (clock, clean-up, mesh builder, camera, film setup). Design every look new.
+- **Reuse the plumbing:** `../animation/runtime/Toolkit.luau` is the clock, clean-up, mesh builder, particles, light and camera that the approved work was built on. Design every look new.
 - **Check facts by measuring,** once. A judge's eye can be wrong about a grip, a distance or a time.
 - **Copy the last good version before a batch of fixes.** If the new film is not clearly better, go back.
 

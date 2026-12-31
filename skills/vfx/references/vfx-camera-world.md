@@ -33,6 +33,8 @@ before the camera scripts (`Enum.RenderPriority.Camera.Value - 1`) and apply
 the new one just after them (`+ 1`). Two missile runs drifted the camera this
 way and fixed it like this.
 
+Degrees, for directed moments; in repeated play use `game-feel`.
+
 | Use | Magnitude | Roughness | Fade out |
 | --- | --- | --- | --- |
 | Light hit | 0.3-0.55 | 3-23 | 0.15-0.3 s |

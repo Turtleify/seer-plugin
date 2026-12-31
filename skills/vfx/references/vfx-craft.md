@@ -1,7 +1,6 @@
 # VFX craft
 
-Load this before building any visual effect: a hit, a slash, an explosion, a
-spell, an aura or a pickup. It covers:
+Load this before building an effect from Roblox particles and parts. It covers:
 - where effects live and how they play;
 - the engine properties that matter;
 - layer skeletons;
@@ -12,7 +11,7 @@ It does not replace looking: screenshot every effect you build.
 This reference is a toolbox and a list of traps, not a style. The design is
 yours: depart from any of it when the effect calls for it.
 
-**Load `references/vfx-design.md` with it.** That reference covers what
+**From Medium up, load `references/vfx-design.md` with it.** That reference covers what
 experienced Roblox VFX artists do and why, measured from their published
 effects:
 - what the effect is for;
@@ -52,8 +51,8 @@ looking.
      the four modules are there, skip this.
   2. `python SK/scripts/bundle_runtime.py vfx_runtime.rbxmx`
      (add `--only Emit,Shapes` to ship a subset).
-  3. Ask the user to drag `vfx_runtime.rbxmx` into the Studio window, then
-     move the `VFX` folder under `ReplicatedStorage` with `execute_luau`. If
+  3. Copy it where Studio can read it, `python SK/scripts/vfxtex.py preview vfx_runtime.rbxmx`, then in Edit
+     `game:GetObjects(address)[1].Parent = game.ReplicatedStorage`. If
      one is already there with effect templates, move only the modules.
 
   In edit mode `require` keeps a module's first result
@@ -408,8 +407,8 @@ Light flash:
 
 ## 6. Checking an effect
 
-Effects play in the edit viewport, so no playtest is needed to look at one.
-Tune there, on a stand-in character if the effect needs one: every edit to a
+This is for particle effects made with `Emit`. They play in the edit viewport, so no playtest is needed to look at one.
+Tune there, away from the user's map and removed afterwards, on a stand-in character if the effect needs one: every edit to a
 module needs a playtest restarted to show, and restarts are slow and can
 fail. Use a playtest at the end, once the look is settled, to see it on the
 real character from the player's camera. A screenshot takes most of a
@@ -474,7 +473,7 @@ from the old camera. Hold in one turn, capture in the next.
      flat splash on the floor? At 0.3 s, is a body (crescents, tongues,
      puffs) still carrying the mass, or only shards and sparks?
    - Is every layer meant to glow above the place's bloom threshold? A
-     Brightness of 1-3 reads as flat paint at Threshold 2.
+     Brightness of 1-3 can read as flat paint at Threshold 2: then raise the thinnest layer only (`LESSONS.md`).
    - Does the flash frame read as one sharp, overexposed shape, bigger than
      what follows it, and is it gone by 0.15 s, so the frames after it show
      the body? A 30-stud flash that held for 0.2 s without fading whited out

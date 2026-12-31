@@ -13,6 +13,7 @@ long smooth swells, near-black navy, teal light through crests, torn foam with h
 
 ```lua
 local sea = require(Ocean).start({ level = 0, state = "normal", ground = place, foam = "..", ripples = "..", puff = ".." })
+-- uploaded pictures: foam = { c = "rbxassetid://..", n = "..", r = ".." }, ripples = { n = "..", r = ".." }; the same for Inland, with calm = { n = ".." }
 sea.state("storm", 20)      sea.height(x, z)      sea.flow(x, z)      sea.normal(x, z)
 ```
 

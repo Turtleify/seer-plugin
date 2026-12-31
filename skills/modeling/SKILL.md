@@ -58,8 +58,8 @@ When the user gives a picture, **its style is the brief.** Look at the picture i
 - **Someone else's design: stay just as close in style, and make the details new:** its own motifs, exact outline, markings
   and name. This is never a reason to drift to another look. A holy fantasy sword stays a holy fantasy sword, with your own design inside that style.
 - **A clever theme must not replace the style.** If your idea pulls it into another genre, drop the idea.
-- **Show the user the style line and two or three quick black outlines or plain blockouts first,** and wait for their pick
-  before textures. A wrong direction must cost minutes, not an hour.
+- **Show the user the style line and two or three quick black outlines or plain blockouts first.** Wait for their pick only when the style is
+  really unclear; otherwise name the one you go on with. A wrong direction must cost minutes, not an hour.
 - Put this table in the builder's brief, together with the picture.
 
 ## 2. Collect references
@@ -100,8 +100,8 @@ Pick the number **before** building and tell the builder. Passing it needs a rea
 
 Build the low-poly model directly; do not sculpt a dense one and reduce it afterwards. One script, simple shapes, and
 usually two rounds of looking and fixing.
-**Keep it quick.** Show the user the plain shapes first, within the first few minutes, then a textured version. If an
-item is still not done after two rounds, show what you have and ask whether to go on instead of polishing on.
+**Keep it quick.** Show the user the plain shapes first, within the first few minutes, then a textured version. Two rounds
+without a clear step forward? Change the method, not the numbers, and show the user where it stands.
 
 1. Big shapes at true scale beside a plain figure of a character. Render black outlines from every side.
 2. Medium shapes: thickness, layers, joins. Round parts get 6-10 sides, thin ones 4-6. Only the main edges get a
@@ -135,7 +135,7 @@ the `vfx` and `sfx` skills from the same list of events. Ordinary items may need
 ## 6. Put it in Roblox
 
 - Look up today's limits per mesh. Export GLB, metres and studs differ, so **measure the size after import**.
-- Uploads are permanent. Say how many and get a yes first. Check size, direction, textures and holes after insert.
+- Uploading: `start`, "What stays". Permanent, so say how many and get a yes first. Check size, direction, textures and holes after insert.
 - Metal reflects the sky and glow shifts toward white: judge colours in the game's own light, never only in Blender.
 - Give hands an attachment at the grip. Decorative parts have no collision and no mass.
 

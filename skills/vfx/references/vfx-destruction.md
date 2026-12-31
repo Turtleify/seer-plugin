@@ -1,6 +1,6 @@
 # Designing destruction
 
-Read this for any effect at level 1 or above in "Is it destructive to the map?" (`SKILL.md`).
+Read this for any effect at level 1 or above in "Levels", below.
 It is a way of working something out, not a set of damage to pick from. The answer must be new
 each time.
 

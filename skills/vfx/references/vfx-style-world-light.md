@@ -1,7 +1,7 @@
 # Style: the whole world is the light
 
 A dark-energy ultimate where the sky, floor and air are part of the effect. Studied frame by frame from a Roblox clip the
-user called "the right type of graphics, lighting, and style" (instagram.com/reel/DghGshOKlzt, by zemblo7). Brightness
+user called "the right type of graphics, lighting, and style" (by zemblo7, not included). Brightness
 was read from the video's pixels. How it was built is inferred.
 
 Take the light, contrast and richness; design your own shapes and colours. Load it for ultimates, awakenings,

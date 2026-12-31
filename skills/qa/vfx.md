@@ -3,6 +3,8 @@
 Use this with `SKILL.md` **and `textures.md`** for every effect: check the pictures first, then the whole. Good is not the bar here. An effect that
 is clean, correct and forgettable fails.
 
+**Small ones are judged differently:** skip 2, 5 and 12. Ask instead: is it crisp, does it fit, does it still please the hundredth time?
+
 ## Ask, looking at the captures
 
 Answer each with something visible in the frame, never a plain yes.
@@ -41,7 +43,7 @@ Answer each with something visible in the frame, never a plain yes.
 9. **What does it make the player feel?** Name it, for the user of the move and for the one it hits.
    Does the picture give that feeling with nothing explained?
 10. **What is extra, and what is reused?** Any shape, texture, camera move, sound or damage
-    borrowed from another effect is a flaw unless the two are meant to match. Point to at least three things beyond the literal request. Hide the main
+    borrowed from another effect is a flaw unless the two are meant to match. Point to at least three things beyond the literal request (one for Small). Hide the main
     shape: is anything still worth looking at? Are repeated strokes different drawings?
 11. **Does each part flow into the next?** Capture every change of stage at 30 frames a second.
     For each, say what from the old stage becomes the new one. A plain cross-fade, a pop, or a

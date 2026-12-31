@@ -1,6 +1,6 @@
 """Preview a GLB in Roblox Studio on this computer, without uploading anything.
 
-    py studio_preview.py MODEL.glb [-o OUT.rbxmx]
+    python studio_preview.py MODEL.glb [-o OUT.rbxmx]
 
 Writes a Folder (.rbxmx) into Studio's own content folder and prints its rbxasset:// address:
     local kit = game:GetObjects("rbxasset://textures/vfxpreview/<stamp>/<Model>.rbxmx")[1]

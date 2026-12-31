@@ -2,7 +2,7 @@
 
 An anime slash style built on hard black shapes against white-hot light. Studied frame by
 frame from one Roblox skill clip the user picked as a quality bar
-(instagram.com/reel/DfnZrrIqxZW, by kyr.odev). Times are read from a 30 fps video, so
+(a short clip by kyr.odev, not included). Times are read from a 30 fps video, so
 they are good to about one frame. How it was built is inferred from the picture.
 
 Use the ideas, not the exact design. Load this for slashes, flurries, dashes, sword skills,
@@ -68,7 +68,7 @@ The whole move lasts about 3.3 s, and the loudest half is under 1.2 s.
 
 ## A second clip in this style: short hits in daylight
 
-"Void Rend" (instagram.com/reel/DgzOB3GKBgj, by zemblo7; the user: "the right type of graphics, lighting, and style"). The video
+"Void Rend" (a clip by zemblo7, not included; a user called it the right graphics, lighting and style). The video
 runs at about 24 fps, and the hit is over in about a second. It shows how to make this work on a plain bright map:
 
 | From the start | What is on screen |

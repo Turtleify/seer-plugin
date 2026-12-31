@@ -1,6 +1,7 @@
 --!native
 -- Water on land: lakes, ponds and rivers, each moving the way its size and slope make it move.
---   local inland = require(Inland).start({ ground = place, foam = "rbxassetid://..", ripples = "rbxassetid://..", calm = "rbxassetid://..", puff = "rbxassetid://..", ring = "rbxassetid://..", sea = sea })
+--   local inland = require(Inland).start({ ground = place, foam = { c = "rbxassetid://..", n = "..", r = ".." }, ripples = { n = "..", r = ".." }, calm = { n = ".." }, puff = "rbxassetid://..", ring = "rbxassetid://..", sea = sea })
+--   Uploaded pictures have a number each: foam = { c = "rbxassetid://..", n = "..", r = ".." }. Local ones can be one address without the ending: "rbxasset://../foam" finds foam_c.png, foam_n.png, foam_r.png.
 --   With `sea` (from Ocean.luau) a river stirs the sea where it runs in: white, restless water, rings, and a push away from the shore.
 --   Water.luau takes inland.bodies, so you can wade, swim and dive in all of them.      inland.look()   inland.stop()
 -- `ground` is what World.luau returned: world.py shaped the lakes and rivers and wrote down their levels.
@@ -55,7 +56,7 @@ local function sheet(name, v, uv, tris, maps, parent)
 	local part = Assets:CreateMeshPartAsync(Content.fromObject(mesh), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise })
 	part.Name, part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow, part.DoubleSided = name, true, false, false, false, false, true
 	part.Material, part.Color, part.Transparency = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1), 0.02
-	maps:Clone().Parent = part
+	if maps then maps:Clone().Parent = part end
 	part.Parent = parent
 	return { mesh = mesh, part = part, ids = ids, white = white }
 end
@@ -67,16 +68,24 @@ function Inland.start(o)
 	folder.Name = "SeerInland"
 	folder.Parent = workspace
 	local images = {} -- they share one small memory budget with every live mesh: give them back at the end
-	local function maps(list, mode)
+	-- from: "address" (then _c.png, _n.png, _r.png are added) or { c = "rbxassetid://..", n = "..", r = ".." }. A picture that is not there is left out.
+	local function maps(from, slots, mode)
 		local got = {}
-		for k, uri in list do local image = Assets:CreateEditableImageAsync(Content.fromUri(uri)) table.insert(images, image) got[k] = Content.fromObject(image) end
+		for letter, slot in slots do
+			local uri = if type(from) == "string" then `{from}_{letter}.png` else from[letter]
+			if not uri then continue end
+			local ok, image = pcall(function() return Assets:CreateEditableImageAsync(Content.fromUri(uri)) end)
+			if ok and image then table.insert(images, image) got[slot] = Content.fromObject(image) else warn(`Seer: left out {uri}: {if ok then "no picture memory left" else image}`) end
+		end
+		if not next(got) or slots.c and not got[slots.c] then return nil end -- foam without its colour picture would be a white sheet
 		local look = Assets:CreateSurfaceAppearanceAsync(got)
 		if mode then look.AlphaMode = mode end
 		return look
 	end
-	local skin = maps({ NormalMap = o.ripples .. "_n.png", RoughnessMap = o.ripples .. "_r.png" })
-	local still = if o.calm then maps({ NormalMap = o.calm .. "_n.png", RoughnessMap = o.calm .. "_r.png" }) else skin
-	local lace = maps({ ColorMap = o.foam .. "_c.png", NormalMap = o.foam .. "_n.png", RoughnessMap = o.foam .. "_r.png" }, Enum.AlphaMode.Transparency)
+	local WET, FOAM = { n = "NormalMap", r = "RoughnessMap" }, { c = "ColorMap", n = "NormalMap", r = "RoughnessMap" }
+	local skin = o.ripples and maps(o.ripples, WET)
+	local still = o.calm and maps(o.calm, WET) or skin
+	local lace = o.foam and maps(o.foam, FOAM, Enum.AlphaMode.Transparency)
 	local bodies, draws, mists = {}, {}, {}
 	local sin, cos, exp, clamp, sqrt = math.sin, math.cos, math.exp, math.clamp, math.sqrt
 
@@ -254,17 +263,21 @@ function Inland.start(o)
 				if i < R and c < COLS then local k = (i - 1) * COLS + c table.insert(tris, { k, k + 1, k + COLS }) table.insert(tris, { k + 1, k + COLS + 1, k + COLS }) end
 			end
 		end
-		local w, f = sheet("River" .. index, v, uv, tris, skin, folder), sheet("RiverFoam" .. index, v, uv, tris, lace, folder)
-		w.part.CFrame, f.part.CFrame = CFrame.new(base), CFrame.new(base + Vector3.new(0, 0.14, 0))
-		w.mesh:BatchSetValues(w.ids.c, col) w.mesh:BatchSetValues(w.ids.c, alp) for i, r in rows do if r.white > 0.3 then for c = 1, COLS do f.white[(i - 1) * COLS + c] = Color3.fromRGB(214, 230, 232) end end end -- pure white burns out in full sun
-		f.mesh:BatchSetValues(f.ids.c, f.white) f.mesh:BatchSetValues(f.ids.c, foam)
+		local w, f = sheet("River" .. index, v, uv, tris, skin, folder), lace and sheet("RiverFoam" .. index, v, uv, tris, lace, folder)
+		w.part.CFrame = CFrame.new(base)
+		w.mesh:BatchSetValues(w.ids.c, col) w.mesh:BatchSetValues(w.ids.c, alp)
+		if f then
+			f.part.CFrame = CFrame.new(base + Vector3.new(0, 0.14, 0))
+			for i, r in rows do if r.white > 0.3 then for c = 1, COLS do f.white[(i - 1) * COLS + c] = Color3.fromRGB(214, 230, 232) end end end -- pure white burns out in full sun
+			f.mesh:BatchSetValues(f.ids.c, f.white) f.mesh:BatchSetValues(f.ids.c, foam)
+		end
 		local nor = table.create(#v)
 		for i, r in rows do
 			local a, b = rows[math.max(i - 1, 1)].p, rows[math.min(i + 1, R)].p
 			local up = r.side:Cross(b - a) if up.Y < 0 then up = -up end
 			for c = 1, COLS do table.insert(nor, (up.Unit + r.side * (c - 5) / 4 * 0.12).Unit) end
 		end
-		w.mesh:BatchSetValues(w.ids.n, nor) f.mesh:BatchSetValues(f.ids.n, nor)
+		w.mesh:BatchSetValues(w.ids.n, nor) if f then f.mesh:BatchSetValues(f.ids.n, nor) end
 		local count = #v
 		local pos, u1, u2 = table.create(count), table.create(count), table.create(count)
 		local noise = math.noise
@@ -279,7 +292,8 @@ function Inland.start(o)
 					u1[k], u2[k] = Vector2.new(x / 24, ride / 24), Vector2.new(x / 21 + 0.05 * sin(ride * 0.1 + x * 0.2), ride / 30)
 				end
 			end
-			w.mesh:BatchSetValues(w.ids.v, pos) w.mesh:BatchSetValues(w.ids.u, u1) f.mesh:BatchSetValues(f.ids.v, pos) f.mesh:BatchSetValues(f.ids.u, u2)
+			w.mesh:BatchSetValues(w.ids.v, pos) w.mesh:BatchSetValues(w.ids.u, u1)
+			if f then f.mesh:BatchSetValues(f.ids.v, pos) f.mesh:BatchSetValues(f.ids.u, u2) end
 		end }
 		table.insert(draws, draw)
 

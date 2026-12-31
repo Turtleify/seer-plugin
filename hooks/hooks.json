@@ -1,0 +1,13 @@
+{
+  "description": "One line at the start of a chat, so short requests also go through the same steps",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "echo Seer is installed. For anything seen, heard or felt in a game, load the skill seer:start first, also for a one-line request, and end with seer:qa. Ignore this for other work.", "timeout": 5 }
+        ]
+      }
+    ]
+  }
+}

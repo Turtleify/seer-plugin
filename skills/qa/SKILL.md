@@ -81,7 +81,7 @@ Fix it in the shapes, the movement and what is inside them (`art-direction`, "Th
 
 ## 4. Get fresh eyes
 
-The maker is a poor judge: it sees what it meant to make. For anything important,
+The maker is a poor judge: it sees what it meant to make. Where the table in part 5 asks for a judge,
 send a new subagent the text in `judge-brief.md`, filled in. Do not say
 how it was made, how long it took, or what you scored. Where it scores lower than you did, take its score.
 This is not a formality: an effect its maker had passed was failed by fresh eyes, because the payoff was hidden behind a
@@ -94,13 +94,18 @@ a score into work. Use a *new* judge for the next round, and keep a list of what
 ## 5. Fix once, then hand over
 
 Rounds are for getting better, not for passing. Nine rounds on one weapon took twice as long as building it, and each batch of small fixes
-brought new faults. There is no clock (`vfx/BUILD.md`, Time), but every round needs a reason.
+brought new faults. There is no clock, but every round needs a reason.
 
-| Size (`vfx/BUILD.md`) | Rounds |
-|---|---|
-| Small | your own look, no judge |
-| Medium | one judge, one batch of fixes, your own look at the times it named |
-| Showcase | one judge; another fresh one after anything big was rebuilt |
+**This is the only table for judges.** Sizes: `art-direction`. Lean and Full: `budget`; not known means Lean.
+
+| Size | Full | Lean |
+|---|---|---|
+| Small | your own hard look, no judge | the same |
+| Medium | one judge, one batch of fixes, your own look at the times it named | your own hard look, written down as if you were the judge |
+| Showcase | one judge; another fresh one after anything big was rebuilt | one judge |
+
+**The bar, for each kind of work:** the user's picture if there is one. Otherwise effects: the stills in `vfx/approved/`. Menus: `ui/example/still.jpg`. Everything else: two
+pictures or clips of the best games of this kind, chosen before building and laid beside your own at the same size.
 
 - **Before the judge:** clear everything a script can find, and your own list. A judge is for taste.
 - Fix all the **must fix** items in one batch. Then do the polish a player would notice. Keep a copy of the version before.

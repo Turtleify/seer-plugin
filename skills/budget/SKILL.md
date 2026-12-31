@@ -26,7 +26,7 @@ Read `~/.seer/budget.md`. Not there? Ask in one line which plan they have, and s
 |---|---|---|
 | Pieces at once | one after another, each finished | one helper per piece (`art-direction`) |
 | References | 3-5 pictures on one sheet | as many as it takes |
-| Judge | your own hard look; one fresh judge for a showcase | as `qa` says |
+| Judge | `qa`, part 5, Lean column | `qa`, part 5, Full column |
 | Before a big job | say it is big, offer to split it over several chats | just start |
 
 Lean means fewer things at once, never thinner things. Their limits change and are not visible from here: never promise how much a build uses. `/usage` shows them.

@@ -17,7 +17,8 @@ one, soft smoke lit by the scene, and smoke that carries the fire's colour.
 **Why:** in the first in-game test, flashes at Brightness 22-26 and rings at 7 became
 solid white shapes at Bloom threshold 1.4, and hid the colour and drawing in them.
 
-**How to apply:** start additive layers at Brightness 1-3 and flashes at 3-5, look,
+**How to apply:** this is where every effect starts; the higher numbers in `references/` were measured on single thin layers
+and are ceilings. Start additive layers at Brightness 1-3 and flashes at 3-5, look,
 then raise only the thinnest layer. Scene lights at 9-12 already light a whole arena.
 
 ## A bright setting erases the darks in a rendered fireball

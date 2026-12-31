@@ -3,12 +3,12 @@
 -- Client only. It never changes the world, the character's body or the speed of the game, only what this player sees and feels.
 local Run, Tween = game:GetService("RunService"), game:GetService("TweenService")
 local Feel = {}
-Feel.settings = { shake = 1, flash = true } -- let players change these
+Feel.settings = { shake = 1, flash = true, calm = false } -- let players change these
 
 local TIERS = { --  shake 0-1, kick in degrees, freeze in seconds, zoom in degrees, rumble
 	small = { shake = 0.12, kick = 0, freeze = 0, zoom = 0 },
 	medium = { shake = 0.4, kick = 0.7, freeze = 0.05, zoom = 1.5, haptic = Enum.HapticEffectType.GameplayCollision },
-	large = { shake = 0.85, kick = 1.6, freeze = 0.11, zoom = 5, haptic = Enum.HapticEffectType.GameplayExplosion },
+	big = { shake = 0.85, kick = 1.6, freeze = 0.11, zoom = 5, haptic = Enum.HapticEffectType.GameplayExplosion },
 }
 Feel.TIERS = TIERS
 local trauma, kick, zoom, clock, applied, lens = 0, Vector3.zero, 0, 0, CFrame.identity, 0
@@ -77,6 +77,7 @@ end
 type Options = { at: Vector3?, from: Vector3?, tracks: { AnimationTrack }?, target: Instance?, reach: number? }
 function Feel.play(tier: string, opts: Options?)
 	local t, o = (TIERS :: any)[tier], opts or {} :: Options
+	if Feel.settings.calm then t = { shake = 0, kick = 0, freeze = 0, zoom = t.zoom * 0.4 } end -- a calm game: body and world do the work
 	local cam, near = workspace.CurrentCamera, 1
 	if o.at then near = math.clamp(1 - (cam.CFrame.Position - o.at).Magnitude / (o.reach or 120), 0, 1) end -- someone else's hit far away does not shake my screen
 	Feel.shake(t.shake * near)

@@ -29,7 +29,7 @@ Each move is posed for its own character and purpose; never retime one move and 
 ## 2. Rig
 
 - On Roblox use the standard R15 rig unless the body does not fit it. Rename and place parts to match.
-- `references/blender-rig.md`: the posing tool for R15 bodies in Blender, and how to see the result in Studio.
+- `references/blender-rig.md`: the posing tool for R15 bodies in Blender, and `runtime/`, the ready player that makes the result playable in Studio.
 - One set must fit every allowed body: `references/bodies.md`.
 - Otherwise: bones at the real joints, weights that bend cleanly. A rigid character needs parts that overlap at
   each joint. Test elbows, knees, shoulders and waist at their extremes before animating.
@@ -58,9 +58,11 @@ Pose only the key moments, hold each one still, and judge it as a black outline 
 |---|---|
 | Wind-up | 0.05-0.08 s (3-5 frames at 60). It must feel like the button did it |
 | Strike | 1-4 frames, the fastest part, on a curved path |
-| Hitstop | 0.05-0.1 s for attacker and target together; less for light hits |
+| Hitstop | attacker and target together, as long as `game-feel` says for its size |
 | Follow-through and settle | the longest part; this is what sells weight |
 
+- **Not a fight?** Pick up or place: hand there in 0.1-0.2 s, then the body follows. Kick or throw: contact by 0.15-0.25 s, long follow-through. Wave or emote: 0.2-0.3 s in, held, relaxed out.
+  Working loops (chop, water, hammer): slow up, fast down, a small rest. Idle: 2-4 s a breath, nothing ever still.
 - **An enemy's big attack is the opposite:** a long, clear wind-up, so the player can read and dodge it.
 - A heavy player move gets weight from its follow-through, hitstop and shake before it gets a slower start.
 - Speed into fast actions, slow into rest. Linear movement looks robotic; a held pose still breathes.

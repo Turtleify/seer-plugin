@@ -1,6 +1,6 @@
 # QA for light and shaders
 
-Same four questions and score as `SKILL.md`, plus these. Take the frames from the player's own camera, in every light the
+Same questions and score as `SKILL.md`, plus these. Take the frames from the player's own camera, in every light the
 game has, from the same spots each time.
 
 **Frames needed for each light:** outdoors; indoors or under a roof; the player close up in sun and in shade; one frame of each main

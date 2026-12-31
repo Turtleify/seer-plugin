@@ -2,7 +2,7 @@
 
 `combo.jpg`: the seven hits, left to right. `release.jpg`: the charged attack.
 `Rift.luau`: what every hit does and when. `Rift_Kit.luau`: how the shapes are built. `draw_textures.py`: its pictures, drawn by numbers.
-The code is for reading: it needs the project's own clock and fighter scripts to run.
+The code is for reading. Its `K` is `animation/runtime/Toolkit.luau`, its `F` the runtime's player: look calls up there. The clips and the weapon are not included.
 
 | Hit | Reaches past the blade | Arc width, studs | Stays, s | Brushed sheets | Second wave |
 |---|---|---|---|---|---|

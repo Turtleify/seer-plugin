@@ -15,6 +15,7 @@ Evidence: a recording from the game camera at full speed, single frames of every
 11. **Spam it.** Mash, cancel, get hit during it, turn, jump. Nothing sticks, freezes or doubles.
 12. **Is it fine on the hundredth time?** Loops hide their seam; common moves do not tire the eye.
 13. **Does it capture the genre?** Hide the interface: do the idle and the run alone say what kind of game this is?
+(14, 16 and blocks: only if it fights.)
 14. **Is each weapon or ability its own fighter?** Compare outlines of stance, run and first attack. If only the prop
     differs, it fails.
 15. **Does every action have its effect and its sound** on the marked frame, at the standard of `vfx.md` and `sfx.md`?

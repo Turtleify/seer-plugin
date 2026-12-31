@@ -17,11 +17,15 @@ set (a scythe that breaks into two daggers). **Learn how it is written, never re
    turning very far in one frame; fine inside a fast swing, a mistake anywhere else. `seam` must be 0 for loops.
 5. **Bake:** `... NAME bake` writes `out/NAME.json`. `... all blend name=x` writes one `.blend` with every clip on a timeline, so
    the user can scrub through it.
-6. **Play it in Studio without uploading:** the example first draws its effect shapes with
-   `blender -b --factory-startup -P vfx/shapes.py`, from its own folder. Then `example/game/pack.py` puts the baked clips and a script into one `.rbxmx`, and
-   `vfxtex.py preview` (in the `vfx` skill) gives an address that `game:GetObjects` opens in Edit. The example's script
-   shows a player with blending, its own clock for hitstop, combos, cancels and the corrections in `bodies.md`.
-   It moves the joints on the player's own computer, so **other players do not see it**. For a released game, convert the
-   clips to uploaded animations (ask before uploading) or send the state to other players and play it there too.
+6. **Play it in Studio without uploading:** `python SK/runtime/pack.py FOLDER NAME` puts the clips, `Moves.luau`, `Effects.luau`, sound, weapon and pictures into one
+   script and prints its address. Start from `runtime/demo/`: a set of two moves that runs as it is. The runtime has the blending, the combo, hitstop, travel,
+   targets and the corrections in `bodies.md`; it holds no moves and no look. Its hooks: `F.*` in `Player.client.luau`, `K.*` in `Toolkit.luau`.
+7. **The modelled weapon** replaces the boxes when `Weapon.rbxmx` is in the folder: in Blender the grip is at the origin, the shaft points up (+Z), the edge to +Y,
+   sizes in studs. Then `modeling/scripts/studio_preview.py weapon.glb -o Weapon.rbxmx`. Give the set file `BLADES`, the outline of its head.
+8. **Other players** see nothing of this until each clip is an uploaded animation: `runtime/ToAnimation.luau` turns a clip into one that can be looked at first and
+   uploaded after a yes. Put the ids in `uploaded` in `Moves.luau`. Damage: `../start/templates/Act.server.luau`.
+
+**Long moves with a weapon:** write them with `scripts/clipkit.py` (a few keys, feet planted by themselves, the blade's roll solved so that the edge leads), and
+measure them with `scripts/check_clips.py` (blade in body or floor, sweep of every cut, grip, sliding feet).
 
 Uneven spacing, big hips, bent knees. Push each pose until its outline is clear, then look at it in the game.

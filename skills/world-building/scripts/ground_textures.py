@@ -1,12 +1,12 @@
 """Seamless ground and water textures, made from numbers: no engine defaults, no stock pictures.
 
-    py ground_textures.py OUTDIR [recipe ...] [--size 1024] [--seed 1] [--studio]
+    python ground_textures.py OUTDIR [recipe ...] [--size 1024] [--seed 1] [--studio]
 Recipes: leaves rock stone strata grass soil sand foam ripples calm puff ring. Each writes NAME_c (colour), NAME_n (normal), NAME_r (roughness); foam has see-through gaps.
 Colours stay pale and nearly grey on purpose: the terrain slot's own colour tints them, so one rock serves every cliff in the game.
 They are starting recipes. Change the numbers, or paint your own, until they match the style of the place.
-Needs numpy and Pillow. --studio copies them where Studio on this PC can load them, and prints the addresses (upload for a real game).
+Needs numpy and Pillow. --studio copies them where Studio on this computer can load them, and prints the addresses (upload for a real game).
 """
-import glob, os, shutil, sys
+import json, os, shutil, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -129,6 +129,20 @@ def leaves(n, r):  # the leaf sheet for nature_kit.py: 4 x 4 cells. Rows 1-3: le
 RECIPES = dict(leaves=leaves, rock=rock, stone=stone, strata=strata, grass=grass, soil=soil, sand=sand, foam=foam, ripples=ripples, calm=calm, puff=puff, ring=ring)
 
 
+def to_studio(files, sub=""):
+    """copy files to where Studio on this computer can load them; False (and a clear line) when there is no Studio"""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "vfx", "scripts"))
+    from vfxtex import _studio_texture_dirs
+    dirs, setup = _studio_texture_dirs(), os.path.expanduser("~/.seer/setup.json")  # setup.json: written by the start skill's doctor.py
+    if os.path.exists(setup): dirs.append(os.path.join(json.load(open(setup, encoding="utf8")).get("studio_content") or "", "textures"))
+    dirs = {os.path.normcase(os.path.realpath(d)): d for d in dirs if os.path.isabs(d) and os.path.isdir(d)}.values()
+    if not dirs: print("Studio not found, nothing copied: install Roblox Studio and open it once, then run ../../start/scripts/doctor.py"); return False
+    for d in dirs:
+        d = os.path.join(d, "vfxpreview", sub); os.makedirs(d, exist_ok=True)
+        for f in files: shutil.copy(f, d)
+    return True
+
+
 def main():
     a = sys.argv[1:]
     if not a: raise SystemExit(__doc__)
@@ -139,8 +153,9 @@ def main():
         q = c[..., :3].astype(int); seam = np.abs(q[0] - q[-1]).mean() / (np.abs(np.diff(q[: n // 2], axis=0)).mean() + 1e-6); print(f"{name}: mean {q.mean():.0f}, seam {seam:.2f} (about 1 is invisible)")
         t = im.convert("RGBA"); t = Image.alpha_composite(Image.new("RGBA", t.size, (24, 84, 116, 255)), t).convert("RGB"); two = Image.new("RGB", (2 * n, 2 * n)); [two.paste(t, (u * n, v * n)) for u in (0, 1) for v in (0, 1)]; sheet.paste(two.resize((328, 328), Image.LANCZOS), (i * 330, 0)); sheet.paste(t.crop((0, 0, 328, 328)), (i * 330, 330))
     sheet.save(os.path.join(out, "sheet.jpg"), quality=92)
-    if "--studio" in a and os.name == "nt":
-        new = max(glob.glob(os.path.expanduser("~/AppData/Local/Roblox/Versions/*/RobloxStudioBeta.exe")), key=os.path.getmtime); d = os.path.join(os.path.dirname(new), "content", "textures", "vfxpreview", "ground"); os.makedirs(d, exist_ok=True); [shutil.copy(f, d) for f in files]; print("rbxasset://textures/vfxpreview/ground/NAME_c.png")
+    if "--studio" in a:
+        if not to_studio(files, "ground"): sys.exit(1)
+        print("rbxasset://textures/vfxpreview/ground/NAME_c.png")
 
 
 if __name__ == "__main__": main()

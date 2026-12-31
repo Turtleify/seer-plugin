@@ -3,7 +3,8 @@
 -- colour at the peaks and toward the sun, foam that is born at the peaks and trails away, foam around the shore, and calm, normal and storm.
 -- They run a full wave simulation on the graphics card; here five rolling waves per point do that job, cheap enough for a script.
 --
---   Client:  local sea = require(Ocean).start({ level = 0, state = "normal", ground = place, foam = "rbxassetid://..", ripples = "rbxassetid://.." })
+--   Client:  local sea = require(Ocean).start({ level = 0, state = "normal", ground = place, foam = { c = "rbxassetid://..", n = "..", r = ".." }, ripples = { n = "..", r = ".." }, puff = ".." })
+--            Uploaded pictures have a number each: foam = { c = "rbxassetid://..", n = "..", r = ".." }. Local ones can be one address without the ending: "rbxasset://../foam" finds foam_c.png, foam_n.png, foam_r.png.
 --            sea.state("storm", 20)   sea.stop()
 -- Open sea and shore are two different waters: out deep, long swells that lift you and hardly carry you; near land they slow down, steepen, break and wash.
 --   Both:    Ocean.height(x, z, workspace:GetServerTimeNow(), settings)   the same answer everywhere, so boats float alike for everyone
@@ -203,16 +204,25 @@ function Ocean.start(options)
 	end
 
 	local images = {}
-	local function maps(list, mode)
+	-- from: "address" (then _c.png, _n.png, _r.png are added) or { c = "rbxassetid://..", n = "..", r = ".." }. A picture that is not there is left out.
+	local function maps(from, slots, mode)
 		local got = {}
-		for k, uri in list do if uri then local image = Assets:CreateEditableImageAsync(Content.fromUri(uri)) table.insert(images, image) got[k] = Content.fromObject(image) end end
+		for letter, slot in slots do
+			local uri = if type(from) == "string" then `{from}_{letter}.png` else from[letter]
+			if not uri then continue end
+			local ok, image = pcall(function() return Assets:CreateEditableImageAsync(Content.fromUri(uri)) end)
+			if ok and image then table.insert(images, image) got[slot] = Content.fromObject(image) else warn(`Seer: left out {uri}: {if ok then "no picture memory left" else image}`) end
+		end
+		if not next(got) or slots.c and not got[slots.c] then return nil end -- foam without its colour picture would be a white sheet
 		local look = Assets:CreateSurfaceAppearanceAsync(got)
 		if mode then look.AlphaMode = mode end
 		return look
 	end
+	local WET, FOAM = { n = "NormalMap", r = "RoughnessMap" }, { c = "ColorMap", n = "NormalMap", r = "RoughnessMap" }
 	-- no ColorMap on the water: a colour picture would hide the colours painted on the points
-	local water = sheet({ name = "Water", maps = options.ripples and maps({ NormalMap = options.ripples .. "_n.png", RoughnessMap = options.ripples .. "_r.png" }) }, 0)
-	local lace = options.foam and sheet({ name = "Foam", maps = maps({ ColorMap = options.foam .. "_c.png", NormalMap = options.foam .. "_n.png", RoughnessMap = options.foam .. "_r.png" }, Enum.AlphaMode.Transparency) }, 0.12)
+	local water = sheet({ name = "Water", maps = options.ripples and maps(options.ripples, WET) }, 0)
+	local torn = options.foam and maps(options.foam, FOAM, Enum.AlphaMode.Transparency)
+	local lace = torn and sheet({ name = "Foam", maps = torn }, 0.12)
 	-- beyond the living sheet nobody can see single waves: flat sheets carry the same colour to the horizon
 	local far = {}
 	for i = -3, 3 do

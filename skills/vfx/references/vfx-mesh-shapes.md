@@ -10,11 +10,9 @@ ground wave), and for making those shapes.
   mesh upload, no moderation. Templates hold invisible *shape spots* that
   are baked into MeshParts at runtime, because EditableMesh content is not
   saved with the place.
-- **In Blender** (`SK/scripts/vfxblender.py`, through the `blender` MCP),
+- **In Blender** (`SK/scripts/vfxblender.py`; Blender runs in the background, no MCP needed),
   exported as a GLB, for shapes that need modifiers, sculpting or geometry
-  nodes. Getting a mesh into Roblox is the hard part: there is no mesh
-  upload in this setup, so prefer `Shapes` (or `Shapes.define` a new recipe)
-  unless the user imports the GLB by hand.
+  nodes. Look at it with `modeling/scripts/studio_preview.py`; to keep it, upload it (`start`, "What stays").
 
 Effects are particles first (`SK/LESSONS.md`): a mesh shape is one layer of
 an effect (a crescent, a shockwave), never a cluster of 3D balls standing in
@@ -81,6 +79,8 @@ for smoke or fire.
   - Let particles and a flash carry the brightness.
 
 ## Example: a ground wave
+
+It shows the wiring only. As a look it is a placeholder: draw a torn, uneven ring in its place (`SKILL.md`, no basic shapes).
 
 Ground wave, a mesh effect from a flat neon cylinder, timed to the hit (replace
 both parts with a Blender ring mesh for a real shockwave, which can also take

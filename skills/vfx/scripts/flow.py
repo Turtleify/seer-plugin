@@ -1,4 +1,4 @@
-# How a film flows at full speed: change of the picture from one real frame to the next. py flow.py film start end
+# How a film flows at full speed: change of the picture from one real frame to the next. python flow.py film start end
 import sys,subprocess,numpy as np
 f,a,b=sys.argv[1],float(sys.argv[2]),float(sys.argv[3]); W,H=160,90
 raw=subprocess.run(["ffmpeg","-v","error","-ss",str(a),"-t",str(b-a),"-i",f,"-vf",f"fps=60,scale={W}:{H}","-f","rawvideo","-pix_fmt","rgb24","-"],capture_output=True).stdout

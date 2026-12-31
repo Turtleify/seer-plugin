@@ -10,6 +10,7 @@
 #   rp, lp                where the elbows point, seen from the chest
 #   up, sp, fl, tw, piv   the whole body: off the ground, spun (+ left), fallen (forward, right), rolled about its own length, turning point above the hips
 # Weapons and hands are eased out of the body, and feet out of the floor, by themselves; the report shows what is left.
+# Optional in the set file: BLADES=[(y,z),..], outline points of the weapon's head, kept out of the body as well as the shaft.
 #   m                     0 two-handed weapon, 1 one in each hand (steps, never blends)
 import bpy,json,math,os,sys,importlib.util
 import numpy as np
@@ -62,6 +63,14 @@ def away(ps,Pt,Rc,Ph,pad): # the shortest push, forward or sideways, that takes 
             e=e if e.length>.05 else Rc@v(0,1,0); o=e.normalized()*(hr-e.length)
             if o.length>best.length: best=o
     return best
+BLADES=[] # points on the weapon besides its shaft that must also stay out of the body: the set file's BLADES=[(y,z),..] (z along the shaft, y towards the edge)
+def round_body(P,d,lo,hi,W): # the shortest push that takes the shaft past the body's own axis, and on which side of it the shaft is
+    Pt,Rc=W["UpperTorso"]; a=W["LowerTorso"][0]-W["LowerTorso"][1]@v(0,0,.35); b=W["Head"][0]+W["Head"][1]@v(0,0,.3); e=b-a; L=e.length; e=e/L; nrm=d.cross(e)
+    if nrm.length<.12: return v(0,0,0),None
+    nn=nrm.normalized(); r=P-a; k=d.dot(e); D=1-k*k; t=(k*e.dot(r)-d.dot(r))/D; u=(e.dot(r)-k*d.dot(r))/D # along the shaft, along the body
+    if not(lo<t<hi and 0<u<L): return v(0,0,0),None
+    sd=r.dot(nn); q=Rc.transposed()@nn; need=math.hypot(.6*q.x,.4*q.y)+.14 if u<L-1 else .62
+    return (nn*math.copysign(need-abs(sd),sd) if abs(sd)<need else v(0,0,0)),sd
 def solve(c,sw=None):
     T={}; W={}; bad={}; seen={}; props={}; B=c.get("B",I); up=v(0,0,c["up"])
     def put(j,Rw,off=v(0,0,0)):
@@ -142,7 +151,7 @@ class Clip:
         c.update(s.const); up,sp,fl,tw=c["up"],c["sp"],c["fl"],c["tw"]
         if up or sp or tw or any(fl):
             R=RZ(sp)@RX(-fl[0])@RY(fl[1])@RZ(tw); o=v(c["pel"][0],c["pel"][1],H0-.85+c["pel"][2]+c["piv"]); f=lambda p:tuple(o+R@(V(p)-o)+v(0,0,up))
-            h_=v(0,0,H0+C0["Root"].z); c["pel"]=tuple(V(f(V(c["pel"])+h_))-h_); 
+            h_=v(0,0,-C0["Root"].z*-1+H0); c["pel"]=tuple(V(f(V(c["pel"])+h_))-h_) # turned about the hip joint itself
             for k in("rh","lh","w"): c[k]=f(c[k])
             for k in("wd","we","rd","re","ld","le"): c[k]=tuple(R@V(c[k]))
             c["B"]=R; c["o"]=o
@@ -150,21 +159,30 @@ class Clip:
     def poses(s):
         if s.all: return s.all
         cs=[s.c(i/s.fps) for i in range(s.n+1)]; n=len(cs); start=[dict(c) for c in cs]; lo,hi=s.const["SHAFT"]
-        for _ in range(3): # ease the weapon and the free hands clear of the body
-            push={k:np.zeros((n,3)) for k in("w","rh","lh")}
+        s.cross=[]; sg=1 # the shaft is led round the body along the shortest way, both blades too; s.cross = where the posed shaft goes from one side of the body to the other THROUGH it
+        for it in range(7):
+            push={k:np.zeros((n,3)) for k in("w","rh","lh")}; was=None
             for i,c in enumerate(cs):
                 W=solve(c)[1]; Pt,Rc=W["UpperTorso"]; Ph=W["Head"][0]
                 if c["m"]<.5:
-                    d=V(c["wd"]).normalized(); push["w"][i]=away([V(c["w"])+d*(lo+(hi-lo)*j/20) for j in range(21)],Pt,Rc,Ph,.12)
+                    d=V(c["wd"]).normalized(); o,sd=round_body(V(c["w"]),d,lo,hi,W); R_=prop(c["wd"],c["we"])
+                    if sd is None: was=None
+                    else:
+                        if it==0 and was is not None and sd*was<0: s.cross.append(round(i/s.fps,2))
+                        was=sd
+                    b=away([V(c["w"])+o+R_@x for x in BLADES]or[V(c["w"])+o+d*(lo+(hi-lo)*j/20) for j in range(21)],Pt,Rc,Ph,.06); push["w"][i]=c.get("B",I).transposed()@(o+b) # (kept as the turning body sees it, or a spin would smear it)
                 for k in("r","l"):
-                    if c["m"]>.5 or c[k+"w"]<1: push[k+"h"][i]=away([V(c[k+"h"])],Pt,Rc,Ph,.16)
+                    if c["m"]>.5 or c[k+"w"]<1: push[k+"h"][i]=c.get("B",I).transposed()@away([V(c[k+"h"])],Pt,Rc,Ph,.16)
             if not any(x.any() for x in push.values()): break
             for k,x in push.items():
                 if not x.any(): continue
                 m=np.linalg.norm(x,axis=1); r_=max(1,round(.05*s.fps)); y=x.copy(); at=lambda j:j%(n-1) if s.loop else min(max(j,0),n-1)
                 for i in range(n): y[i]=x[max([at(j) for j in range(i-r_,i+r_+1)],key=lambda j:m[j])] # widen to the strongest push nearby, then soften
+                y=np.array([np.mean([y[at(j)] for j in range(i-r_,i+r_+1)],axis=0) for i in range(n)])
+                if k=="w": y*=np.array([min([1]+[max(0,abs(i/s.fps-t)-.03)/.1 for t in s.cross]) for i in range(n)])[:,None] # where it must cross (two frames of a fast sweep) it is left alone: no arm is jerked about
+                y=np.array([np.mean([y[at(j)] for j in range(i-r_,i+r_+1)],axis=0) for i in range(n)])
                 for i,c in enumerate(cs):
-                    o=V(c[k])+V(np.mean([y[at(j)] for j in range(i-r_,i+r_+1)],axis=0))-V(start[i][k]); c[k]=tuple(V(start[i][k])+o*min(1,.5/max(o.length,1e-6))) # never far from what the clip asked for
+                    o=V(c[k])+c.get("B",I)@V(y[i])-V(start[i][k]); c[k]=tuple(V(start[i][k])+o*min(1,.9/max(o.length,1e-6))) # never far from what the clip asked for
         s.cs=cs; raw=[solve(c)[0]["seen"] for c in cs]; sw={}
         for side in("Right","Left"): # elbow hinges, evened out over the clip so an elbow never flips over in one frame
             ref=pd=None; A=[]; wt=[]; refs=[]
@@ -194,7 +212,7 @@ class Clip:
                 if x>32*60/s.fps and x>1.8*near or x>62*60/s.fps: pops.append("%s %.0f@%.2f"%(j,x,(i+1)/s.fps))
         seam=0
         if s.loop: a,b=s.poses()[0][0],s.poses()[-1][0]; seam=max(math.degrees((a[j].transposed()@b[j]).to_quaternion().angle) for j in ORDER); seam=round(min(seam,360-seam),1)
-        print("CLIP",s.name,"worst:",bad,"POPS:",pops[:8],("seam %s"%seam) if s.loop else "")
+        print("CLIP",s.name,"worst:",bad,"POPS:",pops[:8],("seam %s"%seam) if s.loop else "",("SHAFT CROSSES BODY %s"%s.cross) if s.cross else "")
 # ---------------------------------------------------------------- pictures and files
 COL=dict(body=(150,152,160),right=(226,120,70),left=(70,130,226),dark=(40,42,52),face=(20,20,24),floor=(64,68,80))
 def mat(n,rgb=None):
@@ -300,11 +318,12 @@ def blend(clips,sett,out): # every clip after another on one timeline, with a ma
 if __name__=="__main__":
     a=sys.argv[sys.argv.index("--")+1:]; opt=dict(x.split("=",1) for x in a if "=" in x); a=[x for x in a if "=" not in x]
     path=os.path.abspath(a[0]); here=os.path.dirname(path); sys.path.insert(0,here)
-    sp=importlib.util.spec_from_file_location("clipset",path); sett=importlib.util.module_from_spec(sp); sett.D=D; sp.loader.exec_module(sett); setup(json.load(open(os.path.join(here,sett.BODY))))
+    sp=importlib.util.spec_from_file_location("clipset",path); sett=importlib.util.module_from_spec(sp); sett.D=D; sp.loader.exec_module(sett); setup(json.load(open(os.path.join(here,sett.BODY)))); BLADES[:]=[V((0,y,z)) for y,z in getattr(sett,'BLADES',())]
     names=list(sett.CLIPS) if a[1]=="all" else a[1].split(","); clips=[Clip(n,sett.CLIPS[n],sett) for n in names]; mode=a[2] if len(a)>2 else "sheet"; os.makedirs(here+"/out",exist_ok=True)
     for c in clips: c.report()
     if mode=="bake":
         for c in clips: json.dump(bake(c,sett),open(here+"/out/"+c.name+".json","w"))
+        json.dump({k:[[round(q,4) for q in (x,z,-y,sx,sz,sy,rx)]+list(rgb) for (x,y,z),(sx,sy,sz),rx,rgb in bs] for k,bs in sett.PROPS.items()},open(here+"/out/_boxes.json","w")) # the stand-in weapon, in Roblox axes
         print("BAKED",len(clips))
     elif mode=="blend": blend(clips,sett,here+"/out/"+opt.get("name","clips")+".blend")
     elif mode=="sheet":

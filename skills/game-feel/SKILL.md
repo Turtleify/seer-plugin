@@ -42,12 +42,13 @@ Then pick two or three answers that say it, not all of them.
 
 ## 3. In proportion
 
-If everything is big, nothing is. Give each event a size once and stick to it:
+If everything is big, nothing is. Give each event a size once (the table in `art-direction`) and stick to it. These values are for things that happen again and again in
+play, in the units of `Feel.luau`. A directed scene uses `../vfx/references/vfx-camera-world.md`, whose shake is in degrees.
 
-| | Small | Medium | Large |
+| | Small | Medium | Big |
 |---|---|---|---|
 | How often | all the time | every few seconds | a few times a match |
-| For example | step, pick up, tick, menu press | landing, hit, harvest, upgrade | finisher, rare find, goal, level up |
+| For example | step, pickup, one crop, menu press | a hit that lands, a heavy landing, upgrade, rare crop | finisher, ultimate, rare find, goal, level up |
 | Shake (0 to 1) | 0 to 0.15 | 0.4 | 0.85 |
 | Freeze | none | 0.05 s | 0.11 s, never over 0.15 |
 | View widens or tightens | none | 1.5 degrees | 5 degrees |
@@ -55,7 +56,7 @@ If everything is big, nothing is. Give each event a size once and stick to it:
 
 - Things done hundreds of times need **variety**, not size: pitch a few percent up or down, two or three slightly different movements.
 - A row of successes may climb: each pitch a step higher, and the last one lands.
-- **Calm games go through the body and the world, not the camera.** A cosy or horror game may need no shake at all.
+- **Calm games go through the body and the world, not the camera.** A cosy or horror game takes 0 for shake, kick and freeze at every size (`Feel.settings.calm = true`).
 - Other players' events reach you smaller with distance, and never freeze your screen.
 
 ## 4. The tool

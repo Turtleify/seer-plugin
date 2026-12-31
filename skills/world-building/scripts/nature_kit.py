@@ -1,8 +1,8 @@
 """Low-poly plants, rocks and set pieces in Blender: leaves from one small painted sheet, everything else shaded by colours painted on the points.
 
-    py ground_textures.py TEX leaves                                    draws the leaf sheet TEX/leaves_c.png
+    python ground_textures.py TEX leaves                                    draws the leaf sheet TEX/leaves_c.png
     blender -b -P nature_kit.py -- OUT.glb [seed] --leaves TEX/leaves_c.png [--cards] [--look]
-    py ../../modeling/scripts/studio_preview.py OUT.glb
+    python ../../modeling/scripts/studio_preview.py OUT.glb
 A starting kit that shows the method, not a library: change the shapes and colours to fit the reference of the place.
 What makes it read as nature and not as plastic:
  - each leaf card shows a whole sprig, so 40 cards look like 1000 leaves; its normals point away from the middle of the crown, so a crown is lit like one soft ball
@@ -17,7 +17,7 @@ import bpy, bmesh
 import numpy as np
 
 args = sys.argv[sys.argv.index("--") + 1:]; OUT = os.path.abspath(args[0]); R = np.random.default_rng(int(args[1]) if len(args) > 1 and args[1].isdigit() else 4)
-if "--leaves" not in args: raise SystemExit("needs --leaves SHEET.png: py ground_textures.py OUTDIR leaves")
+if "--leaves" not in args: raise SystemExit("needs --leaves SHEET.png: python ground_textures.py OUTDIR leaves")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 lin = lambda c: tuple((v / 255) ** 2.2 for v in c)
 mix = lambda a, b, t: tuple(x + (y - x) * max(0, min(1, t)) for x, y in zip(a, b))

@@ -60,7 +60,7 @@ character's hand, at player distance, and close-ups of the joint, grip and worki
 
 ## Low poly that still looks expensive
 
-Targets are in `SKILL.md`: 500-1,500 for a common item, 2,000-5,000 for a hero one. Spend them like this:
+The targets are in the table of `SKILL.md`. Spend them like this:
 
 1. **Outline first.** Most of the budget goes where the black shape changes: tip, guard, notches, missing pieces.
 2. **Simple solids.** A grip is an 8-sided tube, an arm is a tapered box, a slat is a strip, a crystal is a few flat faces.
@@ -75,7 +75,7 @@ new side by side with both counts. A slightly chunkier look is fine as long as i
 
 ## Seeing it in Studio before any upload
 
-`py skills/modeling/scripts/studio_preview.py MODEL.glb` puts the model, with all its maps, into Studio on this computer only.
+`python SK/scripts/studio_preview.py MODEL.glb` puts the model, with all its maps, into Studio on this computer only.
 Uploads are permanent, so look here first. Learnt while making it:
 
 - `SurfaceAppearance` refuses local files; EditableImages made from them work.

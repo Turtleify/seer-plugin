@@ -1,3 +1,4 @@
+-- LOCAL TEST VERSION, for one Studio only. For a real game use Place.client.luau. It loads pictures and models that do not ship (Ring.rbxmx, rockK_c.png, Kit_Tree1C.png ..).
 -- WORKED EXAMPLE: how the island in island.json was put together in a Studio playtest. Read it for the order and the settings, then write your own.
 -- Order on the client: sea, ground, air, inland, water, plants, wind, sound, steps. On the server: server().
 -- rbxasset://textures/vfxpreview/.. are test copies on one computer: use your uploaded pictures. 4000,0,0 is where this island stood. Sound numbers are free Creator Store recordings.

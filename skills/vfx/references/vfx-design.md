@@ -209,6 +209,9 @@ How black renders *(verified)*:
 
 ## 4. Brightness and blending
 
+**Start low** (`LESSONS.md`: additive layers 1-3, flashes 3-5) and raise only the thinnest, shortest layer. The numbers below were measured on
+finished effects and are ceilings for such layers. Torn light has its own table.
+
 `Brightness` multiplies `Color`. In the first study the median Brightness was
 9 and a quarter were above 25. In the second, most layers sat at 3-10
 *(measured)*. Those medians include trails, auras and smoke. In the hit
@@ -322,7 +325,7 @@ From the tutorial *(measured)*, in four rules:
   tutorial's example the wall launches, then the dragon appears 0.4 s later,
   then the hit, then the cracks, then the debris. Simultaneous layers read as
   noise.
-- **Shockwave rings are the cheapest strong trick.** A thin flat Neon disc
+- **Shockwave rings are the cheapest strong trick** (not in Torn light: there a ring is torn, and eaten away instead of faded). A thin flat Neon disc
   mesh that grows from small to massive in 0.2 s while its Transparency goes
   from 0 to 1.
 

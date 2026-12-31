@@ -43,7 +43,7 @@ A request nothing here covers gets the same way of working and the same full eff
    - **How it should look and play:** the real thing, and the best games that did something like it. Choose them for this game each time; one
      game is never the reference for everything.
    - Prove the riskiest part with a small test, then build. Write what you learned in `.seer/style.md` or the lessons, so it is looked up once.
-   Already answered there, or by the user's own picture? Do not search again.
+   Already answered there? Do not search again. **Bodies, places and real things are different:** look at pictures of them every time.
 2. **Learn their game.** Its style, its world and its rules decide how the new thing looks there.
 3. **Make it make sense.** If two things do not normally go together, do not argue and do not quietly drop one. Ask what would have to be true
    for them to meet, and show that. A glacier beside a volcano: ash-dark ice, meltwater running between them, steam where they touch, cracked black rock, a
@@ -76,15 +76,17 @@ matters, how often the player sees it, and how much of the screen and time it de
 the answer to the user in one line. A grand moment in a quiet sports game can be smaller than
 an ordinary one in an anime fighter, so judge it against the rest of the same game.
 
-| Scale | How it feels | What it gets |
-|---|---|---|
-| **Small** | quick, constant, barely noticed until it is missing | Under 0.4 s, 2-4 layers, no camera work. Crisp beats big. |
-| **Medium** | a moment the player chose or earned | 0.5-1.5 s, 5-8 layers, a scene light, small shake, its own sound |
-| **Big** | everyone nearby looks | 2-4 s: build-up, hold, hit, aftermath. Solid shapes, impact frames, debris, layered sound |
-| **Cinematic** | the game stops to show it | A directed scene, 4 s or more (below) |
+**This is the only size table.** Every other skill uses these four words. "Showcase" means Big or Cinematic.
 
-The numbers are guides. Examples named anywhere in this plugin (a tennis hit, a domain
-expansion) only illustrate a size; never treat them as the thing to make.
+| Size | How it feels | Examples | Length | Layers (`../vfx/approved/README.md` lists the eleven) |
+|---|---|---|---|---|
+| **Small** | quick, constant, missed only when it is gone | step, pickup, one crop, menu press | under 0.4 s | at least six: main shape, contrast, the moment itself, echo, an answer from the world, sound. No camera |
+| **Medium** | the player chose or earned it | a hit that lands, one ability, an upgrade, a rare crop, an ordinary chest | 0.5-1.5 s | nine or more: also trace, matter, small stuff. A scene light, a small camera answer |
+| **Big** | everyone nearby looks | finisher, ultimate, rare find, goal, a full weapon | 2-4 s: build-up, hold, hit, aftermath | all eleven, most of them several times |
+| **Cinematic** | the game stops to show it | an event, a boss entrance | 4 s or more, directed (below) | all eleven in every stage |
+
+A *layer* is one job in the picture, not one emitter: one layer may need twenty. The numbers are the least, never a limit. Between two sizes? How often it
+happens decides: many times a minute is never more than Medium. Not known how often? Medium, and say so. The length is without a held breath: waiting before a reward may double it.
 
 **Cinematic work needs all of this:**
 - Real references studied first, several clips frame by frame: shots, timing, colour, sound.
@@ -146,7 +148,7 @@ counts as unfinished.
 
 - **Keep every guideline they gave.** Extras support the main idea and never replace it, hide it
   or change how the game plays.
-- **Add at least three extras** for a medium effect or bigger, and one for a small one: a secondary
+- **Add at least three extras** from Medium up, one for Small: a secondary
   motion, a contrast (dark shapes among the light), something left drifting after it ends.
 - **Make variety real.** Three slashes are three different drawings, not one copied three times.
 - **Never reuse a design.** Each effect, sound, model and piece of damage is made for its own
@@ -161,13 +163,13 @@ counts as unfinished.
 ## Before making anything
 
 1. **Read the lessons.** `~/.seer/lessons.md` if it exists: what this user has
-   already taught, on any project. They win over every other rule here.
+   already taught, on any project. They win over every rule here; only what the user says or shows for this very piece beats them.
 2. **Read the project's style.** `.seer/style.md` in the game's folder. If it is
    missing, write it from what the game already looks like: palette (hex), shape
    language, outline and texture treatment, lighting, what to avoid, references.
 3. **Have a target.** One picture or clip this piece will be judged against.
    - Use the user's if they gave one. Otherwise look for one, or make 3-4 quick
-     concepts with an image generator if one is connected, and let the user pick.
+     concepts with an image generator if one is connected, show them, and go on with the strongest unless the user picks another.
    - Write down what makes the target work: silhouette, value range, colours,
      layers, timing. "Looks cool" is not a target.
    - Borrow its rhythm and structure. Do not copy someone's art or characters.
@@ -184,18 +186,16 @@ counts as unfinished.
 ## Several things at once
 
 One agent making five things at once makes five basic things. **Each piece gets full attention.** On a large plan give each its own subagent, as below. On a
-small one (`budget`, Lean) make them one after another, each finished before the next, ideally each in its own chat.
+small one (`budget`, Lean) use no helpers except a judge: make them one after another, each finished before the next, ideally each in its own chat.
 
 1. **Set what they share first**, yourself: the game's theme, style file, palette, scale of each piece,
    scene and light. Otherwise good pieces will not belong together.
 2. **Brief each subagent** with: its one piece and scale, the game's theme, the target, the user's lessons,
-   the shared style, the skill to load (`seer:vfx`, ...), the files it owns, and what
+   the shared style, the skills to load (`seer:start`, then `seer:vfx`, ...; and `seer:qa` before handing over), the files it owns, and what
    done means: the card in `vfx/BUILD.md` met, with quality deciding when it is finished, not a clock. Tell it to spend its full effort on
    this piece, to fix what it can see is weak before handing over, and to return
    captures with honest scores.
-3. **Keep them apart.** No two write the same file. They can render at the same time (two
-   or three heavy renders at most), but one running game has one camera: they take turns
-   in it, or you do the in-game checks yourself.
+3. **Keep them apart.** No two write the same file. Heavy renders and the running game are shared (limits in `start`): they take turns, or you do the in-game checks yourself.
    **A picture from the user sets the style.** Genre, feeling, shapes, colours and energy carry over; only the
    details are yours. Agree on the direction before the slow work.
 4. **Show the user pictures as it goes.** At each stage (shapes, textures, finished), send a sheet of the

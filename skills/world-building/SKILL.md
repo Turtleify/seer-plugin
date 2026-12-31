@@ -86,12 +86,13 @@ Block it out grey, walk it, fix the plan. Only then dress it.
 A written plan (JSON) becomes terrain, previewed and checked in about ten seconds without Studio. `--example` prints a small plan.
 
 ```
-py -3.14 -X utf8 SK/scripts/world.py PLAN.json -o OUT                 pictures and checks
-py -3.14 -X utf8 SK/scripts/world.py PLAN.json -o OUT --pack --studio  also a module Studio can load at once
+python -X utf8 SK/scripts/world.py PLAN.json -o OUT                 pictures and checks
+python -X utf8 SK/scripts/world.py PLAN.json -o OUT --pack --studio  also a module Studio can load at once
 ```
 
 It draws land, ridges, peaks, cuts, arches, rivers, beaches and paths, breaks them up with warped noise (fBm and ridged) and erosion, then
 paints by slope and height. It fails on: no way to a goal, no room at spawn, a hidden landmark, a tabletop, one single colour. **Fix the plan, not the check.**
+Python older than 3.14 needs `python -m pip install zstandard` for `--pack`. For a real game: `starter/Place.client.luau`.
 In Studio `World.luau` builds a 1,024-stud island in about two seconds: `require(pack.Build)(origin, { variants = .. })`. On clients use `only = "data"`
 for the same heights and places without terrain.
 

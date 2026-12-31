@@ -121,7 +121,7 @@ the lens only when the camera is close.
 - An explosion goes white-yellow, orange, dark red, smoke, in that order. Do not fade a bright
   fireball out.
 
-### Rules for fire (from the user)
+### Starting points for realistic fire
 
 1. Flames **roll**: a front curls outward and over. They do not just rise or fade.
 2. On a body, small flames, on a few parts only.
@@ -131,7 +131,7 @@ the lens only when the camera is close.
 6. Smoke starts thin and builds slowly.
 7. A mark ends exactly where the flames ended, so every mark brings flames that reach its edge.
 
-A huge finishing move may break 2 and 5 on purpose. The other five always hold.
+They come from one game whose fire was carried by a person. Rules 1, 6 and 7 are how fire behaves; the rest is taste: change them when the idea asks for it.
 
 ## Check
 

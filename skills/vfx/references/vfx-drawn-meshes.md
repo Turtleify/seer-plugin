@@ -31,7 +31,7 @@ Loading took about 7 seconds on a PC while the player could already move; frames
 - **Animate with size and position each frame**, and swap drawings. Destroy on the last frame.
 - **Neon ignores the world's light**, so darkening `Lighting` leaves the effect bright.
 - **Watch `BloomEffect`.** At high graphics quality a wide one lays fog over hard edges and turns black grey. Low
-  quality hides the problem. Around 0.2 intensity and size 10 kept them sharp. Put the place's values back after.
+  quality hides the problem. Around 0.2 intensity and size 10 kept them sharp (pictures bear more, see Torn light). Put the place's values back after.
 - **Limit size by distance to the camera** (about 0.85 of it), and hide chips within 5 studs, or one stroke
   bars the whole screen.
 - **Keep the payoff in view.** If the player rushes past the target, slide the burst back along the path until

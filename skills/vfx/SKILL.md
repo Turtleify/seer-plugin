@@ -75,10 +75,10 @@ A calm game gets its "wow" from timing, colour, living detail and how the world 
 8. **Look at every sheet** before using it: `python SK/scripts/vfxtex.py check
    <sheet>`, then open the image. The check finds broken sheets, not ugly ones.
 9. **Build it in the engine**, held still at 4-6 moments, close up and from the
-   player's camera. Finish **one moment** first, then the rest. Run `check_film.py`, then the `qa` skill.
+   player's camera. Finish **one moment** first, then the rest. `check_film.py` after each.
 10. **Build and time the sound** with the `sfx` skill once the picture's timing has settled, so each
-   hit lands on its frame. Retime it whenever the picture changes, and check both in one recording.
-11. **Upload** only settled textures, in one batch, after saying how many: uploads
+   hit lands on its frame. Retime it whenever the picture changes, check both in one recording, then run `qa`.
+11. **Upload** only settled textures, in one batch, after saying how many and getting a yes: uploads
    are moderated and cannot be undone. Then check it once in a playtest.
 
 ## Shapes and secondary effects
@@ -105,7 +105,7 @@ single clean line, every action sets off a second wave, each part a beat after t
 
 `references/vfx-drawn-meshes.md` shows how to draw these in Blender and use them with no uploads.
 
-**Light that comes after.** The slice is not the end of the slice. In the user's reel the edge has gone by and light is still
+**Light that comes after.** The slice is not the end of the slice. In good work the edge has gone by and light is still
 catching up with it. Give every stroke this layer, each stroke its own version of it:
 - *licks*: tongues of light on the same path, 0.05-0.15 s late, slower than the edge, leaning back, floating off and burning away from the tail;
 - *threads*: two to four hair-thin arcs beside the path, each 0.08 s later than the last, some running the other way;
@@ -174,12 +174,18 @@ SurfaceGuis need it: an additive sheet shows there as a black square.
 - `--palette "#dark,#middle,#hot"`, `--seed N`, `--grid 2|4|8`, `--name`, `--blend`
   (also saves the .blend). For the explosion, `--resolution 64 --samples 24` is a
   quick draft; the defaults are for the final sheet.
-- On Windows Blender is usually `C:/Program Files/Blender Foundation/Blender
-  <version>/blender.exe`. Tested with 5.3.
+- `blender` here and elsewhere means the path in `~/.seer/setup.json` (`start`, `doctor.py`). Tested with 5.3.
 - **These are starting points.** For anything else, copy a scene function into the
   game's own script and change it: the effect should look designed for its move.
 - One sheet is one layer. A finished effect combines several with sparks, a flash,
   dark shapes, light and camera.
+
+## Plumbing you can build on
+
+`../animation/runtime/Toolkit.luau` holds what every effect needs and nobody sees: one clock with freeze and slow motion, drawn meshes, particles, pictures, marks,
+light, mood, camera, breakable parts, test targets. The approved scythes were made with it. For a character with moves use the whole runtime (`animation`); for
+anything else require the Toolkit alone and call `K.step(dt)` each frame. **Which one?** Something made only of particles, that plays the same every time: `templates/` (Emit). Anything with drawn meshes, stages, light or slow motion: the Toolkit.
+Never both for one effect.
 
 ## A worked example, not a library
 

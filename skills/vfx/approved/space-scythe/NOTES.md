@@ -5,7 +5,8 @@ to see how one set of moves becomes a different effect. The user approved both.
 
 `combo.jpg`: the seven hits. `charge.jpg`: charge, sweep, line, tear, the sky takes over, it breaks.
 `Rift.luau`: what happens when. `Rift_Torn.luau`: strokes, scraps, holes and bursts. `draw_textures.py`: the pictures, drawn by numbers.
-The code is for reading: it needs the project's own clock, fighter and `Rift_Kit` scripts to run.
+The code is for reading. Its `K` is `animation/runtime/Toolkit.luau` and its `F` the runtime's player, so every call in it can be looked up there; the clips and
+the weapon are not included. Its `Kit` script is a changed copy of `../scythe/Rift_Kit.luau`.
 
 **How the theme shows without its colour**
 - Every cut and every loose piece is a window onto stars, drawn large enough to be seen as stars on screen.

@@ -9,6 +9,8 @@ textures, build it, fit it to the world and judge it honestly, so every effect i
 game. The showcase is one worked example of the method.
 
 **It includes**
+- **start**: the first step for every request: checks your computer, picks the right skills in the right order, and knows how work gets into Studio, stays there
+  and reaches other players. A short note at the start of each chat makes sure it is used.
 - **game-design**: plans how a game plays: the first seconds, the loops, teaching, economy and performance budgets, each with a check that can
   fail. Comes with a small simulator that plays your prices and upgrades before you build them.
 - **art-direction**: learns what kind of game it is and how grand the
@@ -29,7 +31,7 @@ game. The showcase is one worked example of the method.
   painted textures, and previews them in Studio without uploading.
 - **animation**: plans character moves around clear poses, fast wind-ups, impact and follow-through, with
   a moveset of its own for each weapon or ability and the game's genre in mind. Includes an R15 posing tool for Blender
-  and a playable example. One set fits every R15 body.
+  and a ready player that makes the moves playable. One set fits every R15 body.
 - **world-building**: looks up references, plans a place, turns the plan into checked terrain, then adds own textures, plants, rocks, distance
   layers, sound tied to the map, one wind that moves leaves and grass, footsteps, and ponds, rivers and seas that each behave their own way.
   Comes with starter textures, a finished example island and notes on many kinds of places, so nobody has to work those out again.
@@ -56,6 +58,34 @@ In Claude Code:
 You also need [Blender](https://www.blender.org/download/) (tested with 5.3), Python
 with `numpy` and `Pillow`, and for Roblox, Studio's built-in MCP server. `ffmpeg` is
 needed for checking sound and matching reference clips.
+
+Then ask Claude to *check the Seer setup*. It says what is missing. If you do not have `numpy` and `Pillow`: `python -m pip install numpy Pillow`.
+
+## Getting the most out of it
+
+**Describe what you want to see, moment by moment.** You do not need any technical words. The fastest good request has five short parts:
+
+1. **The game:** "a cosy fishing game", "a fast arena fighter".
+2. **What happens, in order:** "the line goes tight, the water bulges, the fish bursts out, drops hang in the air for a blink, then it lands in the basket."
+3. **How big it should feel:** something you do a hundred times, or the best moment of the match?
+4. **How it should make people feel:** proud, scared, calm, lucky.
+5. **A picture or a clip,** and what you like about it: "this one for the colours, that one for how heavy it feels."
+
+> Cosy fishing game. When you catch a rare fish: the water glows first, everything goes quiet, then it leaps out turning in slow motion with gold drops, and lands in
+> your hands. It happens once an hour and should feel like winning something. Colours like this picture.
+
+**While it works**
+- **React to the first picture.** It comes early on purpose. "Wrong direction, more like this" costs a minute then and an hour later.
+- **Point at the exact spot:** "the last hit looks flat", "the start is too slow". That works far better than "make it better".
+- **Say what you love, too.** It stays in, and is remembered for next time.
+- **Not sure?** Ask for two or three quick sketches and pick one.
+
+**To go faster and spend less**
+- One thing at a time, one chat for each. Finished? Type `/clear`; Seer keeps notes in the project, so the new chat knows where things are.
+- Build the thing people see most first. Get one moment right, then ask for the rest in the same style.
+- Tell it your Claude plan once. On a small plan it does one piece after another instead of several at once.
+- Leave out what you do not care about: it chooses, and says what it chose. Write down only what must be so.
+- Correct something once and it is saved as a lesson for all your projects.
 
 ## Your files
 

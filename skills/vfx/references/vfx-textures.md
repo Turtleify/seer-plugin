@@ -147,7 +147,7 @@ sheet instead, for a lit volume or simulation (`vfx-rendered-flipbooks.md`).
 - **Upload** the whole settled set at once (see "To use a sheet" below), and
   use each result as `rbxassetid://<id>`.
   - Every upload is irreversible and moderated, so upload only the settled
-    set, and say how many uploads a request will use before uploading.
+    set, say how many uploads it takes, and wait for a yes.
   - Then replace every preview address left in the place.
   - Reuse one texture across layers by changing `Color`, `Size`, `Rotation`
     and `Squash`.
@@ -472,7 +472,7 @@ To use a sheet:
 1. **While it changes:** iterate on previews (`vfxtex.py preview`). Judge
    each version in the effect, at game distance, before drawing the next.
 2. **Once it is settled, upload** every settled texture in one call, after
-   telling the user how many there are.
+   telling the user how many there are and getting a yes.
    - Serve the folder: `python -m http.server 8791 --bind 127.0.0.1
      --directory <out>` (run in the background).
    - `mcp__Roblox_Studio__list_roblox_studios` for the `studio_id`;

@@ -153,7 +153,7 @@ Keep the player alive after its recording ends when it has echo or reverb, or th
 
 Use the audio API, not `Sound`: `AudioPlayer` -> effects -> one `AudioFader` -> `AudioLimiter` ->
 `AudioDeviceOutput`, each step joined by a `Wire`. `sound()` in
-`skills/vfx/templates/Showcase.client.luau` is a working example.
+`../vfx/templates/Showcase.client.luau` is a working example.
 
 - **One clock** for picture and sound, so slow motion slows both and Skip stops both.
 - Load the assets early. Fade every start and end by at least 0.03 s, or it clicks.
