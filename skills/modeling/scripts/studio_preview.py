@@ -7,6 +7,10 @@ Writes a Folder (.rbxmx) into Studio's own content folder and prints its rbxasse
     local model = require(kit.Build)()   -- a Model of anchored MeshParts, pivots kept
 
 GLB units become studs. Other players and other computers see nothing: upload the model for a real game.
+Colours painted on the points (COLOR_0) are kept; a piece with a colour texture hides them. `kit:SetAttribute("Fidelity", "Automatic")`
+before Build lets far copies get simpler by themselves. `kit:SetAttribute("Solid_Boulder", "Hull")` gives Boulder1, Boulder2.. a collision shape to stand on
+(PreciseConvexDecomposition for bridges and stairs); switch CanCollide on yourself.
+A colour picture with clear parts (leaf cards) stays cut out; tint such a piece with SurfaceAppearance.Color, its Part.Color does nothing.
 Emission becomes a glow mask, so its colour comes from the colour map times EmissiveTint.
 """
 import base64, io, json, os, struct, sys, time
@@ -44,38 +48,49 @@ return function(): Model
 	local model = Instance.new("Model")
 	model.Name = kit.Name
 	-- A SurfaceAppearance refuses local files, but accepts EditableImages made from them.
-	local looks = {}
+	local looks, matte = {}, nil
+	local function dull()
+		local white = AssetService:CreateEditableImage({ Size = Vector2.new(8, 8) })
+		white:DrawRectangle(Vector2.zero, white.Size, Color3.new(1, 1, 1), 0, Enum.ImageCombineType.Overwrite)
+		return Content.fromObject(white)
+	end
 	for _, look in kit.Materials:GetChildren() do
 		local maps = {}
 		for slot, uri in look:GetAttributes() do
+			if slot == "Alpha" then continue end
 			maps[slot] = Content.fromObject(AssetService:CreateEditableImageAsync(Content.fromUri(uri)))
 		end
+		if not maps.RoughnessMap then maps.RoughnessMap = dull() end -- without one, bark and leaves shine
 		looks[look.Name] = AssetService:CreateSurfaceAppearanceAsync(maps)
+		if look:GetAttribute("Alpha") then looks[look.Name].AlphaMode = Enum.AlphaMode.Transparency end
 	end
 	for _, piece in kit.Pieces:GetChildren() do
 		local data = decode(piece.Data)
 		local verts, tris = piece:GetAttribute("Vertices"), piece:GetAttribute("Triangles")
 		local mesh = AssetService:CreateEditableMesh()
-		local v, n, t = table.create(verts), table.create(verts), table.create(verts)
+		local v, n, t, c = table.create(verts), table.create(verts), table.create(verts), table.create(verts)
+		local painted = piece:GetAttribute("Painted") == 1 -- colours on the points
 		local at = 0
 		local function f32() local x = buffer.readf32(data, at) at += 4 return x end
 		for i = 1, verts do
 			v[i] = mesh:AddVertex(Vector3.new(f32(), f32(), f32()))
 			n[i] = mesh:AddNormal(Vector3.new(f32(), f32(), f32()))
 			t[i] = mesh:AddUV(Vector2.new(f32(), f32()))
+			if painted then c[i] = mesh:AddColor(Color3.new(f32(), f32(), f32()), 1) end
 		end
 		for _ = 1, tris do
 			local a = buffer.readu16(data, at) + 1
 			local b = buffer.readu16(data, at + 2) + 1
-			local c = buffer.readu16(data, at + 4) + 1
+			local d = buffer.readu16(data, at + 4) + 1
 			at += 6
-			local face = mesh:AddTriangle(v[a], v[b], v[c])
-			mesh:SetFaceNormals(face, { n[a], n[b], n[c] })
-			mesh:SetFaceUVs(face, { t[a], t[b], t[c] })
+			local face = mesh:AddTriangle(v[a], v[b], v[d])
+			mesh:SetFaceNormals(face, { n[a], n[b], n[d] })
+			mesh:SetFaceUVs(face, { t[a], t[b], t[d] })
+			if painted then mesh:SetFaceColors(face, { c[a], c[b], c[d] }) end
 		end
 		local part = AssetService:CreateMeshPartAsync(bake(mesh), {
-			CollisionFidelity = Enum.CollisionFidelity.Box,
-			RenderFidelity = Enum.RenderFidelity.Precise,
+			CollisionFidelity = Enum.CollisionFidelity[kit:GetAttribute("Solid_" .. piece.Name:gsub("%d+$", "")) or "Box"],
+			RenderFidelity = Enum.RenderFidelity[kit:GetAttribute("Fidelity") or "Precise"],
 		})
 		local pivot, centre = piece:GetAttribute("Pivot"), piece:GetAttribute("Centre")
 		part.Name = piece.Name
@@ -84,6 +99,15 @@ return function(): Model
 		part.PivotOffset = CFrame.new(pivot - centre)
 		local look = looks[piece:GetAttribute("Material")]
 		if look then look:Clone().Parent = part end
+		if painted then
+			part.Material, part.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
+			if not look then -- SmoothPlastic shines like wet plastic; a plain white roughness picture makes it matte and keeps the painted colours
+				if not matte then
+					matte = AssetService:CreateSurfaceAppearanceAsync({ RoughnessMap = dull() })
+				end
+				matte:Clone().Parent = part
+			end
+		end
 		part.Parent = model
 		task.wait()
 	end
@@ -181,7 +205,10 @@ def main(argv):
         names.append(m.get("name", f"Material{k}"))
         pbr, maps = m.get("pbrMetallicRoughness", {}), {}
         if "baseColorTexture" in pbr:
-            maps["ColorMap"] = save(picture(pbr["baseColorTexture"]["index"]).convert("RGB"), f"{k}_color.png")
+            look = picture(pbr["baseColorTexture"]["index"]).convert("RGBA"); clear = look.getextrema()[3][0] < 128
+            maps["ColorMap"] = save(look if clear else look.convert("RGB"), f"{k}_color.png")
+            if clear:
+                maps["Alpha"] = "Transparency"  # leaves, fences: see-through where the picture is
         if "metallicRoughnessTexture" in pbr:
             _, rough, metal = picture(pbr["metallicRoughnessTexture"]["index"]).convert("RGB").split()
             maps["RoughnessMap"] = save(rough, f"{k}_rough.png")
@@ -205,17 +232,21 @@ def main(argv):
             nor = accessor(doc, blob, at["NORMAL"]) @ np.linalg.inv(m[:3, :3])
             nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-9)
             uv = accessor(doc, blob, at["TEXCOORD_0"]) if "TEXCOORD_0" in at else np.zeros((len(pos), 2))
+            paint = accessor(doc, blob, at["COLOR_0"]) if "COLOR_0" in at else None
+            if paint is not None:
+                paint = paint[:, :3] / {"uint8": 255, "uint16": 65535}.get(paint.dtype.name, 1)
+                paint = np.where(paint <= 0.0031308, paint * 12.92, 1.055 * np.maximum(paint, 1e-9) ** (1 / 2.4) - 0.055)  # GLB colours are linear
             tri = accessor(doc, blob, prim["indices"]).reshape(-1, 3)
             label = node.get("name", f"Piece{index}") + (f"_{number + 1}" if number else "")
             if len(pos) > 60000 or len(tri) > 20000:
                 raise SystemExit(f"{label}: {len(tri)} triangles, {len(pos)} vertices is too big; split it")
             centre = (pos.min(0) + pos.max(0)) / 2
-            data = (np.hstack([pos - centre, nor, uv]).astype("<f4").tobytes() + tri.astype("<u2").tobytes())
+            data = (np.hstack([pos - centre, nor, uv] + ([paint] if paint is not None else [])).astype("<f4").tobytes() + tri.astype("<u2").tobytes())
             text = base64.b64encode(data).decode()
             chunks = [text[i:i + 150000] for i in range(0, len(text), 150000)]
             body = "".join(item("StringValue", str(i + 1), f'<string name="Value">{c}</string>')
                            for i, c in enumerate(chunks))
-            info = {"Vertices": len(pos), "Triangles": len(tri), "Pivot": m[:3, 3], "Centre": centre,
+            info = {"Vertices": len(pos), "Triangles": len(tri), "Pivot": m[:3, 3], "Centre": centre, "Painted": int(paint is not None),
                     "Material": names[prim["material"]] if "material" in prim else ""}
             pieces += item("Folder", label, attributes(info), item("Folder", "Data", "", body))
             total += len(tri)

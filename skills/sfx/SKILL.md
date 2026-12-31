@@ -5,6 +5,8 @@ description: Designs layered game sound that matches what is on screen, event by
 
 # SFX
 
+**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+
 Load `art-direction` first for the user's lessons and the project's style. This is a way of
 working, not a sound library: every effect gets its own sources and its own design. Never give
 one effect another's sounds. `SK` is this folder.
@@ -111,9 +113,12 @@ count it against their upload limit.
   every sound used.
 - **real-sfx** (clipwing.pro/skills/real-sfx) puts real recordings from the user's own folders onto **videos**: trailers, clips. Its good habits: choose by
   measured character, and tell the user which five moments to listen to.
-- **earshot** (github.com/Leonxlnx/earshot, MIT) makes sounds from a description and can judge a file: its `describe`, `match` and `critique` use audio models
-  that run on this computer (about 2 GB). `measure` needs none. It is a second opinion, not ears. Its `llm` command uploads the sound to Google:
-  not without the user's yes.
+- **earshot** (github.com/Leonxlnx/earshot, MIT; its README says every sound it makes is yours to use) makes sounds on this computer from plain words:
+  `earshot make "three variations of a footstep on gravel" -o step.ogg`. 922 designs, 309 learned from public-domain recordings: steps, foley, ambience loops, interface, game sounds.
+  **Best for** sets that need many takes that are never identical (steps, clicks, coins), menus, and seamless loops. It says so when it has no such sound; `earshot build` then puts one together from recorded parts.
+  Needs Python 3.10+, about 350 MB. Its listening extra (`describe`, `match`, `critique`; about 2 GB more) is a second opinion, not ears. `earshot llm` uploads the sound to Google: not without the user's yes.
+
+**Which first?** Roblox game: Creator Store library, since nothing has to be uploaded. No good match there (real steps on sand, reeds, a certain bird): Openverse with `license=cc0`. Many small variations or a menu set: earshot. A video: real-sfx.
 
 Neither tool comes with Seer. Offer one when it would help, say its size, and install it only after a yes.
 

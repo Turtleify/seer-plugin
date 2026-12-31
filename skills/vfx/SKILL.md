@@ -5,6 +5,8 @@ description: Builds high-quality game visual effects with textures and flipbooks
 
 # VFX
 
+**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+
 Load the `art-direction` skill first: it holds the user's lessons, the project's
 style, and how to pick a target. `SK` is this folder.
 

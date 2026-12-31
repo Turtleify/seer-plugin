@@ -5,6 +5,8 @@ description: Judges finished-looking game work honestly and keeps improving it u
 
 # QA
 
+**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+
 **Read this before building too,** not only after. `vfx/BUILD.md` turns every heading below into something to decide first, so QA
 confirms the work instead of redesigning it.
 
@@ -20,7 +22,8 @@ good: cinematic timing, light, shadow and shader work.
 itself and in place, and check it against the style the user asked for. The overall look alone is never enough.
 **Has it got sound?** Read `sfx.md` too: every visible event heard, and heard at the right moment.
 **A model?** Read `modeling.md`. **Something that moves its body?** Read `animation.md`.
-**Light, a place or its mood?** Read `lighting.md`.
+**Light, a place or its mood?** Read `lighting.md`. **Terrain, water or a whole map?** Read `world.md`.
+**A loop, tutorial, price or reward?** Use the gate at the end of `game-design`, and run its simulator.
 
 ## 1. Get real evidence
 

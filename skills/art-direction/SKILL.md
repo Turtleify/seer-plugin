@@ -12,7 +12,7 @@ Work that runs is not work that looks good. This skill is the difference.
 Understand the game before the request. The same words mean different things in different
 games: "a hit effect" in a shooter is not "a hit effect" in an anime fighter. Find out from
 the project itself (its name, map, characters, existing effects, UI, `.seer/style.md`), and
-ask only if it is still unclear. Then write down, at the top of `.seer/style.md`:
+ask only if it is still unclear. A new game with no plan yet? `game-design` first. A place to be built? `world-building`. Then write down, at the top of `.seer/style.md`:
 
 - **Genre and mood:** shooter, anime fighter, sports, horror, simulator; serious or playful.
 - **What players expect** from the best games of that kind, since that is the real comparison.
@@ -29,6 +29,20 @@ ask only if it is still unclear. Then write down, at the top of `.seer/style.md`
 
 These are starting points, not rules: the game in front of you wins. The theme then guides
 the scale, the target, the palette, the timing and how much the map may break.
+
+## The user's idea comes first, for every kind of work
+
+Every rule, number, recipe and example in this plugin is a starting point. None of them is a reason to refuse, shrink or swap an idea.
+A request nothing here covers gets the same way of working and the same full effort, whether it is a weapon, a creature, a sound, a dance or a landscape:
+
+1. **Look it up.** References of the real thing and of the best games that did something like it, before building.
+2. **Learn their game.** Its style, its world and its rules decide how the new thing looks there.
+3. **Make it make sense.** If two things do not normally go together, do not argue and do not quietly drop one. Ask what would have to be true
+   for them to meet, and show that. A glacier beside a volcano: ash-dark ice, meltwater running between them, steam where they touch, cracked black rock, a
+   colder wind on one side. The odd idea then becomes the best part of the place.
+4. **Give all of it full effort,** also the part you would not have chosen.
+
+Say so in one line when an idea has a real cost (hard to read in play, too slow on phones), offer the closest version that works, and let them decide.
 
 ## The theme must show
 

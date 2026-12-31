@@ -1,0 +1,731 @@
+{
+ "name": "Ring",
+ "seed": 11,
+ "size": 1024,
+ "floor": -112,
+ "ceiling": 256,
+ "sea": 0,
+ "seabed": -58,
+ "shapes": [
+  {
+   "type": "land",
+   "points": [
+    [
+     -270,
+     -190
+    ],
+    [
+     -120,
+     -300
+    ],
+    [
+     70,
+     -310
+    ],
+    [
+     240,
+     -240
+    ],
+    [
+     330,
+     -90
+    ],
+    [
+     300,
+     60
+    ],
+    [
+     190,
+     120
+    ],
+    [
+     90,
+     90
+    ],
+    [
+     0,
+     140
+    ],
+    [
+     -90,
+     230
+    ],
+    [
+     -220,
+     210
+    ],
+    [
+     -320,
+     60
+    ]
+   ],
+   "height": 46,
+   "falloff": 34
+  },
+  {
+   "type": "ridge",
+   "points": [
+    [
+     -190,
+     -230
+    ],
+    [
+     -20,
+     -250
+    ],
+    [
+     150,
+     -200
+    ],
+    [
+     270,
+     -70
+    ]
+   ],
+   "width": 150,
+   "height": 92
+  },
+  {
+   "type": "peak",
+   "at": [
+    200,
+    -150
+   ],
+   "radius": 120,
+   "height": 58,
+   "profile": "mesa"
+  },
+  {
+   "type": "cut",
+   "points": [
+    [
+     60,
+     260
+    ],
+    [
+     60,
+     140
+    ],
+    [
+     40,
+     60
+    ]
+   ],
+   "width": 120,
+   "to": -34,
+   "wall": 0.8
+  },
+  {
+   "type": "beach",
+   "points": [
+    [
+     -80,
+     150
+    ],
+    [
+     -40,
+     80
+    ],
+    [
+     30,
+     45
+    ],
+    [
+     95,
+     62
+    ]
+   ],
+   "width": 78
+  },
+  {
+   "type": "flat",
+   "at": [
+    -150,
+    40
+   ],
+   "radius": 62,
+   "height": 40,
+   "blend": 60
+  },
+  {
+   "type": "flat",
+   "at": [
+    60,
+    -90
+   ],
+   "radius": 34,
+   "height": 74,
+   "blend": 46
+  },
+  {
+   "type": "path",
+   "points": [
+    [
+     -20,
+     70
+    ],
+    [
+     -70,
+     40
+    ],
+    [
+     -150,
+     40
+    ],
+    [
+     -170,
+     -60
+    ],
+    [
+     -90,
+     -120
+    ],
+    [
+     0,
+     -110
+    ],
+    [
+     60,
+     -90
+    ]
+   ],
+   "width": 13,
+   "max_slope": 26
+  },
+  {
+   "type": "river",
+   "points": [
+    [
+     10,
+     -212
+    ],
+    [
+     8,
+     -180
+    ],
+    [
+     -30,
+     -150
+    ],
+    [
+     -50,
+     -60
+    ],
+    [
+     -30,
+     10
+    ],
+    [
+     -2,
+     62
+    ],
+    [
+     14,
+     96
+    ]
+   ],
+   "width": 18,
+   "depth": 7
+  },
+  {
+   "type": "arch",
+   "points": [
+    [
+     285,
+     -10,
+     40
+    ],
+    [
+     296,
+     20,
+     112
+    ],
+    [
+     262,
+     40,
+     178
+    ],
+    [
+     200,
+     70,
+     196
+    ],
+    [
+     140,
+     110,
+     150
+    ],
+    [
+     118,
+     130,
+     70
+    ],
+    [
+     112,
+     140,
+     -50
+    ]
+   ],
+   "radius": [
+    34,
+    30,
+    25,
+    21,
+    22,
+    26,
+    34
+   ]
+  },
+  {
+   "type": "cave",
+   "points": [
+    [
+     -300,
+     8,
+     40
+    ],
+    [
+     -240,
+     10,
+     20
+    ],
+    [
+     -190,
+     16,
+     10
+    ]
+   ],
+   "radius": [
+    24,
+    18,
+    9
+   ]
+  },
+  {
+   "type": "stack",
+   "at": [
+    190,
+    250
+   ],
+   "radius": 26,
+   "height": 96
+  },
+  {
+   "type": "stack",
+   "at": [
+    246,
+    300
+   ],
+   "radius": 15,
+   "height": 54
+  },
+  {
+   "type": "stack",
+   "at": [
+    -330,
+    -250
+   ],
+   "radius": 30,
+   "height": 84
+  },
+  {
+   "type": "stack",
+   "at": [
+    -60,
+    330
+   ],
+   "radius": 17,
+   "height": 38
+  },
+  {
+   "type": "lake",
+   "at": [
+    8,
+    -222
+   ],
+   "radius": 38,
+   "depth": 16
+  },
+  {
+   "type": "lake",
+   "at": [
+    -182,
+    82
+   ],
+   "radius": 22,
+   "depth": 8
+  }
+ ],
+ "noise": {
+  "height": 20,
+  "scale": 190,
+  "ridged": 0.45,
+  "warp": 54
+ },
+ "erosion": 0.55,
+ "cliffs": {
+  "rough": 7,
+  "layer": 17
+ },
+ "keep_clear": [
+  [
+   -150,
+   40,
+   44
+  ],
+  [
+   60,
+   -90,
+   26
+  ],
+  [
+   -20,
+   70,
+   16
+  ]
+ ],
+ "points": {
+  "spawn": [
+   -20,
+   78
+  ],
+  "goals": {
+   "meadow": [
+    -150,
+    40
+   ],
+   "lookout": [
+    60,
+    -90
+   ]
+  },
+  "landmark": [
+   200,
+   190,
+   75
+  ]
+ },
+ "views": [
+  [
+   [
+    -20,
+    78
+   ],
+   [
+    200,
+    120,
+    70
+   ]
+  ],
+  [
+   [
+    -150,
+    40
+   ],
+   [
+    60,
+    90,
+    -90
+   ]
+  ],
+  [
+   [
+    -420,
+    40,
+    330
+   ],
+   [
+    0,
+    40,
+    0
+   ]
+  ],
+  [
+   [
+    60,
+    -90
+   ],
+   [
+    200,
+    120,
+    70
+   ]
+  ]
+ ],
+ "palette": {
+  "grass": [
+   104,
+   122,
+   66
+  ],
+  "grass_dry": [
+   142,
+   142,
+   84
+  ],
+  "grass_deep": [
+   82,
+   108,
+   62
+  ],
+  "path": [
+   132,
+   114,
+   92
+  ],
+  "sand": [
+   204,
+   184,
+   148
+  ],
+  "sand_wet": [
+   146,
+   128,
+   102
+  ],
+  "rock": [
+   142,
+   130,
+   116
+  ],
+  "rock_dark": [
+   116,
+   104,
+   100
+  ],
+  "scree": [
+   138,
+   128,
+   112
+  ]
+ },
+ "props": [
+  {
+   "name": "Cliff",
+   "count": 70,
+   "on": [
+    "rock",
+    "rock_dark",
+    "scree"
+   ],
+   "slope": [
+    46,
+    89
+   ],
+   "height": [
+    4,
+    150
+   ],
+   "spacing": 22,
+   "cluster": 0,
+   "face": "downhill",
+   "scale": [
+    0.7,
+    1.5
+   ],
+   "lean": 0.0,
+   "layer": "wall"
+  },
+  {
+   "name": "Palm",
+   "count": 18,
+   "on": [
+    "sand",
+    "sand_wet",
+    "grass",
+    "grass_dry",
+    "scree"
+   ],
+   "slope": [
+    0,
+    34
+   ],
+   "height": [
+    1,
+    34
+   ],
+   "spacing": 6,
+   "cluster": 0,
+   "scale": [
+    0.75,
+    1.25
+   ],
+   "lean": 0.1
+  },
+  {
+   "name": "Tree",
+   "count": 130,
+   "on": [
+    "grass",
+    "grass_deep",
+    "grass_dry"
+   ],
+   "slope": [
+    0,
+    30
+   ],
+   "height": [
+    9,
+    150
+   ],
+   "spacing": 10,
+   "cluster": 0.8,
+   "scale": [
+    0.6,
+    1.6
+   ]
+  },
+  {
+   "name": "Stump",
+   "count": 14,
+   "on": [
+    "grass",
+    "grass_deep",
+    "grass_dry"
+   ],
+   "slope": [
+    0,
+    22
+   ],
+   "height": [
+    8,
+    150
+   ],
+   "spacing": 9,
+   "cluster": 0.4,
+   "scale": [
+    0.8,
+    1.4
+   ]
+  },
+  {
+   "name": "Bush",
+   "count": 280,
+   "on": [
+    "grass",
+    "grass_deep",
+    "grass_dry"
+   ],
+   "slope": [
+    0,
+    34
+   ],
+   "height": [
+    6,
+    190
+   ],
+   "spacing": 8,
+   "cluster": 0.7,
+   "scale": [
+    0.7,
+    2.0999999999999996
+   ]
+  },
+  {
+   "name": "Boulder",
+   "count": 90,
+   "on": [
+    "scree",
+    "grass",
+    "grass_dry",
+    "sand",
+    "rock"
+   ],
+   "slope": [
+    0,
+    44
+   ],
+   "height": [
+    -6,
+    200
+   ],
+   "spacing": 14,
+   "cluster": 0,
+   "near": "cliff_foot",
+   "scale": [
+    0.6,
+    2.1
+   ],
+   "lean": 0.6
+  },
+  {
+   "name": "Stones",
+   "count": 160,
+   "slope": [
+    0,
+    40
+   ],
+   "on": [
+    "scree",
+    "sand",
+    "path",
+    "grass_dry",
+    "rock",
+    "sand_wet"
+   ],
+   "height": [
+    -8,
+    200
+   ],
+   "spacing": 7,
+   "cluster": 0.3,
+   "on_path": false,
+   "scale": [
+    0.6,
+    1.5
+   ],
+   "lean": 0.8
+  },
+  {
+   "name": "Tuft",
+   "count": 1100,
+   "on": [
+    "grass",
+    "grass_dry",
+    "grass_deep"
+   ],
+   "slope": [
+    0,
+    36
+   ],
+   "height": [
+    5,
+    220
+   ],
+   "spacing": 3,
+   "cluster": 0.45,
+   "scale": [
+    0.7,
+    1.4
+   ],
+   "layer": "small",
+   "lean": 0.7
+  },
+  {
+   "name": "Flower",
+   "count": 420,
+   "on": [
+    "grass",
+    "grass_dry"
+   ],
+   "slope": [
+    0,
+    24
+   ],
+   "height": [
+    8,
+    220
+   ],
+   "spacing": 2.6,
+   "cluster": 0.6,
+   "scale": [
+    0.8,
+    1.3
+   ],
+   "layer": "small",
+   "lean": 0.7
+  }
+ ],
+ "landmark_size": 130,
+ "sea_water": false
+}

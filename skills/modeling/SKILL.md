@@ -5,6 +5,8 @@ description: Designs and builds 3D models for games in Blender with baked textur
 
 # Modeling
 
+**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+
 Load `art-direction` first for the user's lessons and the project's style. Every model is designed
 for its own game and purpose; this is a way of working, not a set of ready models.
 
@@ -80,13 +82,17 @@ When the user gives a picture, **its style is the brief.** Look at the picture i
 Low poly is also quicker to build and lighter to play. Go higher only when the user asks for it, or
 when a picture shows that a shape looks wrong without it.
 
-| Model | Whole-model target |
-|---|---|
-| Small pickup or prop | 100-500 triangles |
-| Common item or weapon | 500-1,500 |
-| Hero weapon or item | 2,000-5,000 |
-| Character | 3,000-8,000 |
-| Building | small repeating pieces of 50-500 each |
+| Model | Whole-model target (triangles) | Too much |
+|---|---|---|
+| Small pickup or repeated prop | 100-500, at most 1,000 | 2,000: it multiplies with every copy |
+| Furniture, middle-size prop | 1,000-4,000 | 5,000 |
+| Common item or weapon | 500-1,500 | 5,000 |
+| Avatar accessory | under 3,500 | 4,000: the Marketplace limit |
+| Hero weapon, vehicle, giant creature | 2,000-5,000; up to 15,000 when it fills the screen | 20,000: split it |
+| Character | 3,000-8,000, at most 10,000 | 15,000 |
+| Building | small repeating pieces of 50-500 each | |
+
+**One mesh part:** above 10,000 is heavy, and 20,000 is the most Roblox accepts. Split before that.
 
 Pick the number **before** building and tell the builder. Passing it needs a reason you can point to in a picture.
 
@@ -118,7 +124,7 @@ well past the joint. Bend the arms, knees and waist before calling it finished: 
 
 **Weapons and items:** read `references/items-and-weapons.md`. Size it against the hand and the body. Check it edge-on. The pivot sits where it is held.
 
-**Buildings:** start from doors, steps and ceilings that fit a character and the camera behind them. Build from
+**Buildings:** looking up references is required first, never optional: real photos and the best games that did it (`world-building`, part 1 and 2). Start from doors, steps and ceilings that fit a character and the camera behind them. Build from
 repeating pieces with a few unique ones. Say how light gets in, what the weather did, and who lives there.
 
 ## 5. Give it life

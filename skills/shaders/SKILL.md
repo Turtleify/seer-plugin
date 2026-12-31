@@ -5,6 +5,8 @@ description: Lights a game so it looks cinematic - sunrise, daylight, sunset, mo
 
 # Shaders and light
 
+**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+
 **Default look: very cinematic.** Believable light, pushed a little past real life: a low sun from the side, long soft shadows,
 light coming through gaps, a bright edge round the player, deeper shade, richer colour. Another look (flat cartoon, gray
 horror, clean and bright) is chosen the usual way in `art-direction`, and then it replaces this one.

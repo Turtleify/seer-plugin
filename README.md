@@ -9,6 +9,8 @@ textures, build it, fit it to the world and judge it honestly, so every effect i
 game. The showcase is one worked example of the method.
 
 **It includes**
+- **game-design**: plans how a game plays: the first seconds, the loops, teaching, economy and performance budgets, each with a check that can
+  fail. Comes with a small simulator that plays your prices and upgrades before you build them.
 - **art-direction**: learns what kind of game it is and how grand the
   moment should feel, gives each piece its own subagent, picks a target, keeps a
   style file per game, and remembers your feedback across projects.
@@ -28,6 +30,9 @@ game. The showcase is one worked example of the method.
 - **animation**: plans character moves around clear poses, fast wind-ups, impact and follow-through, with
   a moveset of its own for each weapon or ability and the game's genre in mind. Includes an R15 posing tool for Blender
   and a playable example. One set fits every R15 body.
+- **world-building**: looks up references, plans a place, turns the plan into checked terrain, then adds own textures, plants, rocks, distance
+  layers, sound tied to the map, one wind that moves leaves and grass, footsteps, and ponds, rivers and seas that each behave their own way.
+  Comes with starter textures, a finished example island and notes on many kinds of places, so nobody has to work those out again.
 - **shaders**: cinematic light: sunrise, daylight, sunset and moonlight with soft shadows, rays through real gaps,
   and a check of how light falls on the player and each material, also while fighting.
 

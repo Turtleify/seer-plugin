@@ -75,7 +75,7 @@ light hits, or a set of moves meant to match. Say so when you do it.
 5. **Objects:** what this force does to each kind of thing standing there.
 6. **Healing:** in a way that suits the force, never a pop. It ends whole even if interrupted.
 
-In Roblox, build large ground shapes as one mesh (tens of thousands of triangles is fine), not
+In Roblox, build large ground shapes as one mesh (under 20,000 triangles, the most one mesh may have; split above that), not
 hundreds of parts. A mesh baked from an EditableMesh **keeps its own origin**: placing it as if it
 were centred leaves it floating by half its height. Faces are one-sided, so if you can see
 through a wall from inside, reverse the winding.

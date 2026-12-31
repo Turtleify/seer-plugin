@@ -253,3 +253,57 @@ Lighting object a name with one common start, so a menu can sweep it all away. T
 **Why:** the biggest cut opened as one broad white coil. It looked like a striped wheel and hid the stars inside until it was nearly over.
 
 **How to apply:** in a wide stroke, keep the white to about a third, on the outer edge, and let what proves the theme be visible from the first frame.
+
+## A Beam lays its picture sideways
+A stroke drawn from left to right (a needle, a cut, dry brush) comes out crosswise on a `Beam`: points turn into blunt rods, long streaks into short bars, and stacked cuts wash out into white haze.
+**Why:** the height of the picture runs along the beam and its width runs across it. Trails and particles do not do this, so the same picture looks right there.
+**How to apply:** keep a copy turned by 90 degrees for beams (`stroke_b.png`). If a beam looks blurry, blunt or banded, check this before touching width, glow or brightness. For a bowed beam, a small hook at the end means `CurveSize0` / `CurveSize1` have the wrong sign or are swapped.
+
+## Hundreds of things that bend or fold: a few live meshes, many wearers
+A swarm of 400 sheets and 240 folding figures held 17 ms a frame on a PC in Studio.
+**Why:** one live mesh (`CreateEditableMeshAsync` with `FixedSize = true`) can be worn by any number of cloned MeshParts. Moving its points moves all of them.
+**How to apply:** five shapes for the ripple, five for the crowd, one for the figure in the close-up, so neighbours never move alike. Move the parts with one `workspace:BulkMoveTo` a frame. Bake a fold in Blender as point positions a few frames per crease, and blend between them.
+
+## Torn pieces: take them from the real thing
+Outlined blobs read as pebbles or popcorn, however good the rest is.
+**Why:** a pale rim all round with a flat inside looks like glass, and one outline repeated looks copied.
+**How to apply:** cut the scrap out of the effect's own picture: two straight edges, two torn ones with white fibres only there, one crease with a lit and a shaded side, opaque, no glow. At least three different pieces.
+
+## Cuts that read as cuts
+Straight lines through one point look like a snowflake.
+**How to apply:** two or three bowed cuts for each target, side by side, every target with its own slant. Let the halves slip along the cut during the hush, then burst.
+
+## An ability must work the second time
+The first cast of an ability was perfect in every film; from the second one on, the object in its close-up was gone.
+**Why:** `v.Unit` of a vector with length 0 is not a number (NaN). One such value in a stored speed or place never goes away, and the part ends up a million studs off without any error.
+**How to apply:** guard every `.Unit` whose vector can be zero, above all "last movement direction". Let a simulation reset any entry that is not equal to itself (`x ~= x`). In QA cast each ability at least three times in one session, also running, from the air, right after another ability and after a respawn, and **measure** that the main object is in the picture.
+
+## A creature made of small things must really be made of them
+A whale with a paper picture on its skin looked like a smooth white blob. Built from about 4,000 separate small sheets it read as paper at once.
+**Why:** the eye finds the material in the edges, gaps and small shadows between pieces. A picture on a smooth body has none.
+**How to apply:** scatter real pieces over the shape, each with its own tilt, tone and edge, on top of a plain core that closes the gaps. Core tone: a little darker than the pieces. Nearly black makes the body look hollow. Keep each mesh under the triangle limit and lower lamps until the tones of neighbouring pieces differ.
+
+## Show the whole animal before it attacks
+While forming, the fins hung down and the horn grew first: viewers saw a four-legged beast with a tail.
+**How to apply:** one three-quarter view with head, limbs and tail in frame, limbs spread the way the animal is known for, the odd part (a horn) last. Then one outside view of the attack itself; a ride on its back alone hides what is coming. Ask someone who does not know the idea what they see.
+
+## Spikes that end in blunt blocks
+A burst of needles showed as a half disc with a cut edge.
+**Why:** a particle turned along its flight (`VelocityParallel`) needs its picture drawn upright; a sideways one is laid across the flight.
+**How to apply:** use the upright copy, two sizes and speeds in one burst, and fade both ends of every ray.
+
+## Covering the sun takes more than one switch
+With the sun disc hidden, a white glow still shone through closed paper and hid the subject.
+**How to apply:** turn off `CelestialBodiesShown` and `SunRaysEffect`, and bring `Atmosphere` haze and glare to 0. Save each old value, and restore on finish, death, and leaving. Film the ability in the brightest light the place has, not only the prettiest.
+
+## Broken supports take their load along
+A pillar broke and its top slab stayed hanging in the air.
+**How to apply:** when something tall breaks, also break or drop whatever rests on it.
+
+## Film the build you just made
+One round of judging was spent on an old build because the install had silently been refused.
+**How to apply:** after installing, search the installed script for a line that only the new version has, before filming.
+
+## A sunset lives in the haze
+Clearing the `Atmosphere` haze turned an orange evening into bright daytime blue in the middle of an ability.
+**How to apply:** with a low sun, lower only the glare and darken with exposure. Clear the haze only when the sun is high. Film the ability once in every light the place offers.
