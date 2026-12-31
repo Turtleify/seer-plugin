@@ -5,7 +5,7 @@ description: Animates game characters so they feel responsive and heavy - attack
 
 # Animation
 
-**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
 
 Load `art-direction` first. For the player's own moves, **how it responds beats how real it is.**
 Each move is posed for its own character and purpose; never retime one move and call it another.

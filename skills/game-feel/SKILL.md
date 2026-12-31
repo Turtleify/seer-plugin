@@ -5,6 +5,8 @@ description: Makes actions in a game feel good and alive - quick answers to ever
 
 # Game feel
 
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
+
 **Feel is the answer the game gives to a press.** Get the answer itself right first; shaking the camera over a slow answer only makes it worse.
 This is for every genre: a watering can needs it as much as a sword.
 

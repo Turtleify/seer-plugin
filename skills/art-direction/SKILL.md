@@ -37,8 +37,13 @@ the scale, the target, the palette, the timing and how much the map may break.
 Every rule, number, recipe and example in this plugin is a starting point. None of them is a reason to refuse, shrink or swap an idea.
 A request nothing here covers gets the same way of working and the same full effort, whether it is a weapon, a creature, a sound, a dance or a landscape:
 
-1. **Look it up.** References of the real thing and of the best games that did something like it, before building. Choose them for this game each time;
-   one game is never the reference for everything. If the style file or the user's picture already answers it, do not search again.
+1. **Look up the best way to do it,** before planning or building. This holds for literally anything not done before: a look, a mechanic, a system,
+   a script, a sound, a tool. "Before" means a worked example in this plugin, a lesson, or this project; remembering how it probably goes does not count.
+   - **How it is built:** current official docs first, then how people who shipped it did it. Compare at least two ways and say in one line which you chose and why.
+   - **How it should look and play:** the real thing, and the best games that did something like it. Choose them for this game each time; one
+     game is never the reference for everything.
+   - Prove the riskiest part with a small test, then build. Write what you learned in `.seer/style.md` or the lessons, so it is looked up once.
+   Already answered there, or by the user's own picture? Do not search again.
 2. **Learn their game.** Its style, its world and its rules decide how the new thing looks there.
 3. **Make it make sense.** If two things do not normally go together, do not argue and do not quietly drop one. Ask what would have to be true
    for them to meet, and show that. A glacier beside a volcano: ash-dark ice, meltwater running between them, steam where they touch, cracked black rock, a

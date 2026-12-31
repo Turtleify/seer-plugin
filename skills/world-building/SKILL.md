@@ -5,7 +5,7 @@ description: Plans and builds places for games - terrain, islands, mountains, ri
 
 # World building
 
-**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
 
 Load `art-direction` first for the style and the user's lessons. `SK` is this folder. Every game kind needs places: a farm, a race track,
 a haunted hall and a battlefield are planned the same way, only the answers differ.

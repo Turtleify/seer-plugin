@@ -5,7 +5,7 @@ description: Designs how a game plays, not only how it looks - the first seconds
 
 # Game design
 
-**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
 
 A game is a few systems feeding each other, not a list of features. The other Seer skills make each moment look and sound good; this one
 decides which moments exist and why. Write the plan to `.seer/design.md` in the game's folder, one short page, and keep it true.

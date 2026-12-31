@@ -5,7 +5,8 @@ description: Gets the same quality from far fewer tokens, so Seer works on a Pro
 
 # Budget: spend tokens where players see them
 
-**Quality is not what gets cut.** Waste is. `SK` is this folder.
+**Quality is not what gets cut.** Waste is. Looking up the best way to do something new is never waste: one search
+costs less than building it wrong. Looking up the same thing twice is. `SK` is this folder.
 
 ## Where they really go
 

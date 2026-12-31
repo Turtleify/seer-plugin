@@ -5,7 +5,7 @@ description: Designs layered game sound that matches what is on screen, event by
 
 # SFX
 
-**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
 
 Load `art-direction` first for the user's lessons and the project's style. This is a way of
 working, not a sound library: every effect gets its own sources and its own design. Never give

@@ -5,6 +5,8 @@ description: Designs and builds a game's menus and on-screen display so they loo
 
 # Game UI
 
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
+
 **A good menu does two jobs.** The player finds what they came for in a second, and the menu could only belong to this game.
 Most menus fail the second: rounded boxes in a blue gradient, one font, no depth, nothing moves. Swap the logo and it fits any game.
 

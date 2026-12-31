@@ -5,7 +5,7 @@ description: Judges finished-looking game work honestly and keeps improving it u
 
 # QA
 
-**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
 
 **Read this before building too,** not only after. `vfx/BUILD.md` turns every heading below into something to decide first, so QA
 confirms the work instead of redesigning it.

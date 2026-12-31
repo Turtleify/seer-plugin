@@ -5,7 +5,7 @@ description: Designs and builds 3D models for games in Blender with baked textur
 
 # Modeling
 
-**These rules serve the user's idea, not the other way round.** Something new or unusual? Look up references, learn the style of their game, and give it full effort: see `art-direction`.
+**These rules serve the user's idea, not the other way round.** **Not done before? Look up the best way to build it first,** then references and the style of their game, and give it full effort: see `art-direction`.
 
 Load `art-direction` first for the user's lessons and the project's style. Every model is designed
 for its own game and purpose; this is a way of working, not a set of ready models.
